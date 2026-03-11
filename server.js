@@ -25,6 +25,36 @@ const UNSUBSCRIBE_SECRET = process.env.UNSUBSCRIBE_SECRET || '';
 const UNSUBSCRIBE_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 let unsubscribeFallbackSecret = null;
 
+function getEmailTransportConfig() {
+    if (process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS) {
+        return {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT),
+            secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || Number(process.env.SMTP_PORT) === 465,
+            auth: {
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASS
+            }
+        };
+    }
+
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+        return {
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
+        };
+    }
+
+    return null;
+}
+
+function getMailFromAddress() {
+    return process.env.MAIL_FROM || process.env.EMAIL_USER || process.env.SMTP_USER || '';
+}
+
 // ============================================================================
 // CONFIGURATION & VALIDATION
 // ============================================================================
@@ -45,7 +75,7 @@ function validateEnvironment() {
         }
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!getEmailTransportConfig()) {
         warnings.push('Email credentials not set - email functionality will be disabled');
     }
 
@@ -284,14 +314,9 @@ initDatabase().catch(err => {
 // ============================================================================
 
 let transporter;
-if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-    transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-        }
-    });
+const emailTransportConfig = getEmailTransportConfig();
+if (emailTransportConfig) {
+    transporter = nodemailer.createTransport(emailTransportConfig);
 
     // Verify connection
     transporter.verify((error, success) => {
@@ -586,7 +611,7 @@ app.post('/api/subscribe', async (req, res) => {
                 const emailContent = generateEmailContent();
                 const unsubscribeUrl = buildUnsubscribeUrl(sanitizedEmail);
                 await transporter.sendMail({
-                    from: process.env.EMAIL_USER,
+                    from: getMailFromAddress(),
                     to: sanitizedEmail,
                     subject: emailContent.subject,
                     html: emailContent.html.replace(/\{\{unsubscribe_url\}\}/g, unsubscribeUrl)
@@ -826,7 +851,7 @@ app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
     console.log(`Environment: ${NODE_ENV}`);
     console.log(`Site URL: ${SITE_URL}`);
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!getEmailTransportConfig()) {
         console.warn('Email credentials not set - email functionality disabled');
     }
 });

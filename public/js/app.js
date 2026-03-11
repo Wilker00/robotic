@@ -772,7 +772,7 @@ const app = {
         const hpField = form.querySelector('[name="_hp_field"]');
         const hpValue = hpField ? hpField.value : '';
 
-        // Hidden Google Form Submission (Secure Proxy)
+        // First-party early-access submission
         this.submitToProtocol(email, hpValue, btn, input, msg, oldHtml);
     },
 
@@ -795,12 +795,14 @@ const app = {
                 throw new Error(data.error || 'Network error');
             }
 
+            const successMessage = data.message || 'Request received. We will contact you with early access updates.';
+
             // Minimal UI Confirmation
             btn.classList.remove('downloading');
             btn.innerHTML = '<i class="ph-bold ph-check"></i> CONFIRMED';
             btn.classList.add('btn-success');
 
-            msg.innerText = 'Email received. Welcome to the list.';
+            msg.innerText = successMessage;
             msg.style.color = 'var(--text-main)';
             msg.style.opacity = '1';
 

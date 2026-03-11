@@ -1,7 +1,7 @@
 {
-  "name": "orbsurv-backend",
+  "name": "orbsurv-site",
   "version": "1.0.0",
-  "description": "Backend for Orbsurv newsletter and email capture",
+  "description": "Marketing site and early-access capture for Orbsurv",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,8 +10,8 @@
     "postbuild": "node scripts/copy-seo-assets.js"
   },
   "keywords": [
-    "newsletter",
-    "email",
+    "early-access",
+    "landing-page",
     "robotics"
   ],
   "author": "",
