@@ -1,0 +1,260 @@
+/* Typography Enhancements - Based on Weather Card Reference */
+
+/* Spec Sheet - Cleaner Borders and Monospace */
+.spec-sheet {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+}
+
+.spec-row {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+}
+
+.spec-row:last-child {
+    border-bottom: none;
+}
+
+.spec-label {
+    width: 140px;
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+}
+
+.spec-value {
+    padding: 16px 20px;
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    color: var(--text-main);
+}
+
+/* Spec Strip - Horizontal Layout */
+.spec-strip {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    background: var(--panel);
+}
+
+.spec-strip-item {
+    flex: 1;
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+}
+
+.spec-strip-item:last-child {
+    border-right: none;
+}
+
+.spec-strip-label {
+    display: block;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+}
+
+.spec-strip-value {
+    display: block;
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+/* System Text - Monospace */
+.system-text,
+.system-text-spaced {
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+}
+
+.system-text-spaced {
+    margin-bottom: 16px;
+}
+
+.system-title {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+}
+
+/* Paper/Modal Containers */
+.paper-container {
+    padding: 32px 0;
+}
+
+.paper-header {
+    margin-bottom: 32px;
+}
+
+.paper-title {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+}
+
+.paper-id {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+/* Demo Sections - main styles in demo-styles.css */
+.demo-intro {
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+}
+
+/* Section Headers */
+.section-header {
+    margin-bottom: 32px;
+}
+
+.section-title {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+}
+
+.section-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+}
+
+.engine-step-id {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+}
+
+.engine-step-title {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.engine-step-desc {
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+}
+
+/* Modal Spec Rows */
+.modal-specs .modal-spec-row {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-specs .modal-spec-row:last-child {
+    border-bottom: none;
+}
+
+.modal-specs .modal-spec-row span:first-child {
+    flex: 0 0 160px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+}
+
+.modal-specs .modal-spec-row span:last-child {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-main);
+}
+
+/* Progress Container */
+.progress-container {
+    margin: 24px 0;
+}
+
+.progress-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    .spec-strip {
+        flex-direction: column;
+        border-radius: 12px;
+    }
+
+    .spec-strip-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+    }
+
+    .spec-strip-item:last-child {
+        border-bottom: none;
+    }
+
+    .spec-row {
+        flex-direction: column;
+    }
+
+    .spec-label {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+    }
+
+    .spec-value {
+        padding: 12px 16px;
+    }
+
+    .paper-title {
+        font-size: 1.5rem;
+    }
+}

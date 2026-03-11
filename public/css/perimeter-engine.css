@@ -1,0 +1,424 @@
+.perimeter-hero {
+    padding-bottom: 40px;
+}
+
+.perimeter-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 0 32px;
+}
+
+.perimeter-unit-toggle {
+    display: inline-flex;
+    border: 1px solid var(--control-border);
+    background: var(--control-bg);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+}
+
+.perimeter-unit-toggle button {
+    background: var(--control-bg);
+    border: none;
+    color: var(--control-text);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+}
+
+.perimeter-unit-toggle button.active {
+    background: var(--control-bg-active);
+    color: var(--control-text-active);
+}
+
+.perimeter-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 300px) 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.perimeter-panel {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 16px;
+    border-radius: var(--card-radius-sm);
+    box-shadow: var(--shadow-soft);
+}
+
+.perimeter-panel+.perimeter-panel {
+    margin-top: 24px;
+}
+
+.perimeter-panel-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.perimeter-control {
+    margin-bottom: 16px;
+}
+
+.perimeter-control:last-child {
+    margin-bottom: 0;
+}
+
+.perimeter-control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+
+.perimeter-control-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+}
+
+.perimeter-control-value {
+    font-size: 0.8rem;
+    color: var(--text-main);
+}
+
+.perimeter-control input[type="range"] {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    border-radius: 0;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+
+.perimeter-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--text-main);
+    border-radius: 0;
+}
+
+.perimeter-control input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: var(--text-main);
+    border: none;
+    border-radius: 0;
+}
+
+.perimeter-select {
+    background: var(--control-bg);
+    border: 1px solid var(--control-border);
+    color: var(--text-main);
+    font-size: 0.7rem;
+    padding: 6px 8px;
+    width: 100%;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 0.2s ease;
+}
+
+.perimeter-select:hover {
+    border-color: var(--border-highlight);
+}
+
+.perimeter-select:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+.perimeter-control input[type="range"]:hover {
+    background: var(--border-highlight);
+}
+
+.perimeter-control input[type="range"]:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+.perimeter-specs {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: var(--card-radius-sm);
+    box-shadow: var(--shadow-soft);
+}
+
+.perimeter-specs-header {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.perimeter-spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+}
+
+.perimeter-spec-row:last-child {
+    border-bottom: none;
+}
+
+.perimeter-spec-row span:first-child {
+    color: var(--text-dim);
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+}
+
+.perimeter-spec-row span:last-child {
+    color: var(--text-main);
+}
+
+.perimeter-spec-row.warning span:last-child {
+    color: var(--text-main);
+}
+
+.perimeter-visuals {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.perimeter-sim {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 14px;
+    border-radius: var(--card-radius);
+    position: relative;
+    box-shadow: var(--shadow-card);
+    overflow: visible;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    --rail-half: 140px;
+    --scan-time: 4s;
+}
+
+@media (max-width: 1024px) {
+    .perimeter-sim {
+        padding: 18px;
+        --rail-half: 120px;
+    }
+
+    .perimeter-sim svg {
+        transform: scale(1.5);
+        transform-origin: center center;
+    }
+}
+
+@media (max-width: 640px) {
+    .perimeter-sim {
+        padding: 20px 16px;
+        --rail-half: 100px;
+        border-radius: var(--card-radius-sm);
+    }
+
+    .perimeter-sim svg {
+        transform: scale(2.2);
+        transform-origin: center center;
+    }
+}
+
+.perimeter-sim-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.perimeter-badge {
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--control-bg);
+    border-radius: var(--radius-pill);
+}
+
+.perimeter-badge.active {
+    color: var(--text-main);
+}
+
+.perimeter-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.perimeter-canvas text {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+}
+
+@media (max-width: 1024px) {
+    .perimeter-canvas text {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 640px) {
+    .perimeter-canvas text {
+        font-size: 7px;
+        letter-spacing: 0.15em;
+    }
+}
+
+@keyframes perimeterSweep {
+
+    0%,
+    100% {
+        transform: translateX(calc(-1 * var(--rail-half)));
+    }
+
+    50% {
+        transform: translateX(var(--rail-half));
+    }
+}
+
+.perimeter-carriage-sweep {
+    animation: perimeterSweep var(--scan-time) ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Fallback: animate SVG g element directly */
+.perimeter-sim svg g[id*="carriage"],
+.perimeter-sim svg g[id*="camera"],
+.home-perimeter-sim svg g[id*="carriage"],
+.home-perimeter-sim svg g[id*="camera"] {
+    animation: perimeterSweep 4s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* The homepage inner group is the JS-positioned mount inside the sweep wrapper.
+   Only the outer .perimeter-carriage-sweep wrapper should animate.
+   Suppress the fallback animation that the [id*="carriage"] selector applies to it. */
+#home-perimeter-carriage-inner {
+    animation: none !important;
+    will-change: auto;
+}
+
+@media (max-width: 640px) {
+
+    .perimeter-carriage-sweep,
+    .perimeter-sim svg g[id*="carriage"],
+    .perimeter-sim svg g[id*="camera"],
+    .perimeter-sim svg g[id*="Camera"],
+    .perimeter-sim svg g[id*="Carriage"],
+    .perimeter-sim svg>g,
+    .perimeter-sim svg>g>g,
+    .home-perimeter-sim svg g[id*="carriage"],
+    .home-perimeter-sim svg g[id*="camera"],
+    .home-perimeter-sim svg g[id*="Camera"],
+    .home-perimeter-sim svg g[id*="Carriage"],
+    .home-perimeter-sim svg>g,
+    .home-perimeter-sim svg>g>g {
+        animation: perimeterSweep 3s ease-in-out infinite !important;
+        animation-play-state: running !important;
+    }
+}
+
+.perimeter-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.perimeter-metric-card {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 24px;
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-card);
+}
+
+.perimeter-metric-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+}
+
+.perimeter-metric-value {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.perimeter-metric-number {
+    font-size: 3.2rem;
+    letter-spacing: -0.04em;
+    color: var(--text-main);
+}
+
+.perimeter-metric-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    line-height: 1.4;
+}
+
+.perimeter-metric-body {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+
+.perimeter-foot {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 32px;
+}
+
+.perimeter-log {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 16px;
+    border-radius: var(--card-radius-sm);
+    box-shadow: var(--shadow-soft);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+}
+
+.perimeter-log strong {
+    color: var(--text-main);
+}
+
+@media (max-width: 1100px) {
+    .perimeter-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .perimeter-toolbar {
+        justify-content: flex-start;
+    }
+
+    .perimeter-metric-number {
+        font-size: 2.6rem;
+    }
+}

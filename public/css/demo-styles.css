@@ -1,0 +1,1113 @@
+/* Demo-specific styles extracted from data.js */
+/* These styles are used for interactive project demos */
+
+/* Orbsurv Demo Styles */
+@keyframes orbsurv-slide {
+    0% {
+        left: 10px;
+    }
+
+    50% {
+        left: calc(100% - 90px);
+    }
+
+    100% {
+        left: 10px;
+    }
+}
+
+@keyframes orbsurv-glass-reflection {
+    0% {
+        left: -100%;
+    }
+
+    20% {
+        left: 100%;
+    }
+
+    100% {
+        left: 100%;
+    }
+}
+
+@keyframes orbsurv-beam-flicker {
+
+    0%,
+    100% {
+        opacity: .95;
+    }
+
+    50% {
+        opacity: .82;
+    }
+}
+
+@keyframes orbsurv-dot-pop {
+    0% {
+        transform: scale(.6);
+        opacity: 0;
+    }
+
+    60% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.orbsurv-demo-container {
+    position: relative;
+    height: 400px;
+    background: var(--panel);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orbsurv-rail-container {
+    position: absolute;
+    width: 90%;
+    max-width: 1000px;
+}
+
+.orbsurv-mount-assembly {
+    position: absolute;
+    width: 80px;
+    height: 45px;
+    top: 50%;
+    transform: translateY(-48%);
+    left: 10px;
+    will-change: left;
+}
+
+.orbsurv-mount-assembly svg {
+    transition: opacity 0.4s ease;
+}
+
+.orbsurv-mount-assembly.show-camera svg {
+    opacity: 0;
+}
+
+.orbsurv-camera {
+    position: absolute;
+    width: min(242px, 60vw);
+    height: auto;
+    aspect-ratio: 242 / 102;
+    z-index: 20;
+    left: 50%;
+    bottom: -20px;
+    transform: translateX(-50%) scale(0.9);
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease, left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    will-change: left, transform;
+}
+
+@media (max-width: 640px) {
+    .orbsurv-camera {
+        width: min(200px, 55vw);
+        transform: translateX(-50%) scale(0.8);
+        bottom: -15px;
+    }
+
+    .orbsurv-mount-assembly.show-camera .orbsurv-camera {
+        transform: translateX(-50%) scale(0.9);
+    }
+}
+
+.orbsurv-mount-assembly.show-camera .orbsurv-camera {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    pointer-events: auto;
+}
+
+.orbsurv-camera-body {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #2a2a2a, #1a1a1a);
+    border-radius: 5px;
+    border: 1px solid #444;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.orbsurv-camera-front {
+    position: absolute;
+    width: 226px;
+    height: 86px;
+    background: rgba(10, 10, 14, 0.92);
+    border-radius: 3px;
+    top: 8px;
+    left: 8px;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.orbsurv-camera-front::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transform: skewX(-25deg);
+    animation: orbsurv-glass-reflection 8s infinite;
+}
+
+.orbsurv-rail-simulation-wrapper {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    margin-top: 32px;
+}
+
+.orbsurv-railStage {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.6) 100%);
+    border: 2px solid var(--border-highlight);
+    flex: 1;
+    min-width: 0;
+    min-height: 300px;
+}
+
+@media (max-width: 640px) {
+    .orbsurv-railStage {
+        display: none;
+    }
+}
+
+.orbsurv-railStage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin: 8px;
+}
+
+/* Add a visible rail indicator even before JS loads */
+.orbsurv-railStage::before {
+    content: "";
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 50%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+.orbsurv-rail {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 50%;
+    height: 12px;
+    transform: translateY(-50%);
+    background: #1B1B1B;
+    border: 1px solid #030304;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    z-index: 5;
+    border-radius: 6px;
+}
+
+.orbsurv-rail::before {
+    content: "";
+    position: absolute;
+    inset: 2px 40px;
+    background: linear-gradient(180deg, #242425 0%, #18181A 100%);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 640px) {
+    .orbsurv-rail {
+        left: 16px;
+        right: 16px;
+        height: 14px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+        border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+}
+
+.orbsurv-tick {
+    position: absolute;
+    top: -7px;
+    width: 2px;
+    height: 20px;
+    background: var(--border-highlight);
+}
+
+@media (max-width: 640px) {
+    .orbsurv-tick {
+        width: 3px;
+        height: 24px;
+        top: -6px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+.orbsurv-car {
+    position: absolute;
+    top: 50%;
+    width: 94px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: left 0.1s linear;
+    z-index: 10;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 640px) {
+    .orbsurv-car {
+        width: 120px;
+        height: 72px;
+        border: 3px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+}
+
+.orbsurv-eye {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: -18px;
+    height: 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.orbsurv-beam {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 56px;
+    width: 0;
+    height: 0;
+    border-left: 220px solid transparent;
+    border-right: 220px solid transparent;
+    border-top: 220px solid rgba(13, 110, 253, 0.08);
+    filter: blur(.25px);
+    transition: border-top-color .2s;
+    animation: orbsurv-beam-flicker 2s infinite;
+}
+
+.orbsurv-beamGlow {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 48px;
+    width: min(320px, 80vw);
+    height: 140px;
+    filter: blur(14px);
+    opacity: .25;
+    pointer-events: none;
+    background: radial-gradient(60% 100% at 50% 100%, rgba(13, 110, 253, .35), rgba(13, 110, 253, 0) 70%);
+}
+
+.orbsurv-floorWash {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    left: 0;
+    width: min(380px, 90vw);
+    height: 130px;
+    pointer-events: none;
+    filter: blur(24px);
+    opacity: .35;
+    background: radial-gradient(60% 55% at 50% 50%, rgba(13, 110, 253, .15), rgba(13, 110, 253, 0) 75%);
+}
+
+.orbsurv-feed {
+    flex: 0 0 280px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.orbsurv-feedHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+}
+
+.orbsurv-feedTitle {
+    font: 600 0.8rem var(--font-mono), monospace;
+    color: var(--text-dim);
+    text-transform: uppercase;
+}
+
+canvas.orbsurv-feedCanvas {
+    display: block;
+    width: 100%;
+    height: 160px;
+    cursor: crosshair;
+}
+
+.orbsurv-feedNoise {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 1px, rgba(0, 0, 0, .02) 1px 2px), repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, .02) 2px 3px);
+    mix-blend-mode: multiply;
+    opacity: .22;
+}
+
+.orbsurv-feedHUD {
+    position: absolute;
+    right: 16px;
+    bottom: 8px;
+    font: 600 0.7rem var(--font-mono), monospace;
+    background: var(--panel);
+    color: var(--text-main);
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+}
+
+.orbsurv-hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(27, 27, 27, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    z-index: 50;
+    color: var(--text-main);
+    font-size: 0.7rem;
+    min-width: 140px;
+    max-width: calc(100% - 24px);
+}
+
+.orbsurv-hud-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+}
+
+.orbsurv-hud-label {
+    color: var(--text-dim);
+    font-family: var(--font-mono), monospace;
+}
+
+.orbsurv-hud-value {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.orbsurv-btnbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 8px 0;
+}
+
+.orbsurv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--control-border);
+    background: var(--control-bg);
+    color: var(--control-text);
+    padding: 8px 16px;
+    font: 600 0.8rem var(--font-mono), monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    min-height: 36px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.orbsurv-btn:hover {
+    background: var(--control-bg-active);
+    border-color: var(--control-border-active);
+    color: var(--control-text-active);
+    transform: none;
+}
+
+.orbsurv-btn.active,
+.orbsurv-btn[aria-pressed="true"] {
+    background: var(--control-bg-active);
+    border-color: var(--control-border-active);
+    color: var(--control-text-active);
+}
+
+.orbsurv-range {
+    appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--control-bg);
+    border: 1px solid var(--control-border);
+    width: 220px;
+    cursor: pointer;
+    touch-action: pan-x;
+}
+
+.orbsurv-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text-main);
+    border: 2px solid var(--control-border);
+    cursor: grab;
+    transition: transform 0.2s ease;
+}
+
+.orbsurv-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+.orbsurv-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text-main);
+    border: 2px solid var(--control-border);
+    cursor: grab;
+    transition: transform 0.2s ease;
+}
+
+.orbsurv-range::-moz-range-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+.orbsurv-mini {
+    font: 0.7rem/1.2 var(--font-mono), monospace;
+    color: var(--text-dim);
+}
+
+.orbsurv-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.orbsurv-ops {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: min(320px, calc(100vw - 48px));
+    max-width: 320px;
+    max-height: 70vh;
+    overflow: auto;
+    z-index: 30;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.orbsurv-ops h3 {
+    margin: 6px 0 8px;
+    font: 700 0.8rem var(--font-mono), monospace;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-main);
+}
+
+.orbsurv-ops .kv {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px;
+    font: 600 0.7rem var(--font-mono), monospace;
+    color: var(--text-dim);
+}
+
+.orbsurv-ops .kv b {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.orbsurv-ops .bar {
+    height: 8px;
+    background: var(--border);
+    border: none;
+    overflow: hidden;
+}
+
+.orbsurv-ops .bar>span {
+    display: block;
+    height: 100%;
+    background: var(--text-main);
+}
+
+.orbsurv-ops .cand {
+    border: 1px solid var(--border);
+    padding: 8px;
+    margin: 6px 0;
+    background: transparent;
+}
+
+.orbsurv-ops .cand .meta {
+    font: 600 0.7rem var(--font-mono), monospace;
+    color: var(--text-dim);
+}
+
+.orbsurv-ops .hint {
+    font: 0.7rem/1.3 var(--font-main), sans-serif;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+
+.orbsurv-feed-wrapper {
+    position: relative;
+}
+
+.orbsurv-btnbar-compact {
+    padding: 4px;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 1024px) {
+    .orbsurv-rail-simulation-wrapper {
+        flex-direction: column;
+    }
+
+    .orbsurv-feed {
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: none;
+    }
+
+    .orbsurv-demo-container {
+        height: 320px;
+    }
+
+    .orbsurv-railStage {
+        height: 300px;
+    }
+}
+
+@media (max-width: 640px) {
+
+    /* Hide rail stage on mobile, show only live feed */
+    .orbsurv-railStage {
+        display: none !important;
+    }
+
+    /* Make feed full width on mobile */
+    .orbsurv-rail-simulation-wrapper {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .orbsurv-feed {
+        width: 100%;
+        max-width: 100%;
+        flex: 1;
+    }
+
+    .orbsurv-demo-container {
+        height: 400px;
+    }
+}
+
+@media (max-width: 480px) {
+    .orbsurv-demo-container {
+        height: 320px;
+    }
+
+    .orbsurv-hud {
+        font-size: 0.65rem;
+        padding: 8px 10px;
+        top: 8px;
+        left: 8px;
+        min-width: 120px;
+    }
+
+    .orbsurv-hud-item {
+        margin: 2px 0;
+    }
+
+    .orbsurv-btnbar {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .orbsurv-btn {
+        font-size: 0.65rem;
+        padding: 6px 10px;
+        min-width: auto;
+    }
+
+    .orbsurv-feed {
+        min-height: 200px;
+    }
+
+    .orbsurv-feedCanvas {
+        min-height: 150px;
+    }
+}
+
+/* Home Page Demo Container */
+.home-demo-container .orbsurv-controls-header {
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.home-demo-container .orbsurv-scenarios-row {
+    margin-top: 28px;
+    justify-content: flex-start;
+}
+
+/* Home Sweep Simulation Container */
+.home-perimeter-sim {
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 20px;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+@media (max-width: 1024px) {
+    .home-perimeter-sim {
+        min-height: 320px;
+        padding: 24px 20px;
+    }
+
+    .home-perimeter-sim svg {
+        transform: scale(1.6);
+        transform-origin: center center;
+    }
+}
+
+@media (max-width: 640px) {
+
+    /* Hide perimeter simulation on mobile - animation not working */
+    .home-perimeter-sim {
+        display: none;
+    }
+}
+
+.home-sweep-controls {
+    margin-top: 32px;
+    padding: 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    position: relative;
+    overflow: visible;
+    font-family: var(--font-mono), monospace;
+}
+
+.home-sweep-controls .orbsurv-row {
+    align-items: stretch;
+    gap: 12px;
+}
+
+.home-sweep-control {
+    flex: 1 1 200px;
+    min-width: min(200px, 100%);
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "label" "slider" "value";
+    gap: 12px;
+    padding: 18px 20px;
+    border-radius: var(--card-radius-sm);
+    border: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+    transition: border-color 0.2s ease;
+}
+
+.home-sweep-control:hover {
+    border-color: var(--border-highlight);
+}
+
+.home-sweep-control label {
+    grid-area: label;
+    min-width: 0;
+    font: 500 0.75rem/1 var(--font-mono), monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+}
+
+.home-sweep-control .orbsurv-range {
+    grid-area: slider;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+}
+
+.home-sweep-control span {
+    grid-area: value;
+    min-width: 0;
+    justify-self: start;
+    text-align: left;
+    font: 600 1.3rem var(--font-mono), monospace;
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.home-sweep-control input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-main);
+    border: 2px solid var(--panel);
+    margin-top: -6px;
+    cursor: grab;
+    transition: transform 0.15s ease;
+}
+
+.home-sweep-control input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.home-sweep-control input[type="range"]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(0.9);
+}
+
+.home-sweep-control input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-main);
+    border: 2px solid var(--panel);
+    cursor: grab;
+    transition: transform 0.15s ease;
+}
+
+.home-sweep-control input[type="range"]::-moz-range-thumb:hover {
+    transform: scale(1.15);
+}
+
+.home-sweep-control input[type="range"]::-moz-range-thumb:active {
+    cursor: grabbing;
+    transform: scale(0.9);
+}
+
+.home-sweep-control input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+}
+
+.home-sweep-control input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+}
+
+
+/* Demo Explanation Styles - UX Optimized */
+.demo-explanation {
+    margin-bottom: 32px;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.demo-explanation .demo-intro {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    max-width: 720px;
+}
+
+.demo-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.demo-feature {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: var(--card-radius);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.demo-feature:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-highlight);
+}
+
+.demo-feature strong {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-main);
+    font-weight: 600;
+    font-family: var(--font-mono), monospace;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.demo-feature span {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+}
+
+/* Better spacing for demo containers */
+.home-demo-container,
+.home-sweep-container {
+    margin: 40px 0 56px;
+}
+
+/* Section header spacing refinement */
+.home-demo-container+.section-header,
+.home-sweep-container+.section-header {
+    margin-top: 0;
+}
+
+@media (max-width: 900px) {
+    .demo-features {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .demo-features {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .demo-explanation {
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+    }
+
+    .demo-explanation .demo-intro {
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    .home-sweep-controls {
+        padding: 16px;
+    }
+
+    .home-sweep-control {
+        padding: 16px;
+    }
+
+    .home-sweep-control span {
+        font-size: 1.1rem;
+    }
+
+    .home-sweep-control .orbsurv-range {
+        height: 6px;
+    }
+
+    .home-sweep-control input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: -9px;
+    }
+
+    .home-sweep-control input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+    }
+
+    .home-sweep-control input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+    }
+
+    .home-sweep-control input[type="range"]::-moz-range-track {
+        height: 6px;
+    }
+
+    .home-demo-container,
+    .home-sweep-container {
+        margin: 24px 0 32px;
+    }
+
+    .orbsurv-controls-header {
+        font-size: 0.75rem;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+    }
+
+    .demo-feature {
+        padding: 18px;
+    }
+
+    .demo-feature strong {
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .demo-feature span {
+        font-size: 0.85rem;
+        line-height: 1.7;
+    }
+}
+
+/* Additional UX Improvements */
+
+/* Focus States for Accessibility */
+.orbsurv-btn:focus-visible,
+.orbsurv-range:focus-visible,
+.home-sweep-control input:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+/* Improved Button Hover/Active States */
+.orbsurv-btn {
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.orbsurv-btn:active {
+    transform: scale(0.98);
+}
+
+/* Touch Target Size - Minimum 44px for mobile */
+@media (pointer: coarse) {
+    .orbsurv-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .orbsurv-range {
+        height: 44px;
+    }
+
+    .home-sweep-control input[type="range"] {
+        height: 44px;
+    }
+}
+
+/* Slider Thumb Improvements */
+.orbsurv-range::-webkit-slider-thumb {
+    transition: transform 0.15s ease;
+}
+
+.orbsurv-range:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+.orbsurv-range::-moz-range-thumb {
+    transition: transform 0.15s ease;
+}
+
+.orbsurv-range:hover::-moz-range-thumb {
+    transform: scale(1.15);
+}
+
+/* Interactive Hint for Demo Areas */
+.orbsurv-railStage,
+.home-perimeter-sim {
+    cursor: crosshair;
+}
+
+/* Instructional Helper Text */
+.demo-hint {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-top: 12px;
+}
+
+/* Subtle Loading State */
+.demo-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Smooth Scroll Behavior for Demo Sections */
+.home-demo-container,
+.home-sweep-container {
+    scroll-margin-top: 80px;
+}
+
+/* Better Visual Feedback on Range Inputs */
+.home-sweep-control input[type="range"] {
+    cursor: pointer;
+}
+
+.home-sweep-control input[type="range"]:hover {
+    opacity: 0.9;
+}
+
+/* Scenario Buttons - Clearer Grouping */
+.orbsurv-scenarios-row .orbsurv-btnbar {
+    gap: 12px;
+}
+
+.orbsurv-scenarios-row .orbsurv-btn {
+    font-size: 0.65rem;
+    padding: 10px 14px;
+}
+
+/* Keyboard Navigation Hint */
+.demo-keyboard-hint {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    opacity: 0.7;
+}
+
+.demo-keyboard-hint kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.6rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin: 0 2px;
+}
+
+/* Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+
+    .orbsurv-btn,
+    .orbsurv-range::-webkit-slider-thumb,
+    .orbsurv-range::-moz-range-thumb {
+        transition: none;
+    }
+
+}

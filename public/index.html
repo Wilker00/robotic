@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="description"
+    content="Orbsurv is a smart, adaptive panoramic camera system on a motorized rail that eliminates visibility gaps and learns over time." />
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://orbsurv.com/">
+  <title>Orbsurv - Adaptive Panoramic Rail Camera System</title>
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://orbsurv.com/">
+  <meta property="og:title" content="Orbsurv - Adaptive Panoramic Rail Camera">
+  <meta property="og:description"
+    content="Smart, adaptive panoramic surveillance that moves on a rail, fuses motion and heat, and learns over time.">
+  <meta property="og:image" content="https://orbsurv.com/media/logo.png?v=2">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://orbsurv.com/">
+  <meta name="twitter:title" content="Orbsurv - Adaptive Panoramic Rail Camera System">
+  <meta name="twitter:description"
+    content="Smart, adaptive panoramic surveillance that moves on a rail, fuses motion and heat, and learns over time.">
+  <meta name="twitter:image" content="https://orbsurv.com/media/logo.png?v=2">
+
+  <!-- Favicon & App Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="media/logo.png?v=2">
+
+  <!-- Production Analytics Layer -->
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    !function (t, e) { var n, a, r, p = t.posthog || (t.posthog = []); if (p.initialized) return; p.instances = [], p.init = function (t, e, n) { function s(t, e) { var n = e.split("."); 2 == n.length && (t = t[n[0]], e = n[1]), t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } } var a = p; for (void 0 !== n ? a = p[n] = [] : n = "posthog", a.push(["init", t, e]), a.original_init = p.init, r = ["capture", "identify", "alias", "people.set", "people.set_once", "set_config", "register", "register_once", "unregister", "opt_out_capturing", "has_opted_out_capturing", "opt_in_capturing", "reset", "reload_FeatureFlags", "get_feature_flag", "get_feature_flag_payload", "reload_FeatureFlags_async", "get_feature_flag_async", "get_feature_flag_payload_async", "on_FeatureFlags", "on_FeatureFlags_async", "capture_exception"], s = 0; s < r.length; s++)s(a, r[s]); p.instances.push(a) }, p._loadScript = function (t, e, n) { var a = document.createElement("script"); a.type = "text/javascript", a.src = t, a.onload = e, a.onerror = n; var r = document.getElementsByTagName("script")[0]; r.parentNode.insertBefore(a, r) }, p.load = function (t, e) { (e = e || {}).api_host = e.api_host || "https://us.i.posthog.com", p._loadScript("https://us.i.posthog.com/static/array.js", function () { p.init(t, e) }) }, p.load("phc_REPLACE_WITH_YOUR_KEY", { api_host: "https://us.i.posthog.com", person_profiles: "identified_only" }) }(window, document);
+  </script>
+  <link rel="icon" type="image/png" sizes="16x16" href="media/logo.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="media/logo.png?v=2">
+
+  <!-- Performance: Preconnect, Fonts, and Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/proto-mono">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=1">
+  <link rel="stylesheet" href="css/demo-styles.css?v=1">
+  <link rel="stylesheet" href="css/perimeter-engine.css?v=1">
+  <link rel="stylesheet" href="css/hero-stats.css?v=1">
+  <link rel="stylesheet" href="css/card-enhancements.css?v=1">
+  <link rel="stylesheet" href="css/typography-enhancements.css?v=1">
+  <link rel="stylesheet" href="css/engine.css?v=1">
+  <link rel="stylesheet" href="css/mobile-menu.css?v=1">
+  <link rel="stylesheet" href="css/additions.css?v=1">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Orbsurv",
+    "url": "https://orbsurv.com",
+    "logo": "https://orbsurv.com/media/logo.png",
+    "description": "A smart, adaptive panoramic camera system on a motorized rail that eliminates visibility gaps and learns over time.",
+    "foundingDate": "2026-01-01",
+    "sameAs": [
+      "https://x.com/orbsurv",
+      "https://linkedin.com/company/orbsurv"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "email": "contact@orbsurv.com",
+      "contactType": "General Inquiry"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <a href="#view-home" class="skip-link mono">Skip to main content</a>
+
+  <div class="container">
+    <nav class="mono">
+      <a class="nav-brand nav-brand-clickable" data-view="home" href="#view-home" aria-label="Go to Home">
+        <img src="media/logo.png" alt="Orbsurv Logo" class="nav-logo">
+        Orbsurv
+      </a>
+      <div class="nav-links">
+        <a data-view="home" id="nav-home" class="active" href="#view-home">Overview</a>
+        <a data-view="context" id="nav-context" href="#view-context">Product</a>
+        <a data-view="technology" id="nav-technology" href="#view-technology">Technology</a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay">
+      <div class="mobile-menu-content">
+        <a data-view="home" class="mobile-nav-link active" href="#view-home">Overview</a>
+        <a data-view="context" class="mobile-nav-link" href="#view-context">Product</a>
+        <a data-view="technology" class="mobile-nav-link" href="#view-technology">Technology</a>
+      </div>
+    </div>
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view-section active-view">
+      <section class="hero">
+        <div class="hero-badges mono uppercase">
+          <span class="badge-pill">Panoramic Rail Camera</span>
+          <span class="badge-pill">Coming 2026</span>
+        </div>
+
+        <h1>
+          One camera. Full perimeter.<br>
+          No blind spots.
+        </h1>
+
+        <p class="hero-manifesto">
+          Orbsurv moves a single 4K camera along a rail to cover what normally takes 4+ fixed cameras.
+          On-device AI filters noise, tracks motion, and alerts only when it matters.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary mono hero-cta" href="#early-access" data-scroll-target="early-access">Join Early
+            Access</a>
+          <a class="btn-secondary mono hero-cta" data-view="home" data-scroll-target="home-live-demo"
+            href="#home-live-demo">See live demo</a>
+        </div>
+
+        <div class="hero-tldr mono">
+          <span class="hero-tldr-label">At a glance</span>
+          <span class="hero-tldr-pill">For: homeowners &amp; small business</span>
+          <span class="hero-tldr-pill">One rail unit replaces 3–6 fixed cameras</span>
+          <span class="hero-tldr-pill">Status: prototype in development · first units in 6 months</span>
+        </div>
+
+        <div class="hero-camera">
+          <img class="hero-rail" src="media/Group%2069.svg" alt="Orbsurv rail track" loading="eager" decoding="async">
+          <img class="hero-camera-image" src="media/design_viz.svg" alt="Orbsurv camera module" loading="eager"
+            decoding="async">
+        </div>
+
+        <div class="hero-stats mono uppercase">
+          <div class="hero-stat">
+            <span class="hero-stat-value">4x</span>
+            <span class="hero-stat-label">Coverage Area</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">1</span>
+            <span class="hero-stat-label">Camera Needed</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">AI</span>
+            <span class="hero-stat-label">On-Device</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">4K</span>
+            <span class="hero-stat-label">Resolution</span>
+          </div>
+        </div>
+
+      </section>
+
+
+
+      <!-- How It Works -->
+      <section class="section-band">
+        <div class="section-header mono uppercase">
+          <span class="section-title">How It Works</span>
+          <span class="section-meta">3-Step Flow</span>
+        </div>
+
+        <div class="grid-3 process-icons">
+          <div class="process-step">
+            <i class="ph-bold ph-scan process-icon" aria-hidden="true"></i>
+            <h3 class="process-title">Scan</h3>
+            <p class="process-copy">Sweeps the rail for full coverage.</p>
+          </div>
+
+          <div class="process-step">
+            <i class="ph-bold ph-eye process-icon" aria-hidden="true"></i>
+            <h3 class="process-title">Sense</h3>
+            <p class="process-copy">Motion and thermal cues.</p>
+          </div>
+
+          <div class="process-step">
+            <i class="ph-bold ph-brain process-icon" aria-hidden="true"></i>
+            <h3 class="process-title">Learn</h3>
+            <p class="process-copy">Adaptive AI patrols that learn.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Blind Spot Tax Section -->
+      <section class="section-band investor-thesis-band">
+        <div class="section-header mono uppercase investor-thesis-header">
+          <span class="section-title investor-thesis-title">Why Orbsurv</span>
+          <span class="section-meta">The "Blind Spot Tax"</span>
+        </div>
+
+        <div class="grid-2 investor-thesis-grid">
+          <div>
+            <h2 class="investor-thesis-heading">Eliminate the <span class="investor-thesis-heading-accent">Blind Spot
+                Tax</span></h2>
+            <p class="investor-thesis-body">
+              Traditional surveillance systems force you to pay for 4+ static cameras to cover a single long perimeter
+              or
+              open space.
+              <strong>The hardware cost is high, the wiring is complex, and the AI context is fragmented.</strong>
+            </p>
+            <div class="investor-thesis-points">
+              <div class="investor-thesis-point">
+                <i class="ph-bold ph-check-circle investor-thesis-icon" aria-hidden="true"></i>
+                <div>
+                  <strong class="investor-thesis-point-title">Lower cost</strong>
+                  <span class="investor-thesis-point-copy">One Orbsurv unit replaces 4+ fixed cameras — less hardware,
+                    less wiring.</span>
+                </div>
+              </div>
+              <div class="investor-thesis-point">
+                <i class="ph-bold ph-check-circle investor-thesis-icon" aria-hidden="true"></i>
+                <div>
+                  <strong class="investor-thesis-point-title">Unified AI Context</strong>
+                  <span class="investor-thesis-point-copy">No "hand-offs" between cameras. Single-stream
+                    intelligence.</span>
+                </div>
+              </div>
+              <div class="investor-thesis-point">
+                <i class="ph-bold ph-check-circle investor-thesis-icon" aria-hidden="true"></i>
+                <div>
+                  <strong class="investor-thesis-point-title">Zero Blind Spots</strong>
+                  <span class="investor-thesis-point-copy">Continuous motion sweeps ensure no area goes
+                    unmonitored.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="investor-thesis-comparison">
+            <div class="investor-thesis-comparison-header mono uppercase small">
+              <span>Standard Fixed Setup</span>
+              <span class="investor-thesis-header-meta">High Complexity</span>
+            </div>
+            <div class="investor-thesis-comparison-body investor-thesis-comparison-body--traditional">
+              <div class="investor-thesis-rail-line"></div>
+              <div class="investor-thesis-camera-row">
+                <div class="investor-thesis-camera-node"></div>
+                <div class="investor-thesis-camera-node"></div>
+                <div class="investor-thesis-camera-node"></div>
+                <div class="investor-thesis-camera-node"></div>
+              </div>
+              <p class="investor-thesis-caption">Traditional: 4 Cameras | 4 Cables | 4 Fail points</p>
+            </div>
+            <div
+              class="investor-thesis-comparison-header investor-thesis-comparison-header--orbsurv mono uppercase small">
+              <span>Orbsurv Adaptive</span>
+              <span class="investor-thesis-header-meta--accent">Optimal Efficiency</span>
+            </div>
+            <div class="investor-thesis-comparison-body investor-thesis-comparison-body--orbsurv">
+              <div class="investor-thesis-orbsurv-rail">
+                <div class="investor-thesis-orbsurv-carriage"></div>
+              </div>
+              <p class="investor-thesis-caption investor-thesis-caption--accent">Orbsurv:
+                1 Unit | 1 Cable | Zero Blind Spots</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rail Simulation Demo -->
+      <div class="section-header mono uppercase" id="home-live-demo" style="margin-top: 48px;">
+        <span class="section-title">Live Demo</span>
+        <span class="section-meta">Rail Simulation</span>
+      </div>
+
+      <div class="home-demo-container">
+        <div class="demo-explanation">
+          <p class="demo-intro">See Orbsurv's adaptive surveillance in action. This simulation shows
+            how the rail-mounted camera system continuously monitors a space and replaces a bank of fixed cameras with a
+            single moving intelligence stream.</p>
+          <div class="demo-features">
+            <div class="demo-feature">
+              <strong>Intelligent Scanning</strong>
+              <span>The camera automatically traverses the rail, providing panoramic coverage beyond a fixed
+                camera's field of view.</span>
+            </div>
+            <div class="demo-feature">
+              <strong>Real-time Detection</strong>
+              <span>Watch as the AI identifies people, packages, and pets in the live feed; each detection triggers
+                smart tracking behavior.</span>
+            </div>
+            <div class="demo-feature">
+              <strong>Adaptive Response</strong>
+              <span>Enable AI mode to see how the system prioritizes targets by threat level, zone rules, and time
+                of day.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="orbsurv-row orbsurv-controls-header">
+          <div class="orbsurv-btnbar" role="toolbar" aria-label="mode">
+            <button class="orbsurv-btn" id="home-orbsurv-btnScan" aria-pressed="true">Scan</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnPatrol" aria-pressed="false">Patrol</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnFocus" aria-pressed="false">Focus</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnReset" aria-pressed="false">Reset</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnAi" aria-pressed="false">Start AI Mode</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnNN" aria-pressed="false">NN</button>
+            <button class="orbsurv-btn" id="home-orbsurv-btnSummary" aria-pressed="false">Summarize Day</button>
+          </div>
+          <div class="orbsurv-row" style="gap:16px;align-items:center">
+            <label class="orbsurv-mini" for="home-orbsurv-speed">speed</label>
+            <input class="orbsurv-range" type="range" min="0.4" max="3" step="0.1" value="1" id="home-orbsurv-speed"
+              aria-label="Rail speed" />
+            <span class="orbsurv-mini" id="home-orbsurv-modeLabel">mode: scan</span>
+          </div>
+        </div>
+        <div class="orbsurv-rail-simulation-wrapper">
+          <div class="orbsurv-railStage" id="home-orbsurv-railStage" aria-label="Rail demo stage">
+            <div class="orbsurv-rail" id="home-orbsurv-rail"></div>
+            <div class="orbsurv-car" id="home-orbsurv-car" aria-label="Camera carriage">
+              <div class="orbsurv-eye"></div>
+              <div class="orbsurv-beam" id="home-orbsurv-beam"></div>
+              <div class="orbsurv-beamGlow" id="home-orbsurv-beamGlow"></div>
+            </div>
+            <div class="orbsurv-floorWash" id="home-orbsurv-floorWash"></div>
+            <div class="orbsurv-hud" id="home-orbsurv-hud">
+              <div class="orbsurv-btnbar" role="toolbar" aria-label="toggles">
+                <button class="orbsurv-btn" id="home-orbsurv-btnHeat" aria-pressed="true">Heat</button>
+                <button class="orbsurv-btn" id="home-orbsurv-btnMotion" aria-pressed="true">Motion</button>
+                <button class="orbsurv-btn" id="home-orbsurv-btnZones" aria-pressed="true"
+                  title="Toggle rules engine">Zones</button>
+              </div>
+            </div>
+          </div>
+          <div class="orbsurv-feed" id="home-orbsurv-feed" aria-live="polite">
+            <div class="orbsurv-feedHead">
+              <span class="orbsurv-feedTitle">Live Feed</span>
+              <div class="orbsurv-btnbar orbsurv-btnbar-compact">
+                <button class="orbsurv-btn" id="home-orbsurv-btnPkgMini">Drop Box</button>
+                <button class="orbsurv-btn" id="home-orbsurv-btnMasks" aria-pressed="false"
+                  title="Edit privacy masks">Masks</button>
+              </div>
+            </div>
+            <div class="orbsurv-feed-wrapper">
+              <canvas class="orbsurv-feedCanvas" id="home-orbsurv-feedCanvas" width="520" height="320"
+                aria-label="Feed canvas"></canvas>
+              <div class="orbsurv-feedNoise" aria-hidden="true"></div>
+              <div class="orbsurv-feedHUD" id="home-orbsurv-feedHUD">00:00 | idle</div>
+            </div>
+          </div>
+        </div>
+        <div class="orbsurv-row orbsurv-scenarios-row">
+          <div class="orbsurv-btnbar">
+            <button class="orbsurv-btn orbsurv-badge" id="home-orbsurv-scnQuiet">Quiet Night</button>
+            <button class="orbsurv-btn orbsurv-badge" id="home-orbsurv-scnPackage">Package Drop</button>
+            <button class="orbsurv-btn orbsurv-badge" id="home-orbsurv-scnPet">Pet Roam</button>
+          </div>
+        </div>
+        <p class="demo-hint">Click anywhere on the rail stage to trigger a manual detection. Use the scenario buttons to
+          see automated patrol behaviors.</p>
+        <p class="demo-hint demo-investor-hint">Tip: enable AI Mode, then run <strong>Quiet Night</strong> followed by
+          <strong>Package Drop</strong> to see detection, tracking, and summary in one pass.
+        </p>
+
+        <dialog id="home-orbsurv-summaryDialog" aria-label="Day summary">
+          <div class="orbsurv-modalHead">
+            <strong>Day summary</strong>
+            <div class="orbsurv-row">
+              <button class="orbsurv-btn" id="home-orbsurv-exportLog">Export JSON</button>
+              <button class="orbsurv-btn" id="home-orbsurv-closeSummary">Close</button>
+            </div>
+          </div>
+          <div class="orbsurv-modalBody" id="home-orbsurv-logBody"></div>
+        </dialog>
+        <div id="home-orbsurv-err" class="orbsurv-errOverlay hidden"></div>
+      </div>
+
+      <!-- Live Sweep Simulation -->
+      <div class="section-header mono uppercase" style="margin-top: 48px;">
+        <span class="section-title">Coverage Analysis</span>
+        <span class="section-meta">Sweep Simulation</span>
+      </div>
+
+      <div class="home-sweep-container">
+        <div class="demo-explanation">
+          <p class="demo-intro">This top-down visualization shows how a single Orbsurv camera on a rail achieves the
+            coverage of multiple fixed cameras, revealing how hardware cost and blind spots scale with rail length.</p>
+          <div class="demo-features">
+            <div class="demo-feature">
+              <strong>Dynamic Coverage Area</strong>
+              <span>The dashed trapezoid represents total surveillance coverage. As the camera moves along the rail, it
+                sweeps across this entire zone.</span>
+            </div>
+            <div class="demo-feature">
+              <strong>Rail Span Expansion</strong>
+              <span>Adjust the rail length to see how even a short rail dramatically increases your coverage compared to
+                a stationary camera.</span>
+            </div>
+            <div class="demo-feature">
+              <strong>Depth &amp; FOV Control</strong>
+              <span>Configure target distance and optical field-of-view to match your property dimensions and security
+                requirements.</span>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="home-perimeter-sim perimeter-sim" id="home-perimeter-sim">
+          <div class="perimeter-sim-badges mono uppercase">
+            <div class="perimeter-badge active">Live Sweep Simulation</div>
+            <div class="perimeter-badge">Projection: <span id="home-perimeter-projection-label">rectilinear</span></div>
+          </div>
+
+          <svg class="perimeter-canvas" viewBox="0 0 800 260" role="img" aria-label="Perimeter sweep simulation">
+            <defs>
+              <pattern id="home-perimeter-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="0.8" fill="#222"></circle>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#home-perimeter-dot-grid)"></rect>
+
+            <!-- Full sweep coverage zone -->
+            <path id="home-perimeter-sweep-path" fill="rgba(249,115,22,0.07)" stroke="rgba(249,115,22,0.3)"
+              stroke-width="1" stroke-dasharray="5 4"></path>
+            <!-- Static single-camera FOV for comparison -->
+            <path id="home-perimeter-static-path" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)"
+              stroke-width="1" stroke-dasharray="3 3"></path>
+            <!-- Rail track line -->
+            <line id="home-perimeter-rail-line" stroke="#f2f2f2" stroke-width="2" opacity="0.5"></line>
+
+            <!-- Animated camera carriage -->
+            <g class="perimeter-carriage-sweep">
+              <g id="home-perimeter-carriage-inner" transform="translate(400, 45)">
+                <path id="home-perimeter-carriage-fov" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)"
+                  stroke-width="1"></path>
+                <rect x="-8" y="-8" width="16" height="16" fill="#1b1b1b" stroke="#f2f2f2" stroke-width="1.5"></rect>
+                <circle r="2.5" fill="#f2f2f2"></circle>
+              </g>
+            </g>
+
+            <!-- Depth dimension label -->
+            <g id="home-perimeter-distance-group">
+              <text id="home-perimeter-distance-label" transform="rotate(-90)" text-anchor="middle" fill="#666"
+                class="mono">--</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="home-sweep-controls">
+          <div class="orbsurv-row" style="gap: 24px; flex-wrap: wrap;">
+            <div class="home-sweep-control">
+              <label class="orbsurv-mini" for="home-perimeter-distance">Target Distance</label>
+              <input type="range" class="orbsurv-range" id="home-perimeter-distance" min="10" max="150" step="0.5"
+                value="20">
+              <span class="orbsurv-mini" id="home-perimeter-distance-value">20.0 ft</span>
+            </div>
+            <div class="home-sweep-control">
+              <label class="orbsurv-mini" for="home-perimeter-rail">Rail Span</label>
+              <input type="range" class="orbsurv-range" id="home-perimeter-rail" min="0" max="60" step="0.5" value="12">
+              <span class="orbsurv-mini" id="home-perimeter-rail-value">12.0 ft</span>
+            </div>
+            <div class="home-sweep-control">
+              <label class="orbsurv-mini" for="home-perimeter-fov">Optic FOV</label>
+              <input type="range" class="orbsurv-range" id="home-perimeter-fov" min="40" max="120" step="1" value="90">
+              <span class="orbsurv-mini" id="home-perimeter-fov-value">90 deg</span>
+            </div>
+          </div>
+        </div>
+        <p class="demo-hint">Adjust the sliders to see how rail length and camera settings affect overall coverage area.
+          The dashed outline shows the total sweep zone.</p>
+      </div>
+
+
+
+
+      <!-- Orbsurv System Overview -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Orbsurv System</span>
+        <span class="section-meta">Project Summary</span>
+      </div>
+
+      <!-- Orbsurv Platform -->
+      <div id="sys-orbsurv" class="grid-2 system-content active-sys">
+        <div>
+          <h3 class="system-title">Adaptive Panoramic Rail System</h3>
+          <p class="system-text-spaced">
+            Orbsurv is a compact, modular platform built for homes and small businesses.
+            A single rail-mounted unit replaces multiple fixed cameras to eliminate visibility gaps.
+          </p>
+          <p class="system-text">
+            <strong>Current Status:</strong> Digital prototype complete. Physical build is ~25% complete with
+            lightweight alloys.
+            Targeting a fully working prototype within 6 months.
+          </p>
+
+          <span class="system-disclaimer mono">
+            // Project briefing only. No sales or preorders.
+          </span>
+        </div>
+
+        <div class="spec-sheet mono">
+          <div class="spec-row">
+            <div class="spec-label uppercase">Focus</div>
+            <div class="spec-value">Full-Coverage Surveillance</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Coverage</div>
+            <div class="spec-value">Motorized panoramic sweep</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Intelligence</div>
+            <div class="spec-value">On-device adaptive tracking</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Install</div>
+            <div class="spec-value">Modular rail, low-noise carriage</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Progress</div>
+            <div class="spec-value">Proto 25% | Target: 6mo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Field Logs Preview -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Project Brief</span>
+        <span class="section-meta">Key Slides in Short Form</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-warning-octagon essay-icon"></i></div>
+          <div>
+            <h3>The Problem</h3>
+            <p class="essay-excerpt">Fixed cameras create visibility gaps, and reactive systems miss incidents or force
+              costly redundancy.</p>
+            <div class="tag-container"><span class="tag-pill">Coverage</span><span class="tag-pill">Pain</span></div>
+          </div>
+        </div>
+
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-camera essay-icon"></i>
+          </div>
+          <div>
+            <h3>The Solution</h3>
+            <p class="essay-excerpt">A motorized rail camera that scans, tracks motion and heat, and adapts its view
+              over time.</p>
+            <div class="tag-container"><span class="tag-pill">Rail</span><span class="tag-pill">AI</span></div>
+          </div>
+        </div>
+
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-chart-line-up essay-icon"></i></div>
+          <div>
+            <h3>Product + Progress</h3>
+            <p class="essay-excerpt">Digital prototype complete, physical build ~25%, and a 6-month path to a fully
+              working prototype.</p>
+            <div class="tag-container"><span class="tag-pill">Prototype</span><span class="tag-pill">Timeline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storytelling Image: Closing Visual -->
+
+
+      <!-- Foundational Research Areas -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Deep Dives</span>
+        <span class="section-meta">Strategy, Market, and Competition</span>
+      </div>
+
+      <div class="grid-3">
+        <button class="research-card" data-research="r_01" aria-label="Read Paper: Mobility + Intelligence">
+          <div class="research-top"><i class="ph-bold ph-lightning research-icon"></i></div>
+          <h3>Mobility + Intelligence</h3>
+          <p>Modular rail system, sensor fusion, and a learning loop that builds unique datasets over time.</p>
+        </button>
+        <button class="research-card" data-research="r_02" aria-label="Read Paper: Market + GTM">
+          <div class="research-top"><i class="ph-bold ph-globe research-icon"></i></div>
+          <h3>Market + GTM</h3>
+          <p>Start with homeowners and SMBs, expand to enterprises, and scale toward smart cities.</p>
+        </button>
+        <button class="research-card" data-research="r_03" aria-label="Read Paper: Competition">
+          <div class="research-top"><i class="ph-bold ph-flag research-icon"></i></div>
+          <h3>Competition</h3>
+          <p>Fixed cameras leave visibility gaps. PTZ systems are bulky and expensive. Orbsurv stays quiet, modular, and
+            affordable.</p>
+        </button>
+      </div>
+
+
+      <!-- ── The Builder ── -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">The Builder</span>
+        <span class="section-meta">Personnel Dossier</span>
+      </div>
+
+      <div class="founder-dossier">
+        <div class="founder-dossier-top">
+          <span class="founder-dossier-status mono uppercase"><span class="status-dot"></span>Active · South
+            Florida</span>
+        </div>
+
+        <div class="founder-dossier-identity">
+          <div class="founder-avatar">
+            <img src="media/kiff.jpg" alt="Kiff Simon" loading="lazy">
+          </div>
+          <div>
+            <h3 class="founder-name">Kiff Simon</h3>
+            <div class="founder-title mono uppercase">Founder &amp; Systems Architect</div>
+          </div>
+        </div>
+
+        <p class="founder-statement">
+          Surveillance is inherently stuck in 2D. I'm building multi-axis spatial mobility to solve it.
+          By merging belt-driven linear motion with edge-compute vision, we've validated that a single
+          roving unit provides 10x the context of a fixed camera array. Orbsurv isn't just a project;
+          it’s the result of hacking hardware (converting 3D printers into robots) until the math
+          for an autonomous patrol infrastructure finally worked.
+        </p>
+
+        <div class="founder-specs">
+          <div class="founder-spec-row">
+            <span class="founder-spec-label mono uppercase">Technical Stack</span>
+            <span class="founder-spec-value">PyTorch · C++ · ESP32 · Jetson Edge AI · Fusion 360</span>
+          </div>
+          <div class="founder-spec-row">
+            <span class="founder-spec-label mono uppercase">Alpha Milestone</span>
+            <span class="founder-spec-value">Repurposed 3D-Printer H-Bot kinematics into tracking robot</span>
+          </div>
+          <div class="founder-spec-row">
+            <span class="founder-spec-label mono uppercase">Core Focus</span>
+            <span class="founder-spec-value">Kinematic-Vision Sync · Thermal-PIR Sensor Fusion</span>
+          </div>
+          <div class="founder-spec-row">
+            <span class="founder-spec-label mono uppercase">Education</span>
+            <span class="founder-spec-value">Computer Engineering — Broward College (Miami Hack Week Finalist)</span>
+          </div>
+        </div>
+
+        <div class="founder-dossier-footer">
+          <div class="founder-open-roles">
+            <span class="founder-roles-label mono uppercase">Current Mission</span>
+            <div class="founder-roles-list">
+              <span class="tag-pill tag-pill-outline mono">Pre-seed Raise</span>
+              <span class="tag-pill tag-pill-outline mono">V2 Industrial Assembly</span>
+              <span class="tag-pill tag-pill-outline mono">Edge-Loop Hardening</span>
+            </div>
+          </div>
+          <a href="mailto:contact@orbsurv.com" class="founder-contact mono">contact@orbsurv.com</a>
+        </div>
+        <div class="founder-raise mono">
+          <span class="founder-raise-label uppercase">Pre-seed focus</span>
+          <span class="founder-raise-copy">Capital allocated to: completing the first industrial prototype, funding
+            closed pilot deployments, and making the first key engineering hires.</span>
+        </div>
+      </div>
+
+
+      <!-- ── FAQ ── -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">FAQ</span>
+        <span class="section-meta">Common Questions</span>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-question mono">How does Orbsurv compare to Ring or Nest?</summary>
+          <p class="faq-answer">Ring and Nest are static. They force you to pay a "Blind Spot Tax" — purchasing multiple
+            fixed cameras to cover what one agile unit can scan. Orbsurv sweeps your entire wall or perimeter,
+            replacing 3–6 cameras with a single intelligence stream.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">Is it available to buy?</summary>
+          <p class="faq-answer">Not yet. Orbsurv is currently at 25% prototype completion — digital systems are done,
+            the physical rail and carriage are under active development.
+            Target is a fully working prototype within 6 months. Join the early access list above to be notified at
+            launch.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">What does it cost?</summary>
+          <p class="faq-answer">Pricing is not finalized yet. One Orbsurv unit is designed to replace 3–6 fixed cameras,
+            so the value case will be straightforward. Join the early access list to be notified when pricing is
+            announced.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">Where does the video go? Is my data private?</summary>
+          <p class="faq-answer">All intelligence runs on the device. No video is streamed to the cloud.
+            Orbsurv uses anonymized attribute strings — not raw facial video — for its tracking and learning systems.
+            Privacy by design, not by policy.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">Can it work outdoors?</summary>
+          <p class="faq-answer">The current prototype targets indoor/outdoor capable enclosures with weatherproofing.
+            Outdoor variants are on the roadmap. The Prototype page has full enclosure and IP rating specs.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">How do I install it?</summary>
+          <p class="faq-answer">Designed for modular self-install — the rail mounts to a wall or ceiling track, the
+            carriage clips on,
+            and the unit pairs to your local network. No professional installation required for the standard indoor
+            model.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question mono">Is this looking for investors?</summary>
+          <p class="faq-answer">Yes. Orbsurv is actively seeking a pre-seed raise to fund prototype completion, first
+            pilot deployments, and initial team hires.
+            Reach out directly at <a href="mailto:contact@orbsurv.com"
+              style="color:var(--text-main)">contact@orbsurv.com</a>.</p>
+        </details>
+      </div>
+
+
+      <!-- ── Early Access ── -->
+      <div class="early-access-band" id="early-access">
+        <div class="early-access-badge mono uppercase">
+          Beta Program Open
+        </div>
+        <h2 class="early-access-title">Get early access.</h2>
+        <p class="early-access-sub">
+          Orbsurv is targeting its first working prototype in 6 months. Join the beta list to get
+          development updates and a chance to test a unit on your property before public launch.
+        </p>
+        <form class="early-access-form" data-newsletter-form data-msg-id="early-access-msg">
+          <label for="early-access-email" class="sr-only">Email Address</label>
+          <input type="email" id="early-access-email" name="email" placeholder="YOUR EMAIL ADDRESS"
+            class="early-access-input" required>
+          <!-- Anti-bot honeypot -->
+          <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
+          <button type="submit" class="early-access-btn mono uppercase">Join Beta List</button>
+        </form>
+        <div id="early-access-msg" class="mono"></div>
+        <p class="early-access-proof mono uppercase">First 100 applicants · Priority access · Priority support</p>
+      </div>
+
+
+    </div>
+
+    <!-- OTHER VIEWS (Hidden by default) -->
+    <div id="view-context" class="view-section">
+      <section class="hero hero-compact">
+        <h1>Orbsurv Product</h1>
+        <p class="hero-manifesto hero-manifesto-wide">Full brief, specs, market, and business model for the adaptive
+          rail system.</p>
+      </section>
+      <div class="product-subnav mono uppercase">
+        <a href="#product-overview">Overview</a>
+        <a href="#product-specs">Specs</a>
+        <a href="#product-demo">Demo</a>
+      </div>
+      <div class="paper-container" id="product-overview">
+        <div class="paper-header">
+          <div class="sizzle-video-wrapper">
+            <video src="media/sizzle.mp4" autoplay loop muted playsinline preload="metadata"></video>
+            <div class="sizzle-video-caption mono uppercase italic">
+              <span class="sizzle-video-label">// Sizzle Video
+                V1</span>
+              <span class="sizzle-video-meta">Hardware Prototype in Motion</span>
+            </div>
+          </div>
+          <div class="design-viz-wrapper">
+            <img src="media/design_viz.svg" alt="Orbsurv Industrial Design" loading="lazy">
+            <div class="design-viz-caption mono uppercase">
+              <span>R-920 // Chassis Design visualization</span>
+            </div>
+          </div>
+          <h1 class="paper-title" id="context-title-disp"></h1>
+
+          <!-- Investor CTA -->
+          <div style="margin: 1.5rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="mailto:investors@orbsurv.com?subject=Strategic briefing request"
+              class="btn btn-primary mono uppercase"
+              style="font-size: 0.75rem; background: var(--accent-orange); color: #000; border: none; padding: 0.8rem 1.2rem; text-decoration: none; border-radius: 4px; font-weight: 700;">
+              Request Strategic Brief
+            </a>
+            <button class="btn btn-outline mono uppercase"
+              style="font-size: 0.75rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); padding: 0.8rem 1.2rem; border-radius: 4px; cursor: not-allowed;"
+              title="Available for vetted partners">
+              Investor Data Room <i class="ph-bold ph-lock-key-open" style="margin-left: 5px;"></i>
+            </button>
+          </div>
+          <p class="investor-cta-note mono">The brief includes roadmap, prototype milestones, early field results, and
+            go-to-market overview.</p>
+
+          <div class="progress-container progress-container-spaced">
+            <div class="progress-label mono"><span>Current Phase: <span id="context-phase-disp"></span></span><span
+                id="context-progress-text"></span></div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="context-progress-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="spec-strip" id="product-specs">
+          <div class="spec-strip-item">
+            <span class="spec-strip-label mono uppercase">Rail</span>
+            <span class="spec-strip-value" id="context-spec-rail">-</span>
+          </div>
+          <div class="spec-strip-item">
+            <span class="spec-strip-label mono uppercase">Sensors</span>
+            <span class="spec-strip-value" id="context-spec-sensors">-</span>
+          </div>
+          <div class="spec-strip-item">
+            <span class="spec-strip-label mono uppercase">Compute</span>
+            <span class="spec-strip-value" id="context-spec-compute">-</span>
+          </div>
+          <div class="spec-strip-item">
+            <span class="spec-strip-label mono uppercase">Storage</span>
+            <span class="spec-strip-value" id="context-spec-storage">-</span>
+          </div>
+        </div>
+        <div class="paper-content" id="context-content-disp"></div>
+        <h3 class="specs-header">Extended Specifications</h3>
+        <div class="modal-specs" id="context-specs-disp"></div>
+        <h3 class="specs-header" id="product-demo">Demo</h3>
+        <div class="demo-content" id="demo-content-disp"></div>
+      </div>
+
+      <!-- ── Competitive Landscape ── -->
+      <div class="comparison-section paper-container" style="margin-top:0">
+        <div class="section-header mono uppercase">
+          <span class="section-title">Competitive Landscape</span>
+          <span class="section-meta">Why Orbsurv Wins</span>
+        </div>
+
+        <div class="comparison-table-wrapper">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Ring / Nest</th>
+                <th>PTZ Systems</th>
+                <th class="comparison-orbsurv-col">Orbsurv</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="comparison-feature">Coverage</td>
+                <td class="comparison-bad">Fixed angle only</td>
+                <td class="comparison-mid">Single-point pan</td>
+                <td class="comparison-good">Full panoramic sweep</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Blind Spots</td>
+                <td class="comparison-bad">Yes — significant</td>
+                <td class="comparison-mid">Gaps between positions</td>
+                <td class="comparison-good">Zero — continuous rail</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">AI Intelligence</td>
+                <td class="comparison-mid">Cloud-based (latency)</td>
+                <td class="comparison-mid">Minimal or cloud</td>
+                <td class="comparison-good">On-device, adaptive</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Privacy</td>
+                <td class="comparison-bad">Cloud-dependent</td>
+                <td class="comparison-mid">Varies</td>
+                <td class="comparison-good">Edge-only, no cloud streams</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Hardware Cost</td>
+                <td class="comparison-mid">$100–$250 each</td>
+                <td class="comparison-bad">$500–$2,000+</td>
+                <td class="comparison-good">TBA</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Units Needed</td>
+                <td class="comparison-bad">3–6 for full coverage</td>
+                <td class="comparison-mid">2–4</td>
+                <td class="comparison-good">1 replaces all of them</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Learning / Patrol</td>
+                <td class="comparison-bad">None</td>
+                <td class="comparison-bad">None</td>
+                <td class="comparison-good">Reinforcement-based patrol</td>
+              </tr>
+              <tr>
+                <td class="comparison-feature">Installation</td>
+                <td class="comparison-mid">Fixed mount</td>
+                <td class="comparison-bad">Professional required</td>
+                <td class="comparison-good">Modular rail, self-install</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="view-technology" class="view-section">
+      <section class="hero hero-compact">
+        <h1>Technology</h1>
+        <p class="hero-manifesto hero-manifesto-wide">Hardware, software, and intelligence layers that power the
+          Orbsurv
+          rail camera system.</p>
+      </section>
+
+      <!-- Hardware Build -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Hardware Build</span>
+        <span class="section-meta">Rail, carriage, optics, power</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 class="system-title">Core Hardware Stack</h3>
+          <p class="system-text-spaced">Modular rail segments support a low-noise carriage and panoramic camera
+            module. The prototype focuses on mechanical stability, sweep consistency, and clean cable routing while
+            keeping the enclosure compact.</p>
+          <p class="system-text"><strong>Build status:</strong> Functional Alpha (Ender-based) operational with UHD
+            webcam. Industrial design V1 completed with 3D-printed physical mockups and digital visualizations.</p>
+          <span class="system-disclaimer mono">// Prototype specs listed here are for development only.</span>
+        </div>
+        <div class="spec-sheet mono">
+          <div class="spec-row">
+            <div class="spec-label uppercase">Rail System</div>
+            <div class="spec-value">Belt-Driven Linear Rails</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Carriage</div>
+            <div class="spec-value">Precision Bambu-style carriage</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Optics</div>
+            <div class="spec-value">Panoramic wide-angle lens</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Sensors</div>
+            <div class="spec-value">PIR heat + motion fusion</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Compute</div>
+            <div class="spec-value">Edge AI module</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Storage</div>
+            <div class="spec-value">Encrypted 128-512GB local</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Enclosure</div>
+            <div class="spec-value">Indoor/outdoor ready</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label uppercase">Power</div>
+            <div class="spec-value">Standard DC adapter</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operational Pipeline (from Core Engine) -->
+      <section class="engine-algorithm" id="engine-algorithm">
+        <div class="section-header mono uppercase engine-section-header">
+          <span class="section-title">The Operational Pipeline</span>
+          <span class="section-meta">From perception to persistent memory</span>
+        </div>
+
+        <div class="engine-algorithm-flow">
+          <div class="engine-algorithm-step">
+            <div class="engine-step-header">
+              <span class="engine-step-title">Vision Intake</span>
+            </div>
+            <p class="engine-step-desc">Capture rail camera frames, run detection and tracking, and queue live
+              targets.
+            </p>
+            <div class="tag-container">
+              <span class="tag-pill">Camera</span>
+              <span class="tag-pill">Detection</span>
+              <span class="tag-pill">Tracks</span>
+            </div>
+          </div>
+          <div class="engine-algorithm-step">
+            <div class="engine-step-header">
+              <span class="engine-step-title">Analysis Layer</span>
+            </div>
+            <p class="engine-step-desc">Classify objects, extract attributes, and infer intent cues from the stream.
+            </p>
+            <div class="tag-container">
+              <span class="tag-pill">Models</span>
+              <span class="tag-pill">Attributes</span>
+              <span class="tag-pill">Logic</span>
+            </div>
+          </div>
+          <div class="engine-algorithm-step">
+            <div class="engine-step-header">
+              <span class="engine-step-title">Temporal Curation</span>
+            </div>
+            <p class="engine-step-desc">Cluster events into the timeline, assemble evidence, and publish case files.
+            </p>
+            <div class="tag-container">
+              <span class="tag-pill">Timeline</span>
+              <span class="tag-pill">Evidence</span>
+              <span class="tag-pill">Case Files</span>
+            </div>
+          </div>
+        </div>
+        <div class="engine-bus-strip">
+          <div class="engine-bus-header">
+            <span class="engine-bus-title mono uppercase">Event Bus</span>
+            <span class="engine-bus-status mono uppercase">Routing + Timeline Store</span>
+          </div>
+          <p>Every stage publishes structured signals here. The bus normalizes events, applies policy, and writes to
+            the
+            persistent timeline so the system can explain decisions and evolve.</p>
+        </div>
+        <div class="engine-loop-card" id="engine-loop">
+          <div class="engine-loop-header">
+            <span class="engine-loop-title mono uppercase">Learning Loop</span>
+            <span class="engine-loop-status mono uppercase">Adaptive Routing</span>
+          </div>
+          <p>Operator feedback, outcomes, and zone overrides update the reinforcement model so priorities, routes, and
+            confidence scores improve with every patrol.</p>
+          <div class="tag-container">
+            <span class="tag-pill">Rewards</span>
+            <span class="tag-pill">Confidence</span>
+            <span class="tag-pill">Patrol</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engine Detail Cards -->
+      <div class="engine-details-container">
+        <div class="engine-detail-grid">
+          <div class="engine-detail-card">
+            <div class="detail-icon"><i class="ph ph-intersect"></i></div>
+            <h3 class="mono uppercase">Spatial Analysis</h3>
+            <p>Orbsurv doesn't just record video; it maps physical space. The engine tracks objects in a 3D coordinate
+              system,
+              allowing it to distinguish between environmental noise and actual targets. This spatial awareness is
+              the foundation of our coverage model.</p>
+          </div>
+          <div class="engine-detail-card">
+            <div class="detail-icon"><i class="ph ph-brain"></i></div>
+            <h3 class="mono uppercase">Behavioral Logic</h3>
+            <p>By analyzing motion vectors and thermal signatures, the system identifies the behavioral patterns of
+              observed entities.
+              It distinguishes between typical activity and potential security events, focusing resources where they
+              matter most while
+              ignoring benign movement.</p>
+          </div>
+          <div class="engine-detail-card">
+            <div class="detail-icon"><i class="ph ph-database"></i></div>
+            <h3 class="mono uppercase">Event Synthesis</h3>
+            <p>Short-term detections are synthesized into long-term history. The engine identifies patterns over days
+              and weeks, automatically optimizing patrol schedules based on historical activity and user-defined
+              priority zones.</p>
+          </div>
+          <div class="engine-detail-card">
+            <div class="detail-icon"><i class="ph ph-shield-check"></i></div>
+            <h3 class="mono uppercase">Privacy First</h3>
+            <p>Intelligence happens at the edge. Facial recognition is never piped to the cloud; instead, the system
+              uses anonymized 'attribute strings' to track entities, ensuring security without sacrificing civil
+              liberties.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Industrial + Interface Design -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Industrial + Interface Design</span>
+        <span class="section-meta">Physical form and UX language</span>
+      </div>
+
+      <p class="essay-excerpt" style="margin-bottom: 2rem; max-width: 800px;">
+        Beyond core hardware capability, Orbsurv is defined by its industrial ergonomics. Our design language
+        bridges the gap between high-precision robotics and architectural integration, ensuring the system
+        is as serviceable as it is stealthy.
+      </p>
+
+      <div class="grid-3">
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-ruler essay-icon"></i>
+          </div>
+          <div>
+            <h3>Industrial Form</h3>
+            <p class="essay-excerpt">Bambu-grade linear carriage with carbon fiber rods and service-friendly access.
+            </p>
+            <div class="tag-container"><span class="tag-pill">Hardware</span><span class="tag-pill">Rail</span></div>
+          </div>
+        </div>
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-sliders essay-icon"></i>
+          </div>
+          <div>
+            <h3>Control Experience</h3>
+            <p class="essay-excerpt">Operator-first UI with rail modes, scenario triggers, and real-time telemetry.
+            </p>
+            <div class="tag-container"><span class="tag-pill">UX</span><span class="tag-pill">Controls</span></div>
+          </div>
+        </div>
+        <div class="essay-card static-card">
+          <div class="essay-top"><i class="ph-bold ph-palette essay-icon"></i>
+          </div>
+          <div>
+            <h3>Material & Finish</h3>
+            <p class="essay-excerpt">Modular aesthetics from matte black to stealth white for seamless integration.
+            </p>
+            <div class="tag-container"><span class="tag-pill">Aesthetics</span><span class="tag-pill">Coating</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header mono uppercase">
+        <span class="section-title">Design Visualization</span>
+        <span class="section-meta">Industrial Design V1</span>
+      </div>
+
+      <div class="image-showcase">
+        <img src="media/design_viz.svg" alt="Orbsurv Industrial Design CAD Visualization" loading="lazy">
+        <div class="image-showcase-caption">
+          <span class="image-showcase-title">R-920 // Chassis CAD</span>
+          <span class="image-showcase-meta">Reference: Ideal Form</span>
+        </div>
+      </div>
+
+      <div class="section-header mono uppercase">
+        <span class="section-title">Form Validation</span>
+        <span class="section-meta">Physical 3D Mockups</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 3rem;">
+        <div class="image-showcase" style="margin: 0;">
+          <img src="media/left.jpg" alt="Physical Mockup Side View" loading="lazy">
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Side Profile</span>
+          </div>
+        </div>
+        <div class="image-showcase" style="margin: 0;">
+          <img src="media/mid.jpg" alt="Physical Mockup Front View" loading="lazy">
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Front Elevation</span>
+          </div>
+        </div>
+        <div class="image-showcase" style="margin: 0;">
+          <img src="media/right.jpg" alt="Physical Mockup Isometric View" loading="lazy">
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Isometric View</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header mono uppercase">
+        <span class="section-title">CMF Variations</span>
+        <span class="section-meta">Color, Material, & Finish</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 4rem;">
+        <div class="image-showcase" style="margin: 0;">
+          <video src="media/matte-black.mp4" autoplay loop muted playsinline preload="metadata"></video>
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Matte Black</span>
+          </div>
+        </div>
+        <div class="image-showcase" style="margin: 0;">
+          <video src="media/matte-white.mp4" autoplay loop muted playsinline preload="metadata"></video>
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Matte White</span>
+          </div>
+        </div>
+        <div class="image-showcase" style="margin: 0;">
+          <video src="media/matte-gray.mp4" autoplay loop muted playsinline preload="metadata"></video>
+          <div class="image-showcase-caption" style="padding: 10px 16px;">
+            <span class="image-showcase-title" style="font-size: 0.65rem;">Matte Gray</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Development Timeline -->
+      <div class="section-header mono uppercase">
+        <span class="section-title">Development Timeline</span>
+        <span class="section-meta">Prototype milestones</span>
+      </div>
+
+      <div class="spec-sheet mono">
+        <div class="spec-row">
+          <div class="spec-label uppercase">Phase 1</div>
+          <div class="spec-value">Functional Alpha complete (Ender-based motion logic + webcam sync)</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label uppercase">Phase 2</div>
+          <div class="spec-value">Industrial Design V1: Physical 3D mockups + Digital Product Viz complete</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label uppercase">Phase 3</div>
+          <div class="spec-value">Mechanical Beta build: Integrated belt-driven linear modules</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label uppercase">Phase 4</div>
+          <div class="spec-value">Software hardening: vision, rules, timeline, privacy</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label uppercase">Phase 5</div>
+          <div class="spec-value">Closed pilot tests and patrol tuning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Readers -->
+    <div id="view-paper" class="view-section">
+      <div class="paper-container">
+        <div class="paper-nav-wrapper">
+          <button class="paper-nav-back mono" data-view="home"><i class="ph-bold ph-caret-left"></i><span>Return to
+              Overview</span></button>
+        </div>
+        <div class="paper-header">
+          <h1 class="paper-title" id="paper-title-disp"></h1>
+          <div class="paper-meta" id="paper-meta-disp"></div>
+          <!-- Download Button -->
+
+        </div>
+        <div class="paper-abstract" id="paper-abstract-disp"></div>
+        <div class="paper-content" id="paper-content-disp"></div>
+      </div>
+    </div>
+
+
+    <div id="view-privacy" class="view-section">
+      <div class="paper-container">
+        <button class="paper-nav-back mono" data-view="home">
+          <i class="ph-bold ph-caret-left"></i><span>Return to Overview</span>
+        </button>
+        <div class="paper-header">
+          <div class="paper-meta"><span>ORBSURV LABS</span><span>Last updated: March 2026</span></div>
+          <h1 class="paper-title">Privacy Policy</h1>
+        </div>
+        <div class="paper-abstract">How Orbsurv collects, uses, and protects your information.</div>
+        <div class="paper-content">
+          <h3>Who We Are</h3>
+          <p>Orbsurv ("we", "us") operates orbsurv.com, a product information site for an adaptive panoramic
+            rail camera system. Contact: contact@orbsurv.com.</p>
+          <h3>Data We Collect</h3>
+          <p>We collect your email address only when you voluntarily submit the newsletter form. We also collect
+            standard server logs (IP address, browser type, page visited, timestamp) for security and reliability
+            purposes.</p>
+          <h3>Legal Basis (GDPR)</h3>
+          <p>We process your email address on the basis of your explicit consent (Art. 6(1)(a) GDPR). You can
+            withdraw consent at any time by clicking the unsubscribe link in any email we send, or by emailing
+            contact@orbsurv.com.</p>
+          <h3>How We Use Your Data</h3>
+          <p>Your email is used solely to send Orbsurv field log updates and product announcements. We do not sell,
+            rent, or share your email with third parties.</p>
+          <h3>Data Retention</h3>
+          <p>We retain your email address until you unsubscribe or request deletion. Server logs are retained for
+            up to 90 days and then deleted.</p>
+          <h3>Your Rights</h3>
+          <p>You have the right to access, correct, or delete your personal data at any time. To exercise these
+            rights, email contact@orbsurv.com. EU/UK residents may also lodge a complaint with their local data
+            protection authority.</p>
+          <h3>Cookies</h3>
+          <p>This site does not use tracking cookies or third-party analytics. Google Fonts are loaded from Google's
+            servers; please refer to Google's privacy policy for information on their data practices.</p>
+          <h3>Contact</h3>
+          <p>Privacy questions or data removal requests: contact@orbsurv.com.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-terms" class="view-section">
+      <div class="paper-container">
+        <button class="paper-nav-back mono" data-view="home">
+          <i class="ph-bold ph-caret-left"></i><span>Return to Overview</span>
+        </button>
+        <div class="paper-header">
+          <div class="paper-meta"><span>ORBSURV LABS</span><span>STATUS: ACTIVE</span></div>
+          <h1 class="paper-title">Terms</h1>
+        </div>
+        <div class="paper-abstract">Ground rules for using the Orbsurv site and materials.</div>
+        <div class="paper-content">
+          <h3>Use of Site</h3>
+          <p>Content is provided for informational purposes. Do not rely on it as engineering or safety guidance
+            without
+            independent verification.</p>
+          <h3>Research Content</h3>
+          <p>Project details and demos may reflect early-stage experiments and can change without notice.</p>
+          <h3>Intellectual Property</h3>
+          <p>All content remains the property of Orbsurv unless otherwise stated.</p>
+          <h3>Contact</h3>
+          <p>Questions about these terms can be sent to contact@orbsurv.com.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORE ENGINE DASHBOARD -->
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-section footer-brand">
+          <div class="footer-brand-name">
+            <img src="media/logo.png" alt="" class="footer-logo" loading="lazy" decoding="async"
+              style="height: 1.8rem; width: auto; vertical-align: middle; margin-right: 8px;">
+            Orbsurv
+          </div>
+          <div class="footer-brand-tagline">Adaptive panoramic rail camera system.<br>Full coverage, zero blind
+            spots.
+          </div>
+          <div class="footer-socials">
+            <a href="https://x.com/orbsurv" class="social-icon" aria-label="Follow on X (Twitter)">
+              <i class="ph-fill ph-x-logo"></i>
+            </a>
+            <a href="https://linkedin.com/company/orbsurv" class="social-icon" aria-label="Connect on LinkedIn">
+              <i class="ph-fill ph-linkedin-logo"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-section footer-nav-col">
+          <div class="footer-label mono uppercase">Navigate</div>
+          <a href="#view-home" data-view="home" class="footer-nav-link">Overview</a>
+          <a href="#view-context" data-view="context" class="footer-nav-link">Product</a>
+          <a href="#view-technology" data-view="technology" class="footer-nav-link">Technology</a>
+        </div>
+
+        <div class="footer-section footer-nav-col">
+          <div class="footer-label mono uppercase">Legal</div>
+          <a href="#view-privacy" data-view="privacy" class="footer-nav-link">Privacy Policy</a>
+          <a href="#view-terms" data-view="terms" class="footer-nav-link">Terms of Use</a>
+        </div>
+
+        <div class="footer-section footer-newsletter">
+          <div class="footer-label mono uppercase">Stay Updated</div>
+          <form class="newsletter-form" data-newsletter-form>
+            <label for="newsletter-email" class="sr-only">Email Address</label>
+            <div class="newsletter-input-wrapper">
+              <input type="email" id="newsletter-email" name="email" placeholder="EMAIL ADDRESS"
+                class="newsletter-input" required>
+              <!-- Anti-bot honeypot -->
+              <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
+              <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+                <i class="ph-bold ph-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+          <div id="newsletter-msg" class="form-message"></div>
+          <div class="footer-email mono">
+            <a href="mailto:contact@orbsurv.com">contact@orbsurv.com</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom mono uppercase">
+        <div class="footer-copyright">&copy; 2026 Orbsurv. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav mono">
+      <a data-view="home" id="mobile-nav-home" class="mobile-nav-item active" href="#view-home"><i
+          class="ph-bold ph-flag"></i><span>Overview</span></a>
+      <a data-view="context" id="mobile-nav-context" class="mobile-nav-item" href="#view-context"><i
+          class="ph-bold ph-file-text"></i><span>Product</span></a>
+      <a data-view="technology" id="mobile-nav-technology" class="mobile-nav-item" href="#view-technology"><i
+          class="ph-bold ph-cpu"></i><span>Technology</span></a>
+    </div>
+
+    <!-- PROJECT MODAL -->
+  </div>
+
+
+
+
+  <script type="module" src="js/mobile-menu.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
