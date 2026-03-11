@@ -29,11 +29,6 @@
   <!-- Favicon & App Icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="media/logo.png?v=2">
 
-  <!-- Production Analytics Layer -->
-  <script defer src="/_vercel/insights/script.js"></script>
-  <script>
-    !function (t, e) { var n, a, r, p = t.posthog || (t.posthog = []); if (p.initialized) return; p.instances = [], p.init = function (t, e, n) { function s(t, e) { var n = e.split("."); 2 == n.length && (t = t[n[0]], e = n[1]), t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } } var a = p; for (void 0 !== n ? a = p[n] = [] : n = "posthog", a.push(["init", t, e]), a.original_init = p.init, r = ["capture", "identify", "alias", "people.set", "people.set_once", "set_config", "register", "register_once", "unregister", "opt_out_capturing", "has_opted_out_capturing", "opt_in_capturing", "reset", "reload_FeatureFlags", "get_feature_flag", "get_feature_flag_payload", "reload_FeatureFlags_async", "get_feature_flag_async", "get_feature_flag_payload_async", "on_FeatureFlags", "on_FeatureFlags_async", "capture_exception"], s = 0; s < r.length; s++)s(a, r[s]); p.instances.push(a) }, p._loadScript = function (t, e, n) { var a = document.createElement("script"); a.type = "text/javascript", a.src = t, a.onload = e, a.onerror = n; var r = document.getElementsByTagName("script")[0]; r.parentNode.insertBefore(a, r) }, p.load = function (t, e) { (e = e || {}).api_host = e.api_host || "https://us.i.posthog.com", p._loadScript("https://us.i.posthog.com/static/array.js", function () { p.init(t, e) }) }, p.load("phc_REPLACE_WITH_YOUR_KEY", { api_host: "https://us.i.posthog.com", person_profiles: "identified_only" }) }(window, document);
-  </script>
   <link rel="icon" type="image/png" sizes="16x16" href="media/logo.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="media/logo.png?v=2">
 
@@ -138,8 +133,8 @@
         <div class="hero-tldr mono">
           <span class="hero-tldr-label">At a glance</span>
           <span class="hero-tldr-pill">For: homeowners &amp; small business</span>
-          <span class="hero-tldr-pill">One rail unit replaces 3–6 fixed cameras</span>
-          <span class="hero-tldr-pill">Status: prototype in development · first units in 6 months</span>
+          <span class="hero-tldr-pill">One rail unit replaces 3-6 fixed cameras</span>
+          <span class="hero-tldr-pill">Status: prototype in development - first units in 6 months</span>
         </div>
 
         <div class="hero-camera">
@@ -1245,14 +1240,16 @@
           <h3>Data We Collect</h3>
           <p>We collect your email address only when you voluntarily submit the newsletter form. We also collect
             standard server logs (IP address, browser type, page visited, timestamp) for security and reliability
-            purposes.</p>
+            purposes. Depending on the deployment environment, submissions may be processed by infrastructure
+            providers we use to operate the site and lead capture.</p>
           <h3>Legal Basis (GDPR)</h3>
           <p>We process your email address on the basis of your explicit consent (Art. 6(1)(a) GDPR). You can
             withdraw consent at any time by clicking the unsubscribe link in any email we send, or by emailing
             contact@orbsurv.com.</p>
           <h3>How We Use Your Data</h3>
-          <p>Your email is used solely to send Orbsurv field log updates and product announcements. We do not sell,
-            rent, or share your email with third parties.</p>
+          <p>Your email is used solely to send Orbsurv field log updates and product announcements. We do not sell
+            or rent your email, and we only share it with service providers needed to operate the site and
+            communications.</p>
           <h3>Data Retention</h3>
           <p>We retain your email address until you unsubscribe or request deletion. Server logs are retained for
             up to 90 days and then deleted.</p>
