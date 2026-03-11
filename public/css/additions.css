@@ -44,6 +44,10 @@
     display: inline-block;
 }
 
+.founder-dossier-status .status-dot {
+    display: none;
+}
+
 .founder-dossier-identity {
     display: flex;
     align-items: center;
@@ -421,6 +425,19 @@
 .grid-3 .essay-card.static-card,
 .research-card {
     padding: 28px;
+}
+
+.process-step {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+}
+
+.process-step:hover {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: none;
+    transform: none;
 }
 
 .grid-3 .essay-card h3,
