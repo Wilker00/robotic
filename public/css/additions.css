@@ -418,8 +418,22 @@
 }
 
 /* Spacing Refinements */
+.section-header {
+    margin-bottom: 44px;
+}
+
+.section-band .section-header {
+    margin-bottom: 42px;
+}
+
 .grid-3 {
     gap: 30px;
+    margin-top: 10px;
+}
+
+.grid-2,
+.faq-list {
+    margin-top: 10px;
 }
 
 .grid-3 .essay-card.static-card,
@@ -508,6 +522,14 @@
 
 .faq-list {
     gap: 12px;
+}
+
+.engine-algorithm .section-header {
+    margin-bottom: 30px;
+}
+
+.engine-algorithm-flow {
+    margin-top: 12px;
 }
 
 .faq-question {
