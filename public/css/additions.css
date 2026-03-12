@@ -500,6 +500,44 @@
     line-height: 1.85;
 }
 
+/* Hero Rebalance */
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.hero-badges {
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero h1 {
+    max-width: 980px;
+    margin-left: auto;
+    margin-right: auto;
+    text-wrap: balance;
+}
+
+.hero-manifesto {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-actions {
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-camera {
+    width: 100%;
+    margin-top: 20px;
+}
+
 @media (max-width: 640px) {
     .grid-3 {
         gap: 20px;
@@ -524,6 +562,10 @@
 
     .faq-list {
         gap: 10px;
+    }
+
+    .hero h1 {
+        text-wrap: pretty;
     }
 }
 
