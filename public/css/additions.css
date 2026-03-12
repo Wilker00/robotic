@@ -426,6 +426,17 @@
     margin-bottom: 42px;
 }
 
+.section-header + .grid-3,
+.section-header + .grid-2,
+.section-header + .image-showcase,
+.section-header + .engine-details-container,
+.section-header + .spec-sheet,
+.section-header + .home-demo-container,
+.section-header + .home-sweep-container,
+.section-header + .engine-algorithm-flow {
+    margin-top: 28px;
+}
+
 .grid-3 {
     gap: 30px;
     margin-top: 10px;
