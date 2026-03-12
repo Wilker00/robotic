@@ -837,8 +837,8 @@ canvas.orbsurv-feedCanvas {
 
 /* Demo Explanation Styles - UX Optimized */
 .demo-explanation {
-    margin-bottom: 32px;
-    padding-bottom: 0;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -854,6 +854,7 @@ canvas.orbsurv-feedCanvas {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
+    margin-bottom: 4px;
 }
 
 .demo-feature {
