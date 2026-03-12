@@ -440,6 +440,12 @@
     transform: none;
 }
 
+.how-it-works-band {
+    background: transparent;
+    border-top: none;
+    border-bottom: none;
+}
+
 .grid-3 .essay-card h3,
 .research-card h3 {
     margin-bottom: 14px;
