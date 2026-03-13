@@ -213,21 +213,13 @@
 }
 
 .builder-card-signoff {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: block;
 }
 
 .builder-card-name {
     color: var(--text-main);
     font-weight: 700;
     letter-spacing: 0.08em;
-}
-
-.builder-card-contact {
-    color: var(--text-dim);
-    letter-spacing: 0.08em;
-    font-size: 0.78rem;
 }
 
 @media (max-width: 640px) {
