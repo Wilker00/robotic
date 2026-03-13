@@ -176,48 +176,78 @@
 }
 
 .builder-letter-shell {
-    max-width: 650px;
+    max-width: 680px;
     margin: 0 auto 48px;
 }
 
-.builder-letter-heading {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin: 0 0 24px;
-    color: var(--text-main);
+.builder-letter-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
 }
 
-.builder-letter-card {
+.builder-letter-top {
     display: flex;
-    gap: 2rem;
-    margin: 0;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 2rem;
-    align-items: flex-start;
 }
 
 .builder-letter-photo {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    border: 3px solid var(--border-highlight);
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid var(--border-highlight);
     object-fit: cover;
     flex-shrink: 0;
 }
 
+.builder-letter-id {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.builder-letter-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+}
+
+.builder-letter-role {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+}
+
+.builder-letter-body {
+    padding: 24px;
+}
+
 .builder-letter-copy {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #ddd;
-    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin: 0;
     font-style: italic;
+}
+
+.builder-letter-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.015);
 }
 
 .builder-letter-signoff {
     color: var(--text-main);
-    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
 }
 
 /* Collapse any legacy founder dossier into the same compact founder note. */
@@ -303,16 +333,21 @@
         align-items: flex-start;
     }
 
-    .builder-letter-card {
-        flex-direction: column;
-        max-width: 100%;
-        padding: 1.5rem;
-        gap: 18px;
+    .builder-letter-top {
+        padding: 16px 20px;
+    }
+
+    .builder-letter-body {
+        padding: 20px;
+    }
+
+    .builder-letter-footer {
+        padding: 14px 20px 18px;
     }
 
     .builder-letter-photo {
-        width: 84px;
-        height: 84px;
+        width: 42px;
+        height: 42px;
     }
 
     .founder-dossier {
