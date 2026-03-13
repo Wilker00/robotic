@@ -175,11 +175,22 @@
     color: var(--text-main);
 }
 
+.builder-letter-shell {
+    max-width: 860px;
+    margin: 0 auto 48px;
+}
+
+.builder-letter-heading {
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin: 0 0 24px;
+    color: var(--text-main);
+}
+
 .builder-letter-card {
     display: flex;
     gap: 2rem;
-    max-width: 860px;
-    margin: 0 auto 48px;
+    margin: 0;
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
@@ -194,11 +205,6 @@
     border: 3px solid var(--border-highlight);
     object-fit: cover;
     flex-shrink: 0;
-}
-
-.builder-letter-body {
-    display: flex;
-    flex-direction: column;
 }
 
 .builder-letter-copy {
