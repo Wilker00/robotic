@@ -175,51 +175,98 @@
     color: var(--text-main);
 }
 
-.builder-card {
+.builder-letter-card {
     display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    max-width: 760px;
+    gap: 2rem;
+    max-width: 860px;
     margin: 0 auto 48px;
-    padding: 24px 26px;
-    margin-bottom: 48px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
     background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 2rem;
+    align-items: flex-start;
 }
 
-.builder-card-photo {
-    width: 84px;
-    height: 84px;
+.builder-letter-photo {
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
-    border: 2px solid var(--border-highlight);
+    border: 3px solid var(--border-highlight);
     object-fit: cover;
     flex-shrink: 0;
 }
 
-.builder-card-body {
+.builder-letter-body {
     display: flex;
     flex-direction: column;
-    gap: 14px;
 }
 
-.builder-card-copy {
-    margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.65;
+.builder-letter-copy {
+    font-size: 1rem;
+    line-height: 1.6;
     color: #ddd;
+    margin: 0 0 1rem;
     font-style: italic;
-    max-width: 620px;
 }
 
-.builder-card-signoff {
-    display: block;
-}
-
-.builder-card-name {
+.builder-letter-signoff {
     color: var(--text-main);
     font-weight: 700;
-    letter-spacing: 0.08em;
+}
+
+/* Collapse any legacy founder dossier into the same compact founder note. */
+.founder-dossier {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    max-width: 860px;
+    margin: 0 auto 48px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: visible;
+}
+
+.founder-dossier-top,
+.founder-specs,
+.founder-dossier-footer,
+.founder-raise,
+.founder-id-copy {
+    display: none;
+}
+
+.founder-dossier-identity {
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.founder-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid var(--border-highlight);
+}
+
+.founder-statement {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #ddd;
+    font-style: italic;
+}
+
+.founder-statement::after {
+    content: "Kiff Simon // Founder";
+    display: block;
+    margin-top: 1rem;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-style: normal;
 }
 
 @media (max-width: 640px) {
@@ -250,14 +297,26 @@
         align-items: flex-start;
     }
 
-    .builder-card {
+    .builder-letter-card {
         flex-direction: column;
         max-width: 100%;
-        padding: 20px;
+        padding: 1.5rem;
         gap: 18px;
     }
 
-    .builder-card-photo {
+    .builder-letter-photo {
+        width: 84px;
+        height: 84px;
+    }
+
+    .founder-dossier {
+        flex-direction: column;
+        max-width: 100%;
+        padding: 1.5rem;
+        gap: 18px;
+    }
+
+    .founder-avatar {
         width: 84px;
         height: 84px;
     }
