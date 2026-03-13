@@ -175,6 +175,64 @@
     color: var(--text-main);
 }
 
+.builder-card {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 28px;
+    margin-bottom: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--card-radius);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.builder-card-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 3px solid var(--border-highlight);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.builder-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.builder-card-copy {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #ddd;
+    font-style: italic;
+    max-width: 720px;
+}
+
+.builder-card-signoff {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.builder-card-name {
+    color: var(--text-main);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.builder-card-contact {
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+}
+
+.builder-card-contact:hover {
+    color: var(--text-main);
+}
+
 @media (max-width: 640px) {
     .founder-dossier-identity {
         flex-direction: column;
@@ -201,6 +259,17 @@
     .founder-dossier-footer {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .builder-card {
+        flex-direction: column;
+        padding: 22px;
+        gap: 18px;
+    }
+
+    .builder-card-photo {
+        width: 84px;
+        height: 84px;
     }
 }
 
