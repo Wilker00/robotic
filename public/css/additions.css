@@ -177,20 +177,22 @@
 
 .builder-card {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     align-items: flex-start;
-    padding: 28px;
+    max-width: 760px;
+    margin: 0 auto 48px;
+    padding: 24px 26px;
     margin-bottom: 48px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--card-radius);
+    border-radius: 12px;
     background: rgba(255, 255, 255, 0.02);
 }
 
 .builder-card-photo {
-    width: 96px;
-    height: 96px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    border: 3px solid var(--border-highlight);
+    border: 2px solid var(--border-highlight);
     object-fit: cover;
     flex-shrink: 0;
 }
@@ -203,11 +205,11 @@
 
 .builder-card-copy {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.7;
+    font-size: 0.98rem;
+    line-height: 1.65;
     color: #ddd;
     font-style: italic;
-    max-width: 720px;
+    max-width: 620px;
 }
 
 .builder-card-signoff {
@@ -224,13 +226,8 @@
 
 .builder-card-contact {
     color: var(--text-dim);
-    text-decoration: none;
     letter-spacing: 0.08em;
     font-size: 0.78rem;
-}
-
-.builder-card-contact:hover {
-    color: var(--text-main);
 }
 
 @media (max-width: 640px) {
@@ -263,7 +260,8 @@
 
     .builder-card {
         flex-direction: column;
-        padding: 22px;
+        max-width: 100%;
+        padding: 20px;
         gap: 18px;
     }
 
