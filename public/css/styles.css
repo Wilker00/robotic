@@ -396,11 +396,16 @@ nav {
     z-index: 100;
     margin: 0 -40px;
     width: calc(100% + 80px);
-    transition: border-color 0.3s ease, background 0.3s ease;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.3s ease, background 0.3s ease, border-bottom 0.3s ease;
 }
 
 nav.nav-scrolled {
-    box-shadow: var(--shadow-card);
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: var(--border-highlight);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
 }
 
 .nav-brand {
