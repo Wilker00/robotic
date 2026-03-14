@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "build": "vite build",
-    "postbuild": "node scripts/copy-seo-assets.js"
+    "postbuild": "node scripts/copy-seo-assets.js",
+    "check:deploy": "node scripts/check-deploy-env.js"
   },
   "keywords": [
     "early-access",

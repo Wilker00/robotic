@@ -238,7 +238,7 @@ const app = {
         if (progressTextEl) progressTextEl.innerText = d.progress;
         if (contentEl) contentEl.innerHTML = d.fullContent;
         if (d.extendedSpecs) {
-            if (stripRail) stripRail.textContent = d.extendedSpecs["Rail Length"] || "-";
+            if (stripRail) stripRail.textContent = d.extendedSpecs["Rail System"] || d.extendedSpecs["Rail Length"] || "-";
             if (stripSensors) stripSensors.textContent = d.extendedSpecs["Sensors"] || "-";
             if (stripCompute) stripCompute.textContent = d.extendedSpecs["Compute"] || "-";
             if (stripStorage) stripStorage.textContent = d.extendedSpecs["Storage"] || "-";
@@ -265,7 +265,7 @@ const app = {
 
         const demoContainer = document.getElementById('demo-content-disp');
         if (demoContainer) {
-            demoContainer.innerHTML = d.demoContent || '<p class="demo-placeholder">Demo content coming soon...</p>';
+            demoContainer.innerHTML = d.demoContent || '<p class="demo-placeholder mono uppercase">Demo unavailable for this project.</p>';
         }
     },
 

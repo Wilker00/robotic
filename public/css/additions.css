@@ -226,14 +226,23 @@
 
 .builder-letter-body {
     padding: 24px;
+    width: 100%;
+    min-width: 0;
 }
 
 .builder-letter-copy {
+    display: block;
+    width: 100%;
+    max-width: none;
     font-size: 0.95rem;
     line-height: 1.7;
     color: var(--text-dim);
     margin: 0;
     font-style: italic;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
 }
 
 .builder-letter-footer {
@@ -250,89 +259,7 @@
     letter-spacing: 0.08em;
 }
 
-/* Collapse any legacy founder dossier into the same compact founder note. */
-.founder-dossier {
-    display: flex;
-    gap: 2rem;
-    align-items: flex-start;
-    max-width: 860px;
-    margin: 0 auto 48px;
-    padding: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.02);
-    overflow: visible;
-}
-
-.founder-dossier-top,
-.founder-specs,
-.founder-dossier-footer,
-.founder-raise,
-.founder-id-copy {
-    display: none;
-}
-
-.founder-dossier-identity {
-    padding: 0;
-    flex-shrink: 0;
-}
-
-.founder-avatar {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    border: 3px solid var(--border-highlight);
-}
-
-.founder-statement {
-    padding: 0;
-    margin: 0;
-    border: 0;
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #ddd;
-    font-style: italic;
-}
-
-.founder-statement::after {
-    content: "Kiff Simon // Founder";
-    display: block;
-    margin-top: 1rem;
-    color: var(--text-main);
-    font-family: var(--font-mono);
-    font-weight: 700;
-    text-transform: uppercase;
-    font-style: normal;
-}
-
 @media (max-width: 640px) {
-    .founder-dossier-identity {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-    }
-
-    .founder-avatar {
-        width: 56px;
-        height: 56px;
-        font-size: 1.1rem;
-        border-radius: 10px;
-    }
-
-    .founder-spec-row {
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .founder-spec-value {
-        text-align: left;
-    }
-
-    .founder-dossier-footer {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
     .builder-letter-top {
         padding: 16px 20px;
     }
@@ -348,18 +275,6 @@
     .builder-letter-photo {
         width: 42px;
         height: 42px;
-    }
-
-    .founder-dossier {
-        flex-direction: column;
-        max-width: 100%;
-        padding: 1.5rem;
-        gap: 18px;
-    }
-
-    .founder-avatar {
-        width: 84px;
-        height: 84px;
     }
 }
 
@@ -655,41 +570,6 @@
     margin-bottom: 20px;
 }
 
-.founder-dossier {
-    margin-bottom: 56px;
-}
-
-.founder-dossier-identity {
-    padding: 32px 28px 8px;
-    gap: 24px;
-}
-
-.founder-statement {
-    padding: 24px 28px;
-    line-height: 1.9;
-}
-
-.founder-spec-row {
-    padding: 18px 28px;
-    gap: 20px;
-}
-
-.founder-spec-value {
-    line-height: 1.7;
-}
-
-.founder-dossier-footer {
-    padding: 24px 28px;
-}
-
-.founder-raise {
-    padding-top: 18px;
-}
-
-.founder-raise-copy {
-    line-height: 1.75;
-}
-
 .faq-list {
     gap: 12px;
 }
@@ -758,18 +638,6 @@
     .grid-3 .essay-card.static-card,
     .research-card {
         padding: 22px;
-    }
-
-    .founder-dossier-identity,
-    .founder-statement,
-    .founder-spec-row,
-    .founder-dossier-footer {
-        padding-left: 22px;
-        padding-right: 22px;
-    }
-
-    .founder-statement {
-        line-height: 1.8;
     }
 
     .faq-list {
@@ -1256,4 +1124,145 @@
     transition: opacity 0.3s ease;
     margin-top: 8px;
     font-size: 0.8rem;
+}
+
+/* Legacy founder dossier layout guard */
+.founder-dossier-top,
+.founder-specs,
+.founder-dossier-footer,
+.founder-id-copy {
+    display: none;
+}
+
+.founder-dossier {
+    display: grid;
+    grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(280px, 340px);
+    gap: clamp(18px, 2vw, 28px);
+    align-items: start;
+    grid-auto-rows: auto;
+    width: 100%;
+    max-width: 1240px;
+}
+
+.founder-dossier-identity {
+    grid-column: 1;
+    min-width: 0;
+    align-self: start;
+    padding: 0;
+    gap: 20px;
+}
+
+.founder-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid var(--border-highlight);
+}
+
+.founder-statement {
+    grid-column: 2;
+    min-width: 0;
+    width: 100%;
+    max-width: 68ch;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #ddd;
+    font-style: italic;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+}
+
+.founder-statement::after {
+    content: "Kiff Simon // Founder";
+    display: block;
+    margin-top: 1rem;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-style: normal;
+}
+
+.founder-raise {
+    grid-column: 3;
+    width: 100%;
+    margin-top: 0;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.founder-raise-copy {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+    line-height: 1.7;
+}
+
+@media (max-width: 1180px) {
+    .founder-dossier {
+        grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+        max-width: 980px;
+    }
+
+    .founder-statement {
+        grid-column: 2;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .founder-raise {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .founder-dossier {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        max-width: 100%;
+    }
+
+    .founder-dossier-identity,
+    .founder-statement,
+    .founder-raise {
+        grid-column: 1;
+    }
+
+    .founder-dossier-identity {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .founder-statement {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .founder-avatar {
+        width: 84px;
+        height: 84px;
+    }
+
+    .founder-raise {
+        padding: 20px;
+    }
 }

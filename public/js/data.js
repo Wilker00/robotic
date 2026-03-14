@@ -21,7 +21,6 @@ export const projectData = {
                 <img src="media/kiff.jpg" alt="Kiff Simon - Founder" class="builder-letter-photo">
                 <div class="builder-letter-id">
                     <span class="builder-letter-name">Kiff Simon</span>
-                    <span class="builder-letter-role mono uppercase">Founder & Engineer</span>
                 </div>
             </div>
             <div class="builder-letter-body">
