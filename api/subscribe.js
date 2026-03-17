@@ -1,24 +1,20 @@
-const nodemailer = require('nodemailer');
+const {
+    CONTACT_EMAIL,
+    SITE_NAME,
+    SITE_URL,
+    buildUnsubscribeUrl,
+    createTransporter,
+    escapeHtml,
+    getClientIp,
+    getMailFromAddress,
+    isValidEmail,
+    parseBody,
+    sendErrorResponse,
+    sendSuccessResponse
+} = require('./_lib/shared');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX = 5;
-const SITE_URL = process.env.SITE_URL || 'https://orbsurv.com';
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.EMAIL_USER || '';
-const SITE_NAME = 'Orbsurv';
-
-function getClientIp(req) {
-    const xf = req.headers['x-forwarded-for'];
-    if (typeof xf === 'string' && xf.length > 0) return xf.split(',')[0].trim();
-    if (Array.isArray(xf) && xf.length > 0) return String(xf[0]).trim();
-    return (req.socket && req.socket.remoteAddress) || 'unknown';
-}
-
-function isValidEmail(email) {
-    if (!email || typeof email !== 'string') return false;
-    if (email.length > 254) return false;
-    return EMAIL_REGEX.test(email);
-}
 
 function isRateLimited(key) {
     const now = Date.now();
@@ -33,77 +29,6 @@ function isRateLimited(key) {
     entry.count += 1;
     store.set(key, entry);
     return entry.count > RATE_MAX;
-}
-
-async function parseBody(req) {
-    if (req.body && typeof req.body === 'object') return req.body;
-
-    if (typeof req.body === 'string') {
-        try {
-            return JSON.parse(req.body);
-        } catch {
-            return {};
-        }
-    }
-
-    const raw = await new Promise((resolve, reject) => {
-        let data = '';
-        req.on('data', (chunk) => {
-            data += chunk;
-            if (data.length > 1024 * 1024) {
-                reject(new Error('Body too large'));
-            }
-        });
-        req.on('end', () => resolve(data));
-        req.on('error', reject);
-    });
-
-    if (!raw) return {};
-    try {
-        return JSON.parse(raw);
-    } catch {
-        return {};
-    }
-}
-
-function escapeHtml(value) {
-    return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
-
-function getTransportConfig() {
-    if (process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS) {
-        return {
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT),
-            secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || Number(process.env.SMTP_PORT) === 465,
-            auth: {
-                user: process.env.SMTP_USER,
-                pass: process.env.SMTP_PASS
-            }
-        };
-    }
-
-    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-        return {
-            service: 'gmail',
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
-        };
-    }
-
-    return null;
-}
-
-function createTransporter() {
-    const config = getTransportConfig();
-    if (!config) return null;
-    return nodemailer.createTransport(config);
 }
 
 function buildLeadNotification({ email, ip, userAgent, requestId }) {
@@ -143,8 +68,15 @@ function buildLeadNotification({ email, ip, userAgent, requestId }) {
     };
 }
 
-function buildSubscriberConfirmation(email) {
+function buildSubscriberConfirmation(email, unsubscribeUrl) {
     const safeEmail = escapeHtml(email);
+    const unsubscribeText = unsubscribeUrl
+        ? `Manage email preferences: ${unsubscribeUrl}`
+        : `To stop future updates, email ${CONTACT_EMAIL || 'contact@orbsurv.com'}.`;
+    const unsubscribeHtml = unsubscribeUrl
+        ? `<p style="margin:20px 0 0;color:#444;">If you no longer want updates, <a href="${escapeHtml(unsubscribeUrl)}" style="color:#0a66ff;text-decoration:none;">unsubscribe here</a>.</p>`
+        : `<p style="margin:20px 0 0;color:#444;">To stop future updates, email <a href="mailto:${escapeHtml(CONTACT_EMAIL || 'contact@orbsurv.com')}" style="color:#0a66ff;text-decoration:none;">${escapeHtml(CONTACT_EMAIL || 'contact@orbsurv.com')}</a>.</p>`;
+
     return {
         subject: `${SITE_NAME} early access request received`,
         text: [
@@ -153,6 +85,7 @@ function buildSubscriberConfirmation(email) {
             'We will use this address for product updates, pilot availability, and launch news.',
             '',
             `Submitted email: ${email}`,
+            unsubscribeText,
             `Site: ${SITE_URL}`
         ].join('\n'),
         html: `
@@ -161,6 +94,7 @@ function buildSubscriberConfirmation(email) {
                 <p style="margin:0 0 12px;color:#444;">We received your early access request and will use this address for product updates, pilot availability, and launch news.</p>
                 <p style="margin:0 0 24px;color:#444;"><strong>Submitted email:</strong> ${safeEmail}</p>
                 <a href="${SITE_URL}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;border-radius:6px;">Visit Orbsurv</a>
+                ${unsubscribeHtml}
             </div>
         `
     };
@@ -168,42 +102,48 @@ function buildSubscriberConfirmation(email) {
 
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
     if (req.method !== 'POST') {
-        return res.status(405).json({ success: false, error: 'Method not allowed' });
+        return sendErrorResponse(res, 405, 'Method not allowed', requestId);
     }
 
     let body;
     try {
         body = await parseBody(req);
-    } catch {
-        return res.status(413).json({ success: false, error: 'Request body too large' });
+    } catch (error) {
+        if (error && error.statusCode === 413) {
+            return sendErrorResponse(res, 413, 'Request body too large', requestId);
+        }
+
+        return sendErrorResponse(res, 400, 'Invalid request body', requestId);
     }
 
     const { email, _hp_field } = body || {};
     const sanitizedEmail = String(email || '').trim().toLowerCase();
-    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
     if (_hp_field && String(_hp_field).length > 0) {
-        return res.status(200).json({ success: true, message: 'Request received.' });
+        return sendSuccessResponse(res, {}, 'Request received.');
     }
 
     if (!isValidEmail(sanitizedEmail)) {
-        return res.status(400).json({ success: false, error: 'Invalid email address' });
+        return sendErrorResponse(res, 400, 'Invalid email address', requestId);
     }
 
     const ip = getClientIp(req);
     if (isRateLimited(ip)) {
-        return res.status(429).json({ success: false, error: 'Too many signup attempts. Please try again later.' });
+        return sendErrorResponse(res, 429, 'Too many signup attempts. Please try again later.', requestId);
     }
 
     const transporter = createTransporter();
     if (!transporter || !CONTACT_EMAIL) {
         console.error(`Subscribe misconfigured [${requestId}]`);
-        return res.status(503).json({
-            success: false,
-            error: 'Lead capture is not configured yet. Set EMAIL_USER and EMAIL_PASS on the deployment.'
-        });
+        return sendErrorResponse(
+            res,
+            503,
+            'Lead capture is not configured yet. Set CONTACT_EMAIL plus either EMAIL_USER/EMAIL_PASS or SMTP_* on the deployment.',
+            requestId
+        );
     }
 
     const userAgent = req.headers['user-agent'] || 'unknown';
@@ -213,11 +153,12 @@ module.exports = async function handler(req, res) {
         userAgent,
         requestId
     });
-    const confirmation = buildSubscriberConfirmation(sanitizedEmail);
+    const unsubscribeUrl = buildUnsubscribeUrl(sanitizedEmail);
+    const confirmation = buildSubscriberConfirmation(sanitizedEmail, unsubscribeUrl);
 
     try {
         await transporter.sendMail({
-            from: process.env.MAIL_FROM || process.env.EMAIL_USER || process.env.SMTP_USER,
+            from: getMailFromAddress(),
             to: CONTACT_EMAIL,
             replyTo: sanitizedEmail,
             subject: notification.subject,
@@ -227,7 +168,7 @@ module.exports = async function handler(req, res) {
 
         try {
             await transporter.sendMail({
-                from: process.env.MAIL_FROM || process.env.EMAIL_USER || process.env.SMTP_USER,
+                from: getMailFromAddress(),
                 to: sanitizedEmail,
                 subject: confirmation.subject,
                 text: confirmation.text,
@@ -237,12 +178,9 @@ module.exports = async function handler(req, res) {
             console.warn(`Subscriber confirmation failed [${requestId}]`, confirmationError);
         }
 
-        return res.status(200).json({
-            success: true,
-            message: 'Request received. We will contact you with early access updates.'
-        });
+        return sendSuccessResponse(res, {}, 'Request received. We will contact you with early access updates.');
     } catch (error) {
         console.error(`Subscribe delivery failed [${requestId}]`, error);
-        return res.status(500).json({ success: false, error: 'Unable to record your request right now. Please try again shortly.' });
+        return sendErrorResponse(res, 500, 'Unable to record your request right now. Please try again shortly.', requestId);
     }
 };
