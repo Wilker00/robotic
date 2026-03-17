@@ -133,48 +133,9 @@
     margin-bottom: 24px;
 }
 
-/* Section Headers */
-.section-header {
-    margin-bottom: 32px;
-}
+/* section-header, section-title, section-meta — defined in styles.css & additions.css */
 
-.section-title {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    font-weight: 600;
-}
-
-.section-meta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
-}
-
-.engine-step-id {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: transparent;
-}
-
-.engine-step-title {
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-}
-
-.engine-step-desc {
-    font-family: var(--font-main);
-    font-size: 0.85rem;
-    line-height: 1.65;
-    color: var(--text-dim);
-}
+/* engine-step-id, engine-step-title, engine-step-desc — defined in engine.css */
 
 /* Modal Spec Rows */
 .modal-specs .modal-spec-row {

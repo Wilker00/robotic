@@ -36,7 +36,7 @@ export const APP_CONFIG = {
 
     // Logging configuration
     LOGGING: {
-        ENABLED: !(window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'),
+        ENABLED: !APP_CONFIG.IS_PRODUCTION,
         LEVEL: 'warn' // 'log', 'warn', 'error', 'none'
     }
 };

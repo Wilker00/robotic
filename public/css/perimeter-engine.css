@@ -99,6 +99,7 @@
 
 .perimeter-control input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
+    appearance: none;
     width: 12px;
     height: 12px;
     background: var(--text-main);
@@ -407,7 +408,7 @@
     color: var(--text-main);
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
     .perimeter-layout {
         grid-template-columns: 1fr;
     }
