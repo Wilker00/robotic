@@ -2034,6 +2034,16 @@ h1 {
     }
 }
 
+@media (max-width: 1024px) and (min-width: 769px) {
+    .mobile-nav {
+        display: none;
+    }
+
+    .container {
+        padding-bottom: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .reveal {
         opacity: 1;
