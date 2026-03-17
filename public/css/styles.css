@@ -366,6 +366,13 @@ i.ph {
         margin: 0 -24px;
         width: calc(100% + 48px);
     }
+
+    .section-band {
+        margin-left: -24px;
+        margin-right: -24px;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
 }
 
 @media (max-width: 640px) {
@@ -374,9 +381,16 @@ i.ph {
     }
 
     nav {
-        margin: 0;
-        width: 100%;
+        margin: 0 -16px;
+        width: calc(100% + 32px);
         padding: 0 16px;
+    }
+
+    .section-band {
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }
 
@@ -734,8 +748,8 @@ h1 {
 }
 
 .section-band {
-    margin: 72px -24px 0;
-    padding: 48px 24px 56px;
+    margin: 72px -40px 0;
+    padding: 48px 40px 56px;
     background: var(--section-light);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
