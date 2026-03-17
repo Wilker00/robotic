@@ -47,21 +47,6 @@
     --shadow-card: none;
     --shadow-card-hover: none;
     --shadow-soft: none;
-
-    /* Z-Index Scale */
-    --z-content: 1;
-    --z-nav: 100;
-    --z-mobile-menu: 999;
-    --z-mobile-nav: 1000;
-    --z-modal: 2000;
-
-    /* Breakpoint Reference (used in @media queries)
-       --bp-phone:    480px   — small phone tweaks
-       --bp-mobile:   640px   — primary mobile breakpoint
-       --bp-tablet:   768px   — tablet / mobile menu toggle
-       --bp-desktop:  1024px  — desktop layout shifts
-       --bp-wide:     1200px  — wide desktop adjustments
-    */
 }
 
 /* ------------------------------------------------------------------
@@ -248,7 +233,7 @@
     color: var(--bg);
     padding: 8px 16px;
     text-decoration: none;
-    z-index: var(--z-mobile-nav);
+    z-index: 1000;
     font-size: 0.875rem;
     border: 2px solid var(--text-main);
 }
@@ -422,7 +407,7 @@ nav {
     top: 0;
     background: transparent;
     opacity: 1;
-    z-index: var(--z-nav);
+    z-index: 100;
     margin: 0 -40px;
     width: calc(100% + 80px);
     border-bottom: 1px solid var(--border);
@@ -1368,7 +1353,7 @@ h1 {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.6);
-    z-index: var(--z-modal);
+    z-index: 2000;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1909,7 +1894,7 @@ h1 {
         background: var(--panel);
         border-top: 1px solid var(--border);
         height: 64px;
-        z-index: var(--z-mobile-nav);
+        z-index: 1000;
         justify-content: space-around;
         align-items: center;
         transition: background 0.3s ease;

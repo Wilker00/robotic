@@ -160,8 +160,7 @@ const trainNN = () => {
             appState.NN.trainStep(X[i], Y[i], CONFIG.nn.lr);
         }
     }
-    // debug logging gated by environment
-
+    console.debug('[NN] trained', X.length, 'samples');
 };
 
 const nnScore = (o) => {

@@ -13,7 +13,7 @@
     border: none;
     cursor: pointer;
     padding: 4px;
-    z-index: var(--z-mobile-nav);
+    z-index: 1000;
     transition: transform 0.3s ease;
 }
 
@@ -57,7 +57,7 @@
     bottom: 0;
     background: rgba(0, 0, 0, 0.95);
     backdrop-filter: blur(10px);
-    z-index: var(--z-mobile-menu);
+    z-index: 999;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;

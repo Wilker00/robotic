@@ -1215,7 +1215,7 @@
     line-height: 1.7;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1180px) {
     .founder-dossier {
         grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
         max-width: 980px;

@@ -11,7 +11,7 @@
     margin: 28px 0 96px 0;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
     .engine-dashboard-layout {
         grid-template-columns: 1fr;
     }
@@ -116,30 +116,30 @@
     }
 }
 
-.engine-cell.engine-cell .hero-compact,
-.engine-cell.engine-cell .paper-nav-back {
-    display: none;
+.engine-cell .hero-compact,
+.engine-cell .paper-nav-back {
+    display: none !important;
 }
 
-.engine-cell.engine-cell .demo-grid {
-    display: block;
-    padding: 0;
-    margin: 16px 16px 0;
-    gap: 0;
-    max-width: none;
+.engine-cell .demo-grid {
+    display: block !important;
+    padding: 0 !important;
+    margin: 16px 16px 0 !important;
+    gap: 0 !important;
+    max-width: none !important;
 }
 
-.engine-cell.engine-cell .demo-panel {
-    border: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.3);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-    padding: 18px;
+.engine-cell .demo-panel {
+    border: 1px solid var(--border) !important;
+    background: rgba(0, 0, 0, 0.3) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03) !important;
+    padding: 18px !important;
     border-radius: 16px;
 }
 
-.engine-cell.engine-cell .curation-layout {
-    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-    gap: 16px;
+.engine-cell .curation-layout {
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) !important;
+    gap: 16px !important;
 }
 
 .engine-cell .curation-sidebar {
@@ -481,9 +481,9 @@
     }
 }
 
-@media (max-width: 1024px) {
-    .engine-cell.engine-cell .curation-layout {
-        grid-template-columns: 1fr;
+@media (max-width: 1100px) {
+    .engine-cell .curation-layout {
+        grid-template-columns: 1fr !important;
     }
 
     .engine-cell .curation-sidebar {
