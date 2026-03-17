@@ -19,7 +19,8 @@ const app = {
         heroMotionFrame: null,
         heroMotionInit: false,
         scrollPositions: {},
-        navScrollHandler: null
+        navScrollHandler: null,
+        isHandlingHashChange: false
     },
 
     // Reference data from data.js
@@ -36,16 +37,9 @@ const app = {
      */
     init() {
         this.initEventListeners();
+        this.initHashRouting();
         this.initNavScroll();
-        this.updateNavState(this.state.currentView);
-        this.initScrollReveal();
-        this.initHeroRailMotion();
-        this.initHomeDemo(); // Initialize homepage demo
-        const defaultProjectId = this.getDefaultProjectId();
-        if (defaultProjectId) {
-            this.renderContextPage(defaultProjectId);
-            this.renderDemoPage(defaultProjectId);
-        }
+        this.applyInitialRoute();
     },
 
 
@@ -117,6 +111,38 @@ const app = {
         this.state.navScrollHandler = onScroll;
     },
 
+    initHashRouting() {
+        window.addEventListener('hashchange', () => {
+            if (this.state.isHandlingHashChange) return;
+            const route = this.getViewFromHash(window.location.hash);
+            if (!route || route === this.state.currentView) return;
+            this.switchView(route, { updateHash: false });
+        });
+    },
+
+    getViewFromHash(hash) {
+        const normalized = String(hash || '').replace(/^#/, '');
+        if (!normalized) return 'home';
+        if (!normalized.startsWith('view-')) return null;
+        return normalized.slice(5) || 'home';
+    },
+
+    applyInitialRoute() {
+        const defaultProjectId = this.getDefaultProjectId();
+        if (defaultProjectId) {
+            this.renderContextPage(defaultProjectId);
+            this.renderDemoPage(defaultProjectId);
+        }
+
+        const initialView = this.getViewFromHash(window.location.hash) || 'home';
+        this.switchView(initialView, { updateHash: !window.location.hash, replaceHash: true });
+        this.initScrollReveal();
+        this.initHeroRailMotion();
+        if (initialView === 'home') {
+            this.initHomeDemo();
+        }
+    },
+
     /**
      * Switch to a different view
      * @param {string} viewName - The name of the view to switch to (e.g., 'home', 'context')
@@ -142,6 +168,20 @@ const app = {
             console.error('[switchView] View not found:', 'view-' + viewName);
         }
         this.updateNavState(viewName);
+        if (options.updateHash !== false) {
+            const nextHash = `#view-${viewName}`;
+            if (window.location.hash !== nextHash) {
+                this.state.isHandlingHashChange = true;
+                if (options.replaceHash) {
+                    window.history.replaceState(null, '', nextHash);
+                } else {
+                    window.location.hash = nextHash;
+                }
+                requestAnimationFrame(() => {
+                    this.state.isHandlingHashChange = false;
+                });
+            }
+        }
         window.dispatchEvent(new CustomEvent('orbsurv:view-change', { detail: { view: viewName } }));
         if (viewName === 'context') {
             const defaultProjectId = this.state.currentProjectId || this.getDefaultProjectId();
