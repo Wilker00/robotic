@@ -3,9 +3,12 @@ require('dotenv').config();
 const required = [
     'SITE_URL',
     'CONTACT_EMAIL',
+    'SUPABASE_URL',
+    'SUPABASE_SERVICE_ROLE_KEY',
     'UNSUBSCRIBE_SECRET'
 ];
 
+const mailOptionZoho = ['ZOHO_SMTP_USER', 'ZOHO_SMTP_PASS'];
 const mailOptionA = ['EMAIL_USER', 'EMAIL_PASS'];
 const mailOptionB = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'];
 
@@ -30,20 +33,27 @@ for (const key of required) {
     if (!ok) hasErrors = true;
 }
 
+const hasMailZoho = mailOptionZoho.every(isSet);
 const hasMailA = mailOptionA.every(isSet);
 const hasMailB = mailOptionB.every(isSet);
 
 status(
     'mail_transport',
-    hasMailA || hasMailB,
-    hasMailA ? 'using EMAIL_USER/EMAIL_PASS' : hasMailB ? 'using SMTP_*' : 'set EMAIL_USER/EMAIL_PASS or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS'
+    hasMailZoho || hasMailA || hasMailB,
+    hasMailZoho
+        ? 'using ZOHO_SMTP_*'
+        : hasMailA
+            ? 'using EMAIL_USER/EMAIL_PASS'
+            : hasMailB
+                ? 'using SMTP_*'
+                : 'set ZOHO_SMTP_USER/ZOHO_SMTP_PASS or EMAIL_USER/EMAIL_PASS or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS'
 );
 
-if (!(hasMailA || hasMailB)) {
+if (!(hasMailZoho || hasMailA || hasMailB)) {
     hasErrors = true;
 }
 
-const optional = ['MAIL_FROM', 'ALLOWED_ORIGINS', 'SMTP_SECURE'];
+const optional = ['LEAD_NOTIFICATION_EMAIL', 'MAIL_FROM', 'ALLOWED_ORIGINS', 'ZOHO_SMTP_HOST', 'ZOHO_SMTP_PORT', 'ZOHO_SMTP_SECURE', 'SMTP_SECURE', 'SUPABASE_LEADS_TABLE'];
 console.log('');
 console.log('Optional');
 for (const key of optional) {

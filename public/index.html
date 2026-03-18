@@ -66,7 +66,7 @@
     ],
     "contactPoint": {
       "@type": "ContactPoint",
-      "email": "contact@orbsurv.com",
+      "email": "kiffsimon@orbsurv.com",
       "contactType": "General Inquiry"
     }
   }
@@ -643,7 +643,7 @@
               <span class="tag-pill tag-pill-outline mono">Edge-Loop Hardening</span>
             </div>
           </div>
-          <a href="mailto:contact@orbsurv.com" class="founder-contact mono">contact@orbsurv.com</a>
+          <a href="mailto:kiffsimon@orbsurv.com" class="founder-contact mono">kiffsimon@orbsurv.com</a>
         </div>
         <div class="founder-raise mono">
           <span class="founder-raise-label uppercase">Pre-seed focus</span>
@@ -701,8 +701,8 @@
           <summary class="faq-question mono">Is this looking for investors?</summary>
           <p class="faq-answer">Yes. Orbsurv is actively seeking a pre-seed raise to fund prototype completion, first
             pilot deployments, and initial team hires.
-            Reach out directly at <a href="mailto:contact@orbsurv.com"
-              style="color:var(--text-main)">contact@orbsurv.com</a>.</p>
+            Reach out directly at <a href="mailto:kiffsimon@orbsurv.com"
+              style="color:var(--text-main)">kiffsimon@orbsurv.com</a>.</p>
         </details>
       </div>
 
@@ -717,10 +717,17 @@
           Orbsurv is targeting its first working prototype in 6 months. Join the beta list to get
           development updates and a chance to test a unit on your property before public launch.
         </p>
-        <form class="early-access-form" data-newsletter-form data-msg-id="early-access-msg">
+        <form class="early-access-form" data-newsletter-form data-msg-id="early-access-msg"
+          data-source="early-access-band">
+          <label for="early-access-name" class="sr-only">Name</label>
+          <input type="text" id="early-access-name" name="name" placeholder="YOUR NAME" class="early-access-input"
+            maxlength="120" autocomplete="name">
           <label for="early-access-email" class="sr-only">Email Address</label>
           <input type="email" id="early-access-email" name="email" placeholder="YOUR EMAIL ADDRESS"
-            class="early-access-input" required>
+            class="early-access-input" maxlength="254" required autocomplete="email">
+          <label for="early-access-message" class="sr-only">Use Case</label>
+          <textarea id="early-access-message" name="message" placeholder="WHAT ARE YOU LOOKING TO SECURE? (OPTIONAL)"
+            class="early-access-input early-access-textarea" rows="4" maxlength="2000"></textarea>
           <!-- Anti-bot honeypot -->
           <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
           <button type="submit" class="early-access-btn mono uppercase">Join Beta List</button>
@@ -1224,7 +1231,7 @@
         <div class="paper-content">
           <h3>Who We Are</h3>
           <p>Orbsurv ("we", "us") operates orbsurv.com, a product information site for an adaptive panoramic
-            rail camera system. Contact: contact@orbsurv.com.</p>
+            rail camera system. Contact: kiffsimon@orbsurv.com.</p>
           <h3>Data We Collect</h3>
           <p>We collect your email address only when you voluntarily submit the early access form. We also collect
             standard server logs (IP address, browser type, page visited, timestamp) for security and reliability
@@ -1233,7 +1240,7 @@
           <h3>Legal Basis (GDPR)</h3>
           <p>We process your email address on the basis of your explicit consent (Art. 6(1)(a) GDPR). You can
             withdraw consent at any time by clicking the unsubscribe link in any email we send, or by emailing
-            contact@orbsurv.com.</p>
+            kiffsimon@orbsurv.com.</p>
           <h3>How We Use Your Data</h3>
           <p>Your email is used solely to send Orbsurv field log updates and product announcements. We do not sell
             or rent your email, and we only share it with service providers needed to operate the site and
@@ -1243,13 +1250,13 @@
             up to 90 days and then deleted.</p>
           <h3>Your Rights</h3>
           <p>You have the right to access, correct, or delete your personal data at any time. To exercise these
-            rights, email contact@orbsurv.com. EU/UK residents may also lodge a complaint with their local data
+            rights, email kiffsimon@orbsurv.com. EU/UK residents may also lodge a complaint with their local data
             protection authority.</p>
           <h3>Cookies</h3>
           <p>This site does not use tracking cookies or third-party analytics. Google Fonts are loaded from Google's
             servers; please refer to Google's privacy policy for information on their data practices.</p>
           <h3>Contact</h3>
-          <p>Privacy questions or data removal requests: contact@orbsurv.com.</p>
+          <p>Privacy questions or data removal requests: kiffsimon@orbsurv.com.</p>
         </div>
       </div>
     </div>
@@ -1274,7 +1281,7 @@
           <h3>Intellectual Property</h3>
           <p>All content remains the property of Orbsurv unless otherwise stated.</p>
           <h3>Contact</h3>
-          <p>Questions about these terms can be sent to contact@orbsurv.com.</p>
+          <p>Questions about these terms can be sent to kiffsimon@orbsurv.com.</p>
         </div>
       </div>
     </div>
@@ -1316,11 +1323,11 @@
 
         <div class="footer-section footer-newsletter">
           <div class="footer-label mono uppercase">Stay Updated</div>
-          <form class="newsletter-form" data-newsletter-form>
+          <form class="newsletter-form" data-newsletter-form data-source="footer-newsletter">
             <label for="newsletter-email" class="sr-only">Email Address</label>
             <div class="newsletter-input-wrapper">
               <input type="email" id="newsletter-email" name="email" placeholder="EMAIL ADDRESS"
-                class="newsletter-input" required>
+                class="newsletter-input" maxlength="254" required autocomplete="email">
               <!-- Anti-bot honeypot -->
               <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
               <button type="submit" class="newsletter-btn" aria-label="Subscribe">
@@ -1330,7 +1337,7 @@
           </form>
           <div id="newsletter-msg" class="form-message"></div>
           <div class="footer-email mono">
-            <a href="mailto:contact@orbsurv.com">contact@orbsurv.com</a>
+            <a href="mailto:kiffsimon@orbsurv.com">kiffsimon@orbsurv.com</a>
           </div>
         </div>
       </div>

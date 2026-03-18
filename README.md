@@ -13,24 +13,36 @@ Marketing site and early-access capture flow for Orbsurv.
 
 - Static site assets live in `public/` and build to `dist/`.
 - Vercel deploys the built Vite output from `dist/`.
-- Hosted early-access submissions use `api/subscribe.js` and require either `EMAIL_USER`/`EMAIL_PASS` or SMTP env vars.
-- Local Express mode can still store subscribers in SQLite under `data/newsletter.db`.
+- Hosted early-access submissions use `api/subscribe.js`, store leads in Supabase, and can notify a Zoho inbox over SMTP.
+- Local Express mode uses the same `api/subscribe.js` handler as production for lead capture.
 
 ## Publish checklist
 
 Set these deployment environment variables before publishing:
 
 - `SITE_URL=https://orbsurv.com`
-- `CONTACT_EMAIL=contact@orbsurv.com`
+- `CONTACT_EMAIL=kiffsimon@orbsurv.com`
+- `SUPABASE_URL=https://your-project.supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY=<service role key>`
 - `UNSUBSCRIBE_SECRET=<long random secret>`
-- One mail option:
+- Preferred mail option:
+  - `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS`
+- Optional transport alternatives:
   - `EMAIL_USER` and `EMAIL_PASS`
   - or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
 
 Optional but recommended:
 
+- `LEAD_NOTIFICATION_EMAIL=hello@orbsurv.com`
 - `MAIL_FROM`
 - `ALLOWED_ORIGINS=https://orbsurv.com,https://www.orbsurv.com`
+- `ZOHO_SMTP_HOST=smtp.zoho.com`
+- `ZOHO_SMTP_PORT=465`
+- `SUPABASE_LEADS_TABLE=leads`
 - `SMTP_SECURE`
+
+Create the Supabase table before enabling the form:
+
+- Run the SQL in `scripts/create-leads-table.sql`
 
 Run `npm run check:deploy` to verify the current environment before shipping.

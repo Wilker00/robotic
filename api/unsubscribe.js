@@ -13,7 +13,7 @@ const {
     sendSuccessResponse
 } = require('./_lib/shared');
 
-const FALLBACK_CONTACT_EMAIL = CONTACT_EMAIL || 'contact@orbsurv.com';
+const FALLBACK_CONTACT_EMAIL = CONTACT_EMAIL || 'kiffsimon@orbsurv.com';
 
 function buildUnsubscribeNotification({ email, ip, userAgent, requestId }) {
     const submittedAt = new Date().toISOString();

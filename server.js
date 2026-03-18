@@ -9,6 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 require('dotenv').config();
+const subscribeHandler = require('./api/subscribe');
 
 const app = express();
 app.disable('x-powered-by');
@@ -559,80 +560,7 @@ function sendSuccessResponse(res, data = {}, message = null, statusCode = 200) {
 // API ROUTES
 // ============================================================================
 
-/**
- * POST /api/subscribe
- * Subscribe an email to the newsletter
- */
-app.post('/api/subscribe', async (req, res) => {
-    const { email, _hp_field } = req.body || {};
-    const requestId = req.requestId;
-
-    // Honeypot: silently accept "bot" submissions.
-    if (_hp_field && String(_hp_field).length > 0) {
-        console.warn(`Bot detected via honeypot [${requestId}]`);
-        return sendSuccessResponse(res, {}, 'Protocol established.');
-    }
-
-    if (!dbReady) {
-        return sendErrorResponse(res, 503, 'Service is initializing. Please try again shortly.', requestId);
-    }
-
-    // Validate email
-    if (!email) {
-        return sendErrorResponse(res, 400, 'Email is required', requestId);
-    }
-
-    const sanitizedEmail = sanitizeEmail(email);
-
-    if (!isValidEmail(sanitizedEmail)) {
-        return sendErrorResponse(res, 400, 'Invalid email format', requestId);
-    }
-
-    try {
-        // Check if email already exists
-        const existing = await dbGet('SELECT * FROM subscribers WHERE email = ?', [sanitizedEmail]);
-
-        if (existing) {
-            if (existing.active === 1) {
-                // Idempotent success prevents email enumeration and avoids spamming repeat emails.
-                return sendSuccessResponse(res, {}, 'Subscription successful!');
-            } else {
-                // Reactivate subscription
-                await dbRun('UPDATE subscribers SET active = 1, subscribed_at = CURRENT_TIMESTAMP WHERE email = ?', [sanitizedEmail]);
-            }
-        } else {
-            // Insert new subscriber
-            await dbRun('INSERT INTO subscribers (email) VALUES (?)', [sanitizedEmail]);
-        }
-
-        // Send welcome email
-        if (transporter) {
-            try {
-                const emailContent = generateEmailContent();
-                const unsubscribeUrl = buildUnsubscribeUrl(sanitizedEmail);
-                await transporter.sendMail({
-                    from: getMailFromAddress(),
-                    to: sanitizedEmail,
-                    subject: emailContent.subject,
-                    html: emailContent.html.replace(/\{\{unsubscribe_url\}\}/g, unsubscribeUrl)
-                });
-
-                console.log(`Welcome email sent to ${sanitizedEmail} [${requestId}]`);
-                return sendSuccessResponse(res, {}, 'Subscription successful! Check your email for updates.');
-            } catch (error) {
-                console.error(`Email error [${requestId}]:`, error);
-                // Still return success if email fails but subscription is saved
-                return sendSuccessResponse(res, {}, 'Subscription successful! (Email service temporarily unavailable)');
-            }
-        } else {
-            // No email configured, just save subscription
-            return sendSuccessResponse(res, {}, 'Subscription successful! (Email service not configured)');
-        }
-    } catch (error) {
-        console.error(`Database error [${requestId}]:`, error);
-        return sendErrorResponse(res, 500, 'Database error. Please try again later.', requestId);
-    }
-});
+app.post('/api/subscribe', subscribeHandler);
 
 /**
  * GET /api/updates

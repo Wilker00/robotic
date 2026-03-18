@@ -1,11 +1,14 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { createClient } = require('@supabase/supabase-js');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UNSUBSCRIBE_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 const SITE_NAME = 'Orbsurv';
 const SITE_URL = String(process.env.SITE_URL || 'https://orbsurv.com').replace(/\/$/, '');
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.EMAIL_USER || process.env.SMTP_USER || '';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.LEAD_NOTIFICATION_EMAIL || process.env.ZOHO_SMTP_USER || process.env.SMTP_USER || process.env.EMAIL_USER || '';
+const LEAD_NOTIFICATION_EMAIL = process.env.LEAD_NOTIFICATION_EMAIL || CONTACT_EMAIL;
+const LEADS_TABLE = process.env.SUPABASE_LEADS_TABLE || 'leads';
 
 function getClientIp(req) {
     const forwardedFor = req.headers['x-forwarded-for'];
@@ -36,10 +39,24 @@ function escapeHtml(value) {
 }
 
 function getMailFromAddress() {
-    return process.env.MAIL_FROM || process.env.EMAIL_USER || process.env.SMTP_USER || '';
+    return process.env.MAIL_FROM || process.env.ZOHO_SMTP_USER || process.env.SMTP_USER || process.env.EMAIL_USER || '';
 }
 
 function getTransportConfig() {
+    if (process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASS) {
+        const port = Number(process.env.ZOHO_SMTP_PORT || 465);
+
+        return {
+            host: process.env.ZOHO_SMTP_HOST || 'smtp.zoho.com',
+            port,
+            secure: String(process.env.ZOHO_SMTP_SECURE || '').toLowerCase() === 'true' || port === 465,
+            auth: {
+                user: process.env.ZOHO_SMTP_USER,
+                pass: process.env.ZOHO_SMTP_PASS
+            }
+        };
+    }
+
     if (process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS) {
         return {
             host: process.env.SMTP_HOST,
@@ -69,6 +86,43 @@ function createTransporter() {
     const config = getTransportConfig();
     if (!config) return null;
     return nodemailer.createTransport(config);
+}
+
+function getSupabaseConfig() {
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        return null;
+    }
+
+    return {
+        url: process.env.SUPABASE_URL,
+        serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+        table: LEADS_TABLE
+    };
+}
+
+function getSupabaseClient() {
+    const config = getSupabaseConfig();
+    if (!config) return null;
+
+    const cached = globalThis.__orbsurvSupabase;
+    if (cached && cached.url === config.url && cached.key === config.serviceRoleKey) {
+        return cached.client;
+    }
+
+    const client = createClient(config.url, config.serviceRoleKey, {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false
+        }
+    });
+
+    globalThis.__orbsurvSupabase = {
+        url: config.url,
+        key: config.serviceRoleKey,
+        client
+    };
+
+    return client;
 }
 
 function getUnsubscribeSecret() {
@@ -243,6 +297,8 @@ function sendSuccessResponse(res, data = {}, message = null, statusCode = 200) {
 
 module.exports = {
     CONTACT_EMAIL,
+    LEAD_NOTIFICATION_EMAIL,
+    LEADS_TABLE,
     SITE_NAME,
     SITE_URL,
     buildUnsubscribeUrl,
@@ -250,6 +306,8 @@ module.exports = {
     escapeHtml,
     getClientIp,
     getMailFromAddress,
+    getSupabaseClient,
+    getSupabaseConfig,
     getTransportConfig,
     isValidEmail,
     isValidUnsubscribeToken,

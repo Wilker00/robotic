@@ -759,10 +759,19 @@ const app = {
         e.preventDefault();
         const form = e.target;
         const btn = form.querySelector('button');
-        const input = form.querySelector('input');
+        const emailInput = form.querySelector('[name="email"]');
+        const nameInput = form.querySelector('[name="name"]');
+        const messageInput = form.querySelector('[name="message"]');
         const msgId = form.dataset.msgId || 'newsletter-msg';
         const msg = document.getElementById(msgId);
-        let email = input.value.trim();
+        const controls = Array.from(form.querySelectorAll('input, textarea, button'));
+        const email = emailInput ? emailInput.value.trim() : '';
+        const payload = {
+            name: nameInput ? nameInput.value.trim() : '',
+            email,
+            message: messageInput ? messageInput.value.trim() : '',
+            source: form.dataset.source || 'website'
+        };
 
         // Clear previous messages
         msg.innerText = '';
@@ -771,8 +780,10 @@ const app = {
         if (!email) {
             msg.innerText = 'Please enter an email address.';
             msg.style.color = 'var(--text-dim)';
-            input.setAttribute('aria-invalid', 'true');
-            input.focus();
+            if (emailInput) {
+                emailInput.setAttribute('aria-invalid', 'true');
+                emailInput.focus();
+            }
             return;
         }
 
@@ -784,25 +795,52 @@ const app = {
         if (email.length > 254) { // RFC 5321 limit
             msg.innerText = 'Email address is too long.';
             msg.style.color = 'var(--text-dim)';
-            input.setAttribute('aria-invalid', 'true');
-            input.focus();
+            if (emailInput) {
+                emailInput.setAttribute('aria-invalid', 'true');
+                emailInput.focus();
+            }
             return;
         }
 
         if (!emailRegex.test(email)) {
             msg.innerText = 'Please enter a valid email address.';
             msg.style.color = 'var(--text-dim)';
-            input.setAttribute('aria-invalid', 'true');
-            input.focus();
+            if (emailInput) {
+                emailInput.setAttribute('aria-invalid', 'true');
+                emailInput.focus();
+            }
+            return;
+        }
+
+        if (payload.name.length > 120) {
+            msg.innerText = 'Name is too long.';
+            msg.style.color = 'var(--text-dim)';
+            if (nameInput) {
+                nameInput.focus();
+            }
+            return;
+        }
+
+        if (payload.message.length > 2000) {
+            msg.innerText = 'Message is too long.';
+            msg.style.color = 'var(--text-dim)';
+            if (messageInput) {
+                messageInput.focus();
+            }
             return;
         }
 
         // Clear invalid state
-        input.removeAttribute('aria-invalid');
+        if (emailInput) {
+            emailInput.removeAttribute('aria-invalid');
+        }
 
         const oldHtml = btn.innerHTML;
-        btn.disabled = true;
-        input.disabled = true;
+        controls.forEach(control => {
+            if (control.name !== '_hp_field') {
+                control.disabled = true;
+            }
+        });
         // Show simple loading state
         btn.innerHTML = '<span class="download-loader"></span><span class="download-text">PROCESSING</span>';
         btn.classList.add('downloading');
@@ -813,10 +851,10 @@ const app = {
         const hpValue = hpField ? hpField.value : '';
 
         // First-party early-access submission
-        this.submitToProtocol(email, hpValue, btn, input, msg, oldHtml);
+        this.submitToProtocol(payload, hpValue, form, btn, controls, msg, oldHtml, emailInput);
     },
 
-    async submitToProtocol(email, hpValue, btn, input, msg, oldHtml) {
+    async submitToProtocol(payload, hpValue, form, btn, controls, msg, oldHtml, emailInput) {
         try {
             const response = await fetch('/api/subscribe', {
                 method: 'POST',
@@ -824,7 +862,7 @@ const app = {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    email: email,
+                    ...payload,
                     _hp_field: hpValue
                 }),
             });
@@ -850,9 +888,15 @@ const app = {
             setTimeout(() => {
                 btn.classList.remove('btn-success', 'downloading');
                 btn.innerHTML = oldHtml;
-                btn.disabled = false;
-                input.disabled = false;
-                input.value = '';
+                controls.forEach(control => {
+                    if (control.name !== '_hp_field') {
+                        control.disabled = false;
+                    }
+                });
+                form.reset();
+                if (emailInput) {
+                    emailInput.removeAttribute('aria-invalid');
+                }
 
                 // Fade out message
                 msg.style.transition = 'opacity 0.5s ease';
@@ -867,8 +911,11 @@ const app = {
             console.error('Submission error:', error);
             btn.classList.remove('downloading');
             btn.innerHTML = oldHtml;
-            btn.disabled = false;
-            input.disabled = false;
+            controls.forEach(control => {
+                if (control.name !== '_hp_field') {
+                    control.disabled = false;
+                }
+            });
             msg.innerText = 'System error. Please try again.';
             msg.style.color = 'var(--text-dim)';
         }
