@@ -867,10 +867,16 @@ const app = {
                 }),
             });
 
-            const data = await response.json();
+            let data = {};
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                data = await response.json();
+            }
 
             if (!response.ok) {
-                throw new Error(data.error || 'Network error');
+                const error = new Error(data.error || 'Submission failed.');
+                error.userMessage = data.error || 'Submission failed.';
+                throw error;
             }
 
             const successMessage = data.message || 'Request received. We will contact you with early access updates.';
@@ -916,7 +922,7 @@ const app = {
                     control.disabled = false;
                 }
             });
-            msg.innerText = 'System error. Please try again.';
+            msg.innerText = error && error.userMessage ? error.userMessage : 'System error. Please try again.';
             msg.style.color = 'var(--text-dim)';
         }
     },
