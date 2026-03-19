@@ -77,6 +77,33 @@ const app = {
                 if (tab) this.switchProjectTab(tab);
             });
         });
+
+        document.querySelectorAll('[data-mailto-link]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const link = e.currentTarget;
+                const email = link.getAttribute('data-mailto-email') || '';
+                const feedbackId = link.getAttribute('data-mailto-feedback');
+                const revealFormId = link.getAttribute('data-reveal-form');
+                const feedbackEl = feedbackId ? document.getElementById(feedbackId) : null;
+                const revealForm = revealFormId ? document.getElementById(revealFormId) : null;
+
+                if (feedbackEl) {
+                    feedbackEl.textContent = `If your mail app did not open, leave your email below and we will reach out.`;
+                }
+
+                if (revealForm) {
+                    revealForm.hidden = false;
+                    const emailField = revealForm.querySelector('[name="email"]');
+                    if (emailField) {
+                        window.setTimeout(() => emailField.focus(), 60);
+                    }
+                }
+
+                if (navigator.clipboard?.writeText && email) {
+                    navigator.clipboard.writeText(email).catch(() => { });
+                }
+            });
+        });
     },
 
     updateNavState(viewName) {

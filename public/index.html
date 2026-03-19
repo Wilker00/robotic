@@ -776,16 +776,19 @@
 
           <!-- Investor CTA -->
           <div style="margin: 1.5rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
-            <a href="mailto:kiffsimon@orbsurv.com?subject=Strategic%20briefing%20request"
+            <a href="#view-brief"
+              data-view="brief"
               class="btn btn-primary mono uppercase"
               style="font-size: 0.75rem; background: var(--accent-orange); color: #000; border: none; padding: 0.8rem 1.2rem; text-decoration: none; border-radius: 4px; font-weight: 700;">
               Request Strategic Brief
             </a>
-            <button class="btn btn-outline mono uppercase"
-              style="font-size: 0.75rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); padding: 0.8rem 1.2rem; border-radius: 4px; cursor: not-allowed;"
+            <a href="#view-data-room"
+              data-view="data-room"
+              class="btn btn-outline mono uppercase"
+              style="font-size: 0.75rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); padding: 0.8rem 1.2rem; border-radius: 4px; text-decoration: none;"
               title="Available for vetted partners">
               Investor Data Room <i class="ph-bold ph-lock" style="margin-left: 5px;"></i>
-            </button>
+            </a>
           </div>
           <p class="investor-cta-note mono">The brief includes roadmap, prototype milestones, early field results, and
             go-to-market overview.</p>
@@ -894,6 +897,141 @@
         </div>
       </div>
 
+    </div>
+
+    <div id="view-brief" class="view-section">
+      <section class="hero hero-compact">
+        <h1>Strategic Brief</h1>
+        <p class="hero-manifesto hero-manifesto-wide">A concise investor-facing brief covering prototype status,
+          roadmap, pilot path, and current raise focus.</p>
+      </section>
+
+      <div class="paper-container investor-view-shell">
+        <button class="paper-nav-back" data-view="context" type="button">
+          <i class="ph ph-arrow-left"></i>
+          Back to Product
+        </button>
+
+        <div class="section-header mono uppercase">
+          <span class="section-title">Brief Packet</span>
+          <span class="section-meta">Investor Overview</span>
+        </div>
+
+        <p class="investor-page-lead">The strategic brief is the fast-read version of Orbsurv for investors,
+          operators, and strategic partners evaluating the company before a deeper diligence call.</p>
+
+        <div class="grid-3">
+          <article class="essay-card static-card">
+            <div class="essay-top"><i class="ph-bold ph-flag-banner essay-icon"></i></div>
+            <div>
+              <h3>What It Covers</h3>
+              <p class="essay-excerpt">Current prototype state, product direction, pilot target, and the operating
+                logic behind the rail platform.</p>
+            </div>
+          </article>
+          <article class="essay-card static-card">
+            <div class="essay-top"><i class="ph-bold ph-chart-line-up essay-icon"></i></div>
+            <div>
+              <h3>Commercial View</h3>
+              <p class="essay-excerpt">Why the blind-spot problem creates room for a new category and how a single rail
+                unit changes hardware economics.</p>
+            </div>
+          </article>
+          <article class="essay-card static-card">
+            <div class="essay-top"><i class="ph-bold ph-target essay-icon"></i></div>
+            <div>
+              <h3>Raise Focus</h3>
+              <p class="essay-excerpt">Prototype hardening, industrial assembly, and closed pilot deployments are the
+                main capital priorities.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="investor-page-actions">
+          <a href="mailto:kiffsimon@orbsurv.com?subject=Strategic%20briefing%20request"
+            data-mailto-link
+            data-mailto-email="kiffsimon@orbsurv.com"
+            data-mailto-feedback="brief-cta-msg"
+            data-reveal-form="brief-inline-form"
+            class="btn-primary mono hero-cta">Email Request</a>
+          <a href="#view-data-room" data-view="data-room" class="btn-secondary mono hero-cta">View Data Room Gate</a>
+        </div>
+        <form id="brief-inline-form" class="newsletter-form investor-inline-form" data-newsletter-form
+          data-msg-id="brief-cta-msg" data-source="investor-brief-inline" hidden>
+          <label for="brief-inline-email" class="sr-only">Investor Email</label>
+          <div class="newsletter-input-wrapper">
+            <input type="email" id="brief-inline-email" name="email" placeholder="ENTER YOUR EMAIL"
+              class="newsletter-input" maxlength="254" required autocomplete="email">
+            <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
+            <button type="submit" class="newsletter-btn" aria-label="Request strategic brief">
+              <i class="ph-bold ph-arrow-right"></i>
+            </button>
+          </div>
+        </form>
+        <div id="brief-cta-msg" class="form-message mono" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="view-data-room" class="view-section">
+      <section class="hero hero-compact">
+        <h1>Investor Data Room</h1>
+        <p class="hero-manifesto hero-manifesto-wide">Access is currently limited to vetted investors and strategic
+          partners. This page explains the gate and the request path.</p>
+      </section>
+
+      <div class="paper-container investor-view-shell">
+        <button class="paper-nav-back" data-view="context" type="button">
+          <i class="ph ph-arrow-left"></i>
+          Back to Product
+        </button>
+
+        <div class="research-card investor-gate-card">
+          <div class="section-header mono uppercase">
+            <span class="section-title">Locked Access</span>
+            <span class="section-meta">Vetted Partners Only</span>
+          </div>
+          <p class="investor-page-lead">The live data room is not public. Access is shared manually for aligned
+            investors after an initial intro and relevance check.</p>
+
+          <div class="investor-mini-list">
+            <div class="founder-spec-row">
+              <span class="founder-spec-label mono uppercase">Share Your Role</span>
+              <span class="founder-spec-value">Fund, syndicate, family office, operator, or strategic buyer</span>
+            </div>
+            <div class="founder-spec-row">
+              <span class="founder-spec-label mono uppercase">State Interest</span>
+              <span class="founder-spec-value">Prototype diligence, pilot deployment, or investment conversation</span>
+            </div>
+            <div class="founder-spec-row">
+              <span class="founder-spec-label mono uppercase">Request Includes</span>
+              <span class="founder-spec-value">Deck, roadmap, milestones, architecture summary, and raise context</span>
+            </div>
+          </div>
+
+          <div class="investor-page-actions">
+            <a href="mailto:kiffsimon@orbsurv.com?subject=Investor%20data%20room%20access%20request"
+              data-mailto-link
+              data-mailto-email="kiffsimon@orbsurv.com"
+              data-mailto-feedback="data-room-cta-msg"
+              data-reveal-form="data-room-inline-form"
+              class="btn-primary mono hero-cta">Request Access</a>
+            <a href="#view-brief" data-view="brief" class="btn-secondary mono hero-cta">See Brief Page</a>
+          </div>
+          <form id="data-room-inline-form" class="newsletter-form investor-inline-form" data-newsletter-form
+            data-msg-id="data-room-cta-msg" data-source="investor-data-room-inline" hidden>
+            <label for="data-room-inline-email" class="sr-only">Investor Email</label>
+            <div class="newsletter-input-wrapper">
+              <input type="email" id="data-room-inline-email" name="email" placeholder="ENTER YOUR EMAIL"
+                class="newsletter-input" maxlength="254" required autocomplete="email">
+              <input type="text" name="_hp_field" style="display:none !important" tabindex="-1" autocomplete="off">
+              <button type="submit" class="newsletter-btn" aria-label="Request data room access">
+                <i class="ph-bold ph-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+          <div id="data-room-cta-msg" class="form-message mono" role="status" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
 
     <div id="view-technology" class="view-section">
