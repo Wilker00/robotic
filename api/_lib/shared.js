@@ -289,40 +289,71 @@ function renderUnsubscribeResponse(message) {
 }
 
 async function parseBody(req, maxBytes = 1024 * 1024) {
-    if (req.body && typeof req.body === 'object') return req.body;
-
-    if (typeof req.body === 'string') {
+    const parseJsonString = (value) => {
         try {
-            return JSON.parse(req.body);
+            return JSON.parse(value);
         } catch {
             return {};
         }
+    };
+
+    if (Buffer.isBuffer(req.body)) {
+        return parseJsonString(req.body.toString('utf8'));
+    }
+
+    if (ArrayBuffer.isView(req.body)) {
+        return parseJsonString(Buffer.from(req.body.buffer, req.body.byteOffset, req.body.byteLength).toString('utf8'));
+    }
+
+    if (req.body && typeof req.body === 'object') return req.body;
+
+    if (typeof req.body === 'string') {
+        return parseJsonString(req.body);
+    }
+
+    if (typeof req.rawBody === 'string') {
+        return parseJsonString(req.rawBody);
+    }
+
+    if (Buffer.isBuffer(req.rawBody)) {
+        return parseJsonString(req.rawBody.toString('utf8'));
+    }
+
+    if (ArrayBuffer.isView(req.rawBody)) {
+        return parseJsonString(Buffer.from(req.rawBody.buffer, req.rawBody.byteOffset, req.rawBody.byteLength).toString('utf8'));
+    }
+
+    if (typeof req.on !== 'function') {
+        return {};
     }
 
     const raw = await new Promise((resolve, reject) => {
         let data = '';
+        let ended = false;
 
         req.on('data', (chunk) => {
+            if (ended) return;
             data += chunk;
 
             if (data.length > maxBytes) {
+                ended = true;
                 const error = new Error('Request body too large');
                 error.statusCode = 413;
                 reject(error);
             }
         });
 
-        req.on('end', () => resolve(data));
+        req.on('end', () => {
+            if (ended) return;
+            ended = true;
+            resolve(data);
+        });
         req.on('error', reject);
     });
 
     if (!raw) return {};
 
-    try {
-        return JSON.parse(raw);
-    } catch {
-        return {};
-    }
+    return parseJsonString(raw);
 }
 
 function sendErrorResponse(res, statusCode, message, requestId = null) {
