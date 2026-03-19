@@ -1216,13 +1216,12 @@
 /* Founder dossier layout refresh */
 .founder-dossier {
     display: grid;
-    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
     grid-template-areas:
         "top top"
-        "identity statement"
-        "identity specs"
-        "identity footer"
-        "identity raise";
+        "statement identity"
+        "specs identity"
+        "footer raise";
     width: 100%;
     max-width: 1240px;
 }
@@ -1239,15 +1238,17 @@
 
 .founder-dossier-identity {
     grid-area: identity;
-    align-self: stretch;
+    align-self: start;
     flex-direction: column;
     align-items: flex-start;
     gap: 18px;
     padding: 28px 24px 24px;
-    border-right: 1px solid var(--border);
+    margin: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    border-radius: 22px;
     background:
         radial-gradient(circle at top left, rgba(240, 196, 150, 0.08), transparent 52%),
-        rgba(255, 255, 255, 0.012);
+        rgba(255, 255, 255, 0.02);
 }
 
 .founder-avatar {
@@ -1269,7 +1270,7 @@
 
 .founder-statement {
     grid-area: statement;
-    padding: 30px 30px 20px;
+    padding: 30px 30px 18px;
     margin: 0;
     border: 0;
     font-size: clamp(1.05rem, 1.3vw, 1.28rem);
@@ -1291,7 +1292,7 @@
 .founder-specs {
     grid-area: specs;
     display: block;
-    padding: 4px 30px 0;
+    padding: 0 30px 0;
 }
 
 .founder-spec-row {
@@ -1313,7 +1314,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 20px;
-    padding: 22px 30px 0;
+    padding: 22px 30px 28px;
     border-top: 1px solid var(--border);
     background: transparent;
 }
@@ -1328,7 +1329,7 @@
 
 .founder-raise {
     grid-area: raise;
-    margin: 20px 30px 30px;
+    margin: 20px 24px 30px 0;
     padding: 18px 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
@@ -1352,18 +1353,21 @@
         grid-template-columns: 1fr;
         grid-template-areas:
             "top"
-            "identity"
             "statement"
             "specs"
+            "identity"
             "footer"
             "raise";
     }
 
     .founder-dossier-identity {
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
+        margin: 0 24px;
         flex-direction: row;
         align-items: center;
+    }
+
+    .founder-raise {
+        margin: 20px 24px 30px;
     }
 
     .founder-title {
@@ -1386,6 +1390,7 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 14px;
+        margin: 0 20px;
     }
 
     .founder-avatar {
