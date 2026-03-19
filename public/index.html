@@ -308,7 +308,7 @@
             <button class="orbsurv-btn" id="home-orbsurv-btnNN" aria-pressed="false">NN</button>
             <button class="orbsurv-btn" id="home-orbsurv-btnSummary" aria-pressed="false">Summarize Day</button>
           </div>
-          <div class="orbsurv-row" style="gap:16px;align-items:center">
+          <div class="orbsurv-row orbsurv-control-meta" style="gap:16px;align-items:center">
             <label class="orbsurv-mini" for="home-orbsurv-speed">speed</label>
             <input class="orbsurv-range" type="range" min="0.4" max="3" step="0.1" value="1" id="home-orbsurv-speed"
               aria-label="Rail speed" />
@@ -334,15 +334,8 @@
             </div>
           </div>
           <div class="orbsurv-feed" id="home-orbsurv-feed" aria-live="polite">
-            <div class="orbsurv-feedHead">
-              <span class="orbsurv-feedTitle">Live Feed</span>
-              <div class="orbsurv-btnbar orbsurv-btnbar-compact">
-                <button class="orbsurv-btn" id="home-orbsurv-btnPkgMini">Drop Box</button>
-                <button class="orbsurv-btn" id="home-orbsurv-btnMasks" aria-pressed="false"
-                  title="Edit privacy masks">Masks</button>
-              </div>
-            </div>
             <div class="orbsurv-feed-wrapper">
+              <span class="orbsurv-feedFrameLabel mono uppercase">Optical Monitor</span>
               <canvas class="orbsurv-feedCanvas" id="home-orbsurv-feedCanvas" width="520" height="320"
                 aria-label="Feed canvas"></canvas>
               <div class="orbsurv-feedNoise" aria-hidden="true"></div>

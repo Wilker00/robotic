@@ -165,7 +165,7 @@
 
 .orbsurv-rail-simulation-wrapper {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     align-items: flex-start;
     margin-top: 32px;
 }
@@ -174,8 +174,11 @@
     position: relative;
     height: 360px;
     overflow: hidden;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.6) 100%);
-    border: 2px solid var(--border-highlight);
+    background: radial-gradient(circle at top, rgba(255, 255, 255, 0.025), transparent 34%);
+    background-color: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 26px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     flex: 1;
     min-width: 0;
     min-height: 300px;
@@ -192,34 +195,33 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    margin: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 22px;
+    margin: 14px;
 }
 
-/* Add a visible rail indicator even before JS loads */
 .orbsurv-railStage::before {
     content: "";
     position: absolute;
-    left: 24px;
-    right: 24px;
+    left: 32px;
+    right: 32px;
     top: 50%;
     height: 2px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     transform: translateY(-50%);
     z-index: 1;
 }
 
 .orbsurv-rail {
     position: absolute;
-    left: 24px;
-    right: 24px;
+    left: 32px;
+    right: 32px;
     top: 50%;
     height: 12px;
     transform: translateY(-50%);
-    background: #1B1B1B;
-    border: 1px solid #030304;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     z-index: 5;
     border-radius: 6px;
 }
@@ -228,10 +230,10 @@
     content: "";
     position: absolute;
     inset: 2px 40px;
-    background: linear-gradient(180deg, #242425 0%, #18181A 100%);
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg) 100%);
     border-radius: 10px;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 640px) {
@@ -249,7 +251,7 @@
     top: -7px;
     width: 2px;
     height: 20px;
-    background: var(--border-highlight);
+    background: rgba(255, 255, 255, 0.18);
 }
 
 @media (max-width: 640px) {
@@ -263,46 +265,101 @@
 
 .orbsurv-car {
     position: absolute;
-    top: 50%;
-    width: 94px;
-    height: 56px;
+    top: calc(50% - 34px);
+    width: 88px;
+    height: 34px;
     transform: translate(-50%, -50%);
-    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: linear-gradient(180deg, #242424 0%, #171717 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
     transition: left 0.1s linear;
     z-index: 10;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.orbsurv-car::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    width: 22px;
+    height: 18px;
+    border-radius: 999px;
+    background:
+        radial-gradient(circle at 34% 36%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 24%),
+        radial-gradient(circle at 50% 50%, #060606 0 34%, #1c1c1c 58%, #090909 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(255, 255, 255, 0.02);
+}
+
+.orbsurv-car::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    width: 14px;
+    height: 22px;
+    transform: translateX(-50%);
+    border-radius: 0 0 8px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015));
 }
 
 @media (max-width: 640px) {
     .orbsurv-car {
-        width: 120px;
-        height: 72px;
-        border: 3px solid rgba(255, 255, 255, 0.4);
+        width: 104px;
+        height: 48px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .orbsurv-car::after {
+        height: 26px;
+        bottom: -26px;
     }
 }
 
 .orbsurv-eye {
     position: absolute;
-    left: 10px;
-    right: 10px;
-    top: -18px;
-    height: 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    left: 50%;
+    top: -12px;
+    width: 24px;
+    height: 12px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #1f1f1f 0%, #121212 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+}
+
+.orbsurv-eye::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 6px;
+    height: 6px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.orbsurv-eye::after {
+    content: none;
 }
 
 .orbsurv-beam {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 56px;
+    bottom: 34px;
     width: 0;
     height: 0;
     border-left: 220px solid transparent;
     border-right: 220px solid transparent;
-    border-top: 220px solid rgba(13, 110, 253, 0.08);
+    border-top: 220px solid rgba(255, 255, 255, 0.09);
     filter: blur(.25px);
     transition: border-top-color .2s;
     animation: orbsurv-beam-flicker 2s infinite;
@@ -312,13 +369,13 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 48px;
+    bottom: 30px;
     width: min(320px, 80vw);
     height: 140px;
     filter: blur(14px);
     opacity: .25;
     pointer-events: none;
-    background: radial-gradient(60% 100% at 50% 100%, rgba(13, 110, 253, .35), rgba(13, 110, 253, 0) 70%);
+    background: radial-gradient(60% 100% at 50% 100%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
 }
 
 .orbsurv-floorWash {
@@ -331,36 +388,71 @@
     pointer-events: none;
     filter: blur(24px);
     opacity: .35;
-    background: radial-gradient(60% 55% at 50% 50%, rgba(13, 110, 253, .15), rgba(13, 110, 253, 0) 75%);
+    background: radial-gradient(60% 55% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 75%);
 }
 
 .orbsurv-feed {
-    flex: 0 0 280px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    flex: 0 0 304px;
+    background: linear-gradient(180deg, rgba(27, 27, 27, 0.99), rgba(18, 18, 18, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 26px;
     overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .orbsurv-feedHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 16px;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
+}
+
+.orbsurv-feedHeadBlock {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
-    background: transparent;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
 }
 
 .orbsurv-feedTitle {
-    font: 600 0.8rem var(--font-mono), monospace;
-    color: var(--text-dim);
+    font: 600 0.85rem var(--font-mono), monospace;
+    color: var(--text-main);
     text-transform: uppercase;
+    letter-spacing: 0.14em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.orbsurv-feedTitle::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(242, 242, 242, 0.9);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+.orbsurv-feedMeta {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.42);
+    line-height: 1.5;
+    white-space: normal;
+    max-width: 19ch;
 }
 
 canvas.orbsurv-feedCanvas {
     display: block;
     width: 100%;
-    height: 160px;
+    height: 188px;
     cursor: crosshair;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    background: #111;
 }
 
 .orbsurv-feedNoise {
@@ -369,33 +461,48 @@ canvas.orbsurv-feedCanvas {
     pointer-events: none;
     background: repeating-linear-gradient(transparent 0 1px, rgba(0, 0, 0, .02) 1px 2px), repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, .02) 2px 3px);
     mix-blend-mode: multiply;
-    opacity: .22;
+    opacity: .18;
 }
 
 .orbsurv-feedHUD {
     position: absolute;
+    left: 16px;
     right: 16px;
-    bottom: 8px;
+    bottom: 16px;
     font: 600 0.7rem var(--font-mono), monospace;
-    background: var(--panel);
+    background: rgba(18, 18, 18, 0.92);
     color: var(--text-main);
-    padding: 4px 6px;
-    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    letter-spacing: 0.04em;
+    border-radius: 12px;
+}
+
+.orbsurv-feedFrameLabel {
+    position: absolute;
+    top: 24px;
+    left: 26px;
+    z-index: 2;
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.26);
+    pointer-events: none;
 }
 
 .orbsurv-hud {
     position: absolute;
-    top: 12px;
-    left: 12px;
-    background: rgba(27, 27, 27, 0.95);
+    top: 18px;
+    left: 18px;
+    background: rgba(18, 18, 18, 0.86);
     backdrop-filter: blur(8px);
     padding: 10px 12px;
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
     z-index: 50;
     color: var(--text-main);
     font-size: 0.7rem;
     min-width: 140px;
-    max-width: calc(100% - 24px);
+    max-width: calc(100% - 36px);
 }
 
 .orbsurv-hud-item {
@@ -416,53 +523,55 @@ canvas.orbsurv-feedCanvas {
 
 .orbsurv-btnbar {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
     background: transparent;
     border: none;
-    padding: 8px 0;
+    padding: 0;
+    flex-wrap: wrap;
 }
 
 .orbsurv-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid var(--control-border);
+    border: 1px solid var(--border);
     background: var(--control-bg);
-    color: var(--control-text);
-    padding: 8px 16px;
-    font: 600 0.8rem var(--font-mono), monospace;
+    color: var(--text-dim);
+    padding: 9px 16px;
+    font: 500 0.74rem var(--font-mono), monospace;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     border-radius: var(--radius-pill);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.1s ease;
     text-decoration: none;
-    min-height: 36px;
+    min-height: 42px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
 .orbsurv-btn:hover {
-    background: var(--control-bg-active);
-    border-color: var(--control-border-active);
-    color: var(--control-text-active);
+    background: rgba(255, 255, 255, 0.02);
+    border-color: var(--border);
+    color: var(--text-main);
     transform: none;
 }
 
 .orbsurv-btn.active,
 .orbsurv-btn[aria-pressed="true"] {
-    background: var(--control-bg-active);
-    border-color: var(--control-border-active);
-    color: var(--control-text-active);
+    background: rgba(255, 255, 255, 0.02);
+    border-color: var(--border);
+    box-shadow: none;
+    color: var(--text-main);
 }
 
 .orbsurv-range {
     appearance: none;
-    height: 8px;
+    height: 4px;
     border-radius: 4px;
-    background: var(--control-bg);
-    border: 1px solid var(--control-border);
+    background: rgba(255, 255, 255, 0.09);
+    border: none;
     width: 220px;
     cursor: pointer;
     touch-action: pan-x;
@@ -474,7 +583,7 @@ canvas.orbsurv-feedCanvas {
     height: 20px;
     border-radius: 50%;
     background: var(--text-main);
-    border: 2px solid var(--control-border);
+    border: 2px solid var(--border);
     cursor: grab;
     transition: transform 0.2s ease;
 }
@@ -489,7 +598,7 @@ canvas.orbsurv-feedCanvas {
     height: 20px;
     border-radius: 50%;
     background: var(--text-main);
-    border: 2px solid var(--control-border);
+    border: 2px solid var(--border);
     cursor: grab;
     transition: transform 0.2s ease;
 }
@@ -502,6 +611,15 @@ canvas.orbsurv-feedCanvas {
 .orbsurv-mini {
     font: 0.7rem/1.2 var(--font-mono), monospace;
     color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.orbsurv-control-meta {
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.015);
 }
 
 .orbsurv-row {
@@ -521,8 +639,9 @@ canvas.orbsurv-feedCanvas {
     overflow: auto;
     z-index: 30;
     padding: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: rgba(18, 18, 18, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
 }
 
 .orbsurv-ops h3 {
@@ -560,7 +679,7 @@ canvas.orbsurv-feedCanvas {
 }
 
 .orbsurv-ops .cand {
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 8px;
     margin: 6px 0;
     background: transparent;
@@ -579,10 +698,65 @@ canvas.orbsurv-feedCanvas {
 
 .orbsurv-feed-wrapper {
     position: relative;
+    padding: 14px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0)),
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.03), transparent 58%);
+}
+
+.orbsurv-feed-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 18px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.orbsurv-feed-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 42px;
+    height: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    z-index: 2;
+    pointer-events: none;
 }
 
 .orbsurv-btnbar-compact {
-    padding: 4px;
+    padding: 0;
+}
+
+.orbsurv-feed .orbsurv-btnbar {
+    gap: 8px;
+}
+
+.orbsurv-feed .orbsurv-btn,
+.orbsurv-hud .orbsurv-btn,
+.orbsurv-scenarios-row .orbsurv-btn {
+    min-height: 34px;
+    padding: 7px 13px;
+    font-size: 0.68rem;
+}
+
+.orbsurv-feed .orbsurv-btn {
+    background: transparent;
+}
+
+.orbsurv-feedActions {
+    display: grid;
+    gap: 8px;
+    justify-items: stretch;
+    min-width: 124px;
+}
+
+.orbsurv-feedActions .orbsurv-btn {
+    width: 100%;
+    justify-content: center;
 }
 
 /* Mobile Responsive Styles */
@@ -650,12 +824,12 @@ canvas.orbsurv-feedCanvas {
     .orbsurv-btnbar {
         flex-wrap: wrap;
         gap: 6px;
-        padding: 8px;
+        padding: 0;
     }
 
     .orbsurv-btn {
         font-size: 0.65rem;
-        padding: 6px 10px;
+        padding: 8px 12px;
         min-width: auto;
     }
 
@@ -670,13 +844,38 @@ canvas.orbsurv-feedCanvas {
 
 /* Home Page Demo Container */
 .home-demo-container .orbsurv-controls-header {
-    justify-content: space-between;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
     margin-bottom: 20px;
+    padding: 18px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0.008));
+    width: fit-content;
+    max-width: 100%;
 }
 
 .home-demo-container .orbsurv-scenarios-row {
     margin-top: 28px;
     justify-content: flex-start;
+}
+
+.home-demo-container .orbsurv-scenarios-row .orbsurv-btn {
+    background: transparent;
+}
+
+.home-demo-container .orbsurv-controls-header>.orbsurv-btnbar {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+}
+
+.home-demo-container .orbsurv-control-meta {
+    width: fit-content;
+    max-width: 100%;
 }
 
 /* Home Sweep Simulation Container */
