@@ -25,6 +25,8 @@ Set these deployment environment variables before publishing:
 - `SUPABASE_URL=https://your-project.supabase.co`
 - `SUPABASE_SERVICE_ROLE_KEY=<service role key>`
 - `UNSUBSCRIBE_SECRET=<long random secret>`
+- `HEALTHCHECK_TOKEN=<long random token>` if you want detailed `/api/health` output protected
+- `RATE_LIMIT_SALT=<long random secret>` for hashed durable rate-limit keys
 - Preferred mail option:
   - `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS`
 - Optional transport alternatives:
@@ -39,10 +41,17 @@ Optional but recommended:
 - `ZOHO_SMTP_HOST=smtp.zoho.com`
 - `ZOHO_SMTP_PORT=465`
 - `SUPABASE_LEADS_TABLE=leads`
+- `SUPABASE_RATE_LIMIT_TABLE=lead_rate_limit_events`
 - `SMTP_SECURE`
 
 Create the Supabase table before enabling the form:
 
 - Run the SQL in `scripts/create-leads-table.sql`
+- Re-run that SQL after pulling the latest changes so the durable `lead_rate_limit_events` table and index are created too
 
 Run `npm run check:deploy` to verify the current environment before shipping.
+
+## Security notes
+
+- `/api/health` returns only a minimal public status by default. Set `HEALTHCHECK_TOKEN` and send it as `Authorization: Bearer <token>` or `x-health-token` to access detailed dependency checks.
+- Lead submissions are rate-limited by both client IP and normalized email address.

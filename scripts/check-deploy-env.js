@@ -53,7 +53,7 @@ if (!(hasMailZoho || hasMailA || hasMailB)) {
     hasErrors = true;
 }
 
-const optional = ['LEAD_NOTIFICATION_EMAIL', 'MAIL_FROM', 'ALLOWED_ORIGINS', 'ZOHO_SMTP_HOST', 'ZOHO_SMTP_PORT', 'ZOHO_SMTP_SECURE', 'SMTP_SECURE', 'SUPABASE_LEADS_TABLE'];
+const optional = ['HEALTHCHECK_TOKEN', 'RATE_LIMIT_SALT', 'LEAD_NOTIFICATION_EMAIL', 'MAIL_FROM', 'ALLOWED_ORIGINS', 'ZOHO_SMTP_HOST', 'ZOHO_SMTP_PORT', 'ZOHO_SMTP_SECURE', 'SMTP_SECURE', 'SUPABASE_LEADS_TABLE', 'SUPABASE_RATE_LIMIT_TABLE'];
 console.log('');
 console.log('Optional');
 for (const key of optional) {

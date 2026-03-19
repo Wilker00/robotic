@@ -1,10 +1,13 @@
+const crypto = require('crypto');
+
 const {
+    escapeHtml,
     LEAD_NOTIFICATION_EMAIL,
     LEADS_TABLE,
+    RATE_LIMIT_EVENTS_TABLE,
     SITE_NAME,
     SITE_URL,
     createTransporter,
-    escapeHtml,
     getClientIp,
     getMailFromAddress,
     getSupabaseClient,
@@ -15,24 +18,70 @@ const {
 } = require('./_lib/shared');
 
 const RATE_WINDOW_MS = 60 * 60 * 1000;
-const RATE_MAX = 5;
+const RATE_MAX_PER_IP = 5;
+const EMAIL_RATE_WINDOW_MS = 24 * 60 * 60 * 1000;
+const RATE_MAX_PER_EMAIL = 8;
 const MAX_NAME_LENGTH = 120;
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_SOURCE_LENGTH = 80;
+const RATE_LIMIT_SALT = process.env.RATE_LIMIT_SALT || process.env.UNSUBSCRIBE_SECRET || 'orbsurv-rate-limit';
 
-function isRateLimited(key) {
+function isRateLimited(scope, key, windowMs, max) {
     const now = Date.now();
-    const store = globalThis.__orbsurvSubscribeRateLimit || (globalThis.__orbsurvSubscribeRateLimit = new Map());
+    const stores = globalThis.__orbsurvSubscribeRateLimit || (globalThis.__orbsurvSubscribeRateLimit = new Map());
+    const store = stores.get(scope) || new Map();
     const entry = store.get(key);
 
-    if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    if (!entry || now - entry.start > windowMs) {
         store.set(key, { start: now, count: 1 });
+        stores.set(scope, store);
         return false;
     }
 
     entry.count += 1;
     store.set(key, entry);
-    return entry.count > RATE_MAX;
+    stores.set(scope, store);
+    return entry.count > max;
+}
+
+function hashEmailForRateLimit(email) {
+    return crypto.createHmac('sha256', RATE_LIMIT_SALT).update(email).digest('hex');
+}
+
+function hashIpForRateLimit(ip) {
+    return crypto.createHmac('sha256', RATE_LIMIT_SALT).update(ip).digest('hex');
+}
+
+async function isDurablyRateLimited(supabase, scope, key, windowMs, max) {
+    const bucketKey = scope === 'email' ? hashEmailForRateLimit(key) : hashIpForRateLimit(key);
+    const threshold = new Date(Date.now() - windowMs).toISOString();
+
+    const { count, error: countError } = await supabase
+        .from(RATE_LIMIT_EVENTS_TABLE)
+        .select('id', { count: 'exact', head: true })
+        .eq('scope', scope)
+        .eq('bucket_key', bucketKey)
+        .gte('created_at', threshold);
+
+    if (countError) {
+        console.warn(`Durable rate-limit count failed [${scope}]`, countError);
+        return null;
+    }
+
+    if ((count || 0) >= max) {
+        return true;
+    }
+
+    const { error: insertError } = await supabase
+        .from(RATE_LIMIT_EVENTS_TABLE)
+        .insert([{ scope, bucket_key: bucketKey }]);
+
+    if (insertError) {
+        console.warn(`Durable rate-limit insert failed [${scope}]`, insertError);
+        return null;
+    }
+
+    return false;
 }
 
 function normalizeText(value, maxLength) {
@@ -129,10 +178,6 @@ module.exports = async function handler(req, res) {
     }
 
     const ip = getClientIp(req);
-    if (isRateLimited(ip)) {
-        return sendErrorResponse(res, 429, 'Too many signup attempts. Please try again later.', requestId);
-    }
-
     const supabase = getSupabaseClient();
     if (!supabase) {
         console.error(`Subscribe storage misconfigured [${requestId}]`);
@@ -142,6 +187,18 @@ module.exports = async function handler(req, res) {
             'Lead storage is not configured yet. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the deployment.',
             requestId
         );
+    }
+
+    const durableIpLimit = ip !== 'unknown'
+        ? await isDurablyRateLimited(supabase, 'ip', ip, RATE_WINDOW_MS, RATE_MAX_PER_IP)
+        : null;
+    if (durableIpLimit === true || (durableIpLimit === null && ip !== 'unknown' && isRateLimited('ip', ip, RATE_WINDOW_MS, RATE_MAX_PER_IP))) {
+        return sendErrorResponse(res, 429, 'Too many signup attempts. Please try again later.', requestId);
+    }
+
+    const durableEmailLimit = await isDurablyRateLimited(supabase, 'email', normalizedEmail, EMAIL_RATE_WINDOW_MS, RATE_MAX_PER_EMAIL);
+    if (durableEmailLimit === true || (durableEmailLimit === null && isRateLimited('email', hashEmailForRateLimit(normalizedEmail), EMAIL_RATE_WINDOW_MS, RATE_MAX_PER_EMAIL))) {
+        return sendErrorResponse(res, 429, 'Too many requests for this address. Please try again later.', requestId);
     }
 
     const createdAt = new Date().toISOString();

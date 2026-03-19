@@ -1,12 +1,21 @@
 const {
     CONTACT_EMAIL,
+    HEALTHCHECK_TOKEN,
     LEAD_NOTIFICATION_EMAIL,
     createTransporter,
     getSupabaseClient,
     getSupabaseConfig,
+    hasValidHealthcheckToken,
     LEADS_TABLE,
     getTransportConfig
 } = require('./_lib/shared');
+
+function buildPublicHealth(status) {
+    return {
+        status,
+        timestamp: new Date().toISOString()
+    };
+}
 
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -19,10 +28,31 @@ module.exports = async function handler(req, res) {
         });
     }
 
+    const hasTokenProtection = Boolean(HEALTHCHECK_TOKEN);
+    const isAuthorized = hasTokenProtection && hasValidHealthcheckToken(req);
+
+    if (!isAuthorized) {
+        const hasRequiredConfig = Boolean(
+            CONTACT_EMAIL
+            && LEAD_NOTIFICATION_EMAIL
+            && process.env.UNSUBSCRIBE_SECRET
+            && getSupabaseConfig()
+        );
+
+        if (hasTokenProtection) {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized',
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        return res.status(200).json(buildPublicHealth(hasRequiredConfig ? 'ok' : 'degraded'));
+    }
+
     const health = {
         status: 'ok',
         timestamp: new Date().toISOString(),
-        environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'production',
         services: {
             api: { status: 'ok', message: 'Serverless routes are reachable' },
             storage: { status: 'disabled', message: 'Supabase lead storage is not configured' },
@@ -43,9 +73,9 @@ module.exports = async function handler(req, res) {
             const { error } = await supabase.from(LEADS_TABLE).select('id', { head: true, count: 'exact' });
             if (error) throw error;
             health.services.storage = { status: 'ok', message: `Supabase lead storage verified (${LEADS_TABLE})` };
-        } catch (error) {
+        } catch (_error) {
             health.status = 'degraded';
-            health.services.storage = { status: 'error', message: error.message };
+            health.services.storage = { status: 'error', message: 'Supabase lead storage check failed' };
         }
     } else {
         health.status = 'degraded';
@@ -57,9 +87,9 @@ module.exports = async function handler(req, res) {
         try {
             await transporter.verify();
             health.services.email = { status: 'ok', message: 'Mail transport verified' };
-        } catch (error) {
+        } catch (_error) {
             health.status = 'degraded';
-            health.services.email = { status: 'error', message: error.message };
+            health.services.email = { status: 'error', message: 'Mail transport verification failed' };
         }
     } else {
         health.status = 'degraded';

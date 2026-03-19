@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const net = require('net');
 const nodemailer = require('nodemailer');
 const { createClient } = require('@supabase/supabase-js');
 
@@ -7,21 +8,72 @@ const UNSUBSCRIBE_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 const SITE_NAME = 'Orbsurv';
 const SITE_URL = String(process.env.SITE_URL || 'https://orbsurv.com').replace(/\/$/, '');
 const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.LEAD_NOTIFICATION_EMAIL || process.env.ZOHO_SMTP_USER || process.env.SMTP_USER || process.env.EMAIL_USER || '';
+const HEALTHCHECK_TOKEN = process.env.HEALTHCHECK_TOKEN || '';
 const LEAD_NOTIFICATION_EMAIL = process.env.LEAD_NOTIFICATION_EMAIL || CONTACT_EMAIL;
 const LEADS_TABLE = process.env.SUPABASE_LEADS_TABLE || 'leads';
+const RATE_LIMIT_EVENTS_TABLE = process.env.SUPABASE_RATE_LIMIT_TABLE || 'lead_rate_limit_events';
+
+function getHeaderValue(req, headerName) {
+    const value = req.headers[headerName];
+
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value) && value.length > 0) return String(value[0]);
+    return '';
+}
+
+function normalizeIpCandidate(value) {
+    const candidate = String(value || '').trim();
+    if (!candidate) return '';
+
+    const withoutPort = candidate.startsWith('[')
+        ? candidate.replace(/^\[([^\]]+)\](?::\d+)?$/, '$1')
+        : candidate.replace(/:\d+$/, '');
+
+    return net.isIP(withoutPort) ? withoutPort : '';
+}
 
 function getClientIp(req) {
-    const forwardedFor = req.headers['x-forwarded-for'];
+    const directHeaders = [
+        'x-vercel-forwarded-for',
+        'cf-connecting-ip',
+        'fastly-client-ip',
+        'true-client-ip',
+        'fly-client-ip',
+        'x-real-ip'
+    ];
+
+    for (const headerName of directHeaders) {
+        const ip = normalizeIpCandidate(getHeaderValue(req, headerName));
+        if (ip) return ip;
+    }
+
+    const forwardedFor = getHeaderValue(req, 'x-forwarded-for');
 
     if (typeof forwardedFor === 'string' && forwardedFor.length > 0) {
-        return forwardedFor.split(',')[0].trim();
+        const ip = forwardedFor
+            .split(',')
+            .map(normalizeIpCandidate)
+            .find(Boolean);
+        if (ip) return ip;
     }
 
-    if (Array.isArray(forwardedFor) && forwardedFor.length > 0) {
-        return String(forwardedFor[0]).trim();
+    return normalizeIpCandidate(req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function hasValidHealthcheckToken(req) {
+    if (!HEALTHCHECK_TOKEN) return false;
+
+    const bearer = getHeaderValue(req, 'authorization').match(/^Bearer\s+(.+)$/i);
+    const presentedToken =
+        (bearer && bearer[1]) ||
+        getHeaderValue(req, 'x-health-token') ||
+        (req.query && typeof req.query.token === 'string' ? req.query.token : '');
+
+    if (!presentedToken || presentedToken.length !== HEALTHCHECK_TOKEN.length) {
+        return false;
     }
 
-    return (req.socket && req.socket.remoteAddress) || 'unknown';
+    return crypto.timingSafeEqual(Buffer.from(presentedToken), Buffer.from(HEALTHCHECK_TOKEN));
 }
 
 function isValidEmail(email) {
@@ -297,18 +349,22 @@ function sendSuccessResponse(res, data = {}, message = null, statusCode = 200) {
 
 module.exports = {
     CONTACT_EMAIL,
+    HEALTHCHECK_TOKEN,
     LEAD_NOTIFICATION_EMAIL,
     LEADS_TABLE,
+    RATE_LIMIT_EVENTS_TABLE,
     SITE_NAME,
     SITE_URL,
     buildUnsubscribeUrl,
     createTransporter,
     escapeHtml,
     getClientIp,
+    getHeaderValue,
     getMailFromAddress,
     getSupabaseClient,
     getSupabaseConfig,
     getTransportConfig,
+    hasValidHealthcheckToken,
     isValidEmail,
     isValidUnsubscribeToken,
     parseBody,
