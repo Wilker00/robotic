@@ -175,6 +175,27 @@
     color: var(--text-main);
 }
 
+.founder-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.founder-socials {
+    justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+    .founder-links {
+        align-items: flex-start;
+    }
+
+    .founder-socials {
+        justify-content: flex-start;
+    }
+}
+
 .builder-letter-shell {
     max-width: 680px;
     margin: 0 auto 48px;
