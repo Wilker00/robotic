@@ -1794,6 +1794,8 @@ h1 {
 .footer-email a {
     color: var(--text-dim);
     transition: color 0.2s;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .footer-email a:hover {
@@ -2084,6 +2086,19 @@ h1 {
 
     .container {
         padding-bottom: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .footer-brand,
+    .footer-newsletter {
+        grid-column: auto;
+        max-width: none;
     }
 }
 

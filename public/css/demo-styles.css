@@ -572,7 +572,8 @@ canvas.orbsurv-feedCanvas {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.09);
     border: none;
-    width: 220px;
+    width: clamp(140px, 32vw, 220px);
+    max-width: 100%;
     cursor: pointer;
     touch-action: pan-x;
 }
@@ -616,6 +617,10 @@ canvas.orbsurv-feedCanvas {
 }
 
 .orbsurv-control-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
     padding: 10px 14px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: var(--radius-pill);
@@ -839,6 +844,31 @@ canvas.orbsurv-feedCanvas {
 
     .orbsurv-feedCanvas {
         min-height: 150px;
+    }
+
+    .orbsurv-feedHead {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .orbsurv-feedActions {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .orbsurv-feedMeta {
+        max-width: none;
+    }
+
+    .orbsurv-control-meta {
+        width: 100%;
+        border-radius: 18px;
+    }
+
+    .orbsurv-control-meta .orbsurv-range {
+        flex: 1 1 100%;
+        width: 100%;
     }
 }
 

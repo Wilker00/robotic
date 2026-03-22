@@ -1310,6 +1310,10 @@
     gap: 18px;
 }
 
+.founder-dossier-identity > div {
+    min-width: 0;
+}
+
 .founder-avatar {
     width: 116px;
     height: 116px;
@@ -1398,6 +1402,7 @@
 
 @media (max-width: 760px) {
     .founder-dossier {
+        grid-template-areas: none;
         grid-template-columns: 1fr;
         gap: 20px;
         padding: 22px 20px;
@@ -1406,7 +1411,8 @@
     .founder-dossier-identity,
     .founder-statement,
     .founder-raise {
-        grid-column: 1;
+        grid-area: auto;
+        grid-column: auto;
     }
 
     .founder-dossier-identity {
@@ -1426,7 +1432,23 @@
         max-width: none;
     }
 
+    .founder-title {
+        font-size: 0.74rem;
+        line-height: 1.45;
+    }
+
+    .founder-statement {
+        font-size: 0.98rem;
+        line-height: 1.62;
+    }
+
+    .founder-statement::after {
+        margin-top: 1rem;
+        font-size: 0.74rem;
+    }
+
     .founder-raise {
         padding: 22px 20px;
+        gap: 10px;
     }
 }
