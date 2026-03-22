@@ -1185,6 +1185,24 @@
     align-items: center;
 }
 
+.product-investor-access {
+    margin-top: 32px;
+    padding: 28px 32px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.product-investor-access-copy {
+    max-width: 760px;
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text-dim);
+}
+
+.product-investor-access-actions {
+    margin-top: 20px;
+}
+
 .investor-inline-form {
     margin-top: 14px;
     max-width: 420px;
@@ -1206,6 +1224,10 @@
 }
 
 @media (max-width: 640px) {
+    .product-investor-access {
+        padding: 24px 22px;
+    }
+
     .investor-gate-card {
         padding: 22px;
     }
