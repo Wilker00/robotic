@@ -24,6 +24,8 @@ const RATE_MAX_PER_EMAIL = 8;
 const MAX_NAME_LENGTH = 120;
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_SOURCE_LENGTH = 80;
+const MIN_FORM_SUBMIT_MS = 2500;
+const MAX_FORM_AGE_MS = 1000 * 60 * 60 * 24 * 7;
 const RATE_LIMIT_SALT = process.env.RATE_LIMIT_SALT || process.env.UNSUBSCRIBE_SECRET || 'orbsurv-rate-limit';
 
 function isRateLimited(scope, key, windowMs, max) {
@@ -88,6 +90,56 @@ function normalizeText(value, maxLength) {
     const sanitized = String(value || '').trim().replace(/\s+/g, ' ');
     if (!sanitized) return '';
     return sanitized.slice(0, maxLength);
+}
+
+function isSingleTokenGibberish(value) {
+    const token = String(value || '').trim();
+    if (!token || /\s/.test(token) || token.length < 18) {
+        return false;
+    }
+
+    const uppercase = (token.match(/[A-Z]/g) || []).length;
+    const lowercase = (token.match(/[a-z]/g) || []).length;
+
+    if (uppercase < 4 || lowercase < 4) {
+        return false;
+    }
+
+    let transitions = 0;
+    for (let index = 1; index < token.length; index += 1) {
+        const prev = token[index - 1];
+        const current = token[index];
+        if ((/[a-z]/.test(prev) && /[A-Z]/.test(current)) || (/[A-Z]/.test(prev) && /[a-z]/.test(current))) {
+            transitions += 1;
+        }
+    }
+
+    return transitions >= 5;
+}
+
+function containsSpamLink(value) {
+    return /(https?:\/\/|www\.|bit\.ly|tinyurl|t\.me|wa\.me)/i.test(String(value || ''));
+}
+
+function isLikelySpamLead({ name, message }) {
+    return containsSpamLink(name)
+        || containsSpamLink(message)
+        || isSingleTokenGibberish(name)
+        || isSingleTokenGibberish(message);
+}
+
+function hasValidFormTiming(startedAt, client) {
+    if (client !== 'site-js') {
+        return false;
+    }
+
+    const parsedStart = Number(startedAt);
+    if (!Number.isFinite(parsedStart) || parsedStart <= 0) {
+        return false;
+    }
+
+    const age = Date.now() - parsedStart;
+    return age >= MIN_FORM_SUBMIT_MS && age <= MAX_FORM_AGE_MS;
 }
 
 function buildLeadNotification({ name, email, message, source, ip, userAgent, requestId, createdAt }) {
@@ -155,13 +207,18 @@ module.exports = async function handler(req, res) {
         return sendErrorResponse(res, 400, 'Invalid request body', requestId);
     }
 
-    const { name, email, message, source, _hp_field } = body || {};
+    const { name, email, message, source, _hp_field, _form_started_at, _form_client } = body || {};
     const normalizedEmail = String(email || '').trim().toLowerCase();
     const normalizedName = normalizeText(name, MAX_NAME_LENGTH);
     const normalizedMessage = normalizeText(message, MAX_MESSAGE_LENGTH);
     const normalizedSource = normalizeText(source, MAX_SOURCE_LENGTH) || 'website';
 
     if (_hp_field && String(_hp_field).length > 0) {
+        return sendSuccessResponse(res, {}, 'Request received.');
+    }
+
+    if (!hasValidFormTiming(_form_started_at, _form_client)) {
+        console.warn(`Discarded suspicious lead [${requestId}] invalid form timing`, { source: normalizedSource });
         return sendSuccessResponse(res, {}, 'Request received.');
     }
 
@@ -175,6 +232,11 @@ module.exports = async function handler(req, res) {
 
     if (String(message || '').trim().length > MAX_MESSAGE_LENGTH) {
         return sendErrorResponse(res, 400, `Message must be ${MAX_MESSAGE_LENGTH} characters or fewer.`, requestId);
+    }
+
+    if (isLikelySpamLead({ name: normalizedName, message: normalizedMessage })) {
+        console.warn(`Discarded suspicious lead [${requestId}] spam heuristic`, { source: normalizedSource });
+        return sendSuccessResponse(res, {}, 'Request received.');
     }
 
     const ip = getClientIp(req);

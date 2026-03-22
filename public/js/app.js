@@ -44,6 +44,8 @@ const app = {
 
 
     initEventListeners() {
+        this.seedNewsletterForms();
+
         // Navigation links
         document.querySelectorAll('[data-view]').forEach(el => {
             el.addEventListener('click', (e) => {
@@ -103,6 +105,26 @@ const app = {
                     navigator.clipboard.writeText(email).catch(() => { });
                 }
             });
+        });
+    },
+
+    seedNewsletterForms() {
+        document.querySelectorAll('[data-newsletter-form]').forEach(form => {
+            if (!form.querySelector('[name="_form_started_at"]')) {
+                const startedAt = document.createElement('input');
+                startedAt.type = 'hidden';
+                startedAt.name = '_form_started_at';
+                startedAt.value = String(Date.now());
+                form.appendChild(startedAt);
+            }
+
+            if (!form.querySelector('[name="_form_client"]')) {
+                const clientField = document.createElement('input');
+                clientField.type = 'hidden';
+                clientField.name = '_form_client';
+                clientField.value = 'site-js';
+                form.appendChild(clientField);
+            }
         });
     },
 
@@ -876,12 +898,14 @@ const app = {
 
         const hpField = form.querySelector('[name="_hp_field"]');
         const hpValue = hpField ? hpField.value : '';
+        const formStartedAt = form.querySelector('[name="_form_started_at"]')?.value || '';
+        const formClient = form.querySelector('[name="_form_client"]')?.value || '';
 
         // First-party early-access submission
-        this.submitToProtocol(payload, hpValue, form, btn, controls, msg, oldHtml, emailInput);
+        this.submitToProtocol(payload, hpValue, formStartedAt, formClient, form, btn, controls, msg, oldHtml, emailInput);
     },
 
-    async submitToProtocol(payload, hpValue, form, btn, controls, msg, oldHtml, emailInput) {
+    async submitToProtocol(payload, hpValue, formStartedAt, formClient, form, btn, controls, msg, oldHtml, emailInput) {
         try {
             const response = await fetch('/api/subscribe', {
                 method: 'POST',
@@ -890,7 +914,9 @@ const app = {
                 },
                 body: JSON.stringify({
                     ...payload,
-                    _hp_field: hpValue
+                    _hp_field: hpValue,
+                    _form_started_at: formStartedAt,
+                    _form_client: formClient
                 }),
             });
 
