@@ -184,12 +184,6 @@
     min-height: 300px;
 }
 
-@media (max-width: 640px) {
-    .orbsurv-railStage {
-        display: none;
-    }
-}
-
 .orbsurv-railStage::after {
     content: "";
     position: absolute;
@@ -786,16 +780,15 @@ canvas.orbsurv-feedCanvas {
 }
 
 @media (max-width: 640px) {
-
-    /* Hide rail stage on mobile, show only live feed */
     .orbsurv-railStage {
-        display: none !important;
+        display: block !important;
+        min-height: 250px;
+        height: 260px;
     }
 
-    /* Make feed full width on mobile */
     .orbsurv-rail-simulation-wrapper {
         flex-direction: column;
-        gap: 0;
+        gap: 12px;
     }
 
     .orbsurv-feed {
@@ -805,7 +798,24 @@ canvas.orbsurv-feedCanvas {
     }
 
     .orbsurv-demo-container {
-        height: 400px;
+        height: 340px;
+    }
+
+    .orbsurv-railStage::before {
+        left: 18px;
+        right: 18px;
+    }
+
+    .orbsurv-rail {
+        left: 18px;
+        right: 18px;
+    }
+
+    .orbsurv-hud {
+        top: 12px;
+        left: 12px;
+        min-width: 112px;
+        padding: 8px 10px;
     }
 }
 
@@ -934,10 +944,25 @@ canvas.orbsurv-feedCanvas {
 }
 
 @media (max-width: 640px) {
-
-    /* Hide perimeter simulation on mobile - animation not working */
     .home-perimeter-sim {
-        display: none;
+        display: flex;
+        min-height: 260px;
+        padding: 16px 12px;
+        overflow: hidden;
+    }
+
+    .home-perimeter-sim svg {
+        transform: scale(1.28);
+        transform-origin: center center;
+    }
+
+    .home-sweep-controls .orbsurv-row {
+        flex-direction: column;
+    }
+
+    .home-sweep-control {
+        width: 100%;
+        min-width: 0;
     }
 }
 
@@ -1123,6 +1148,8 @@ canvas.orbsurv-feedCanvas {
 .home-demo-container,
 .home-sweep-container {
     margin: 40px 0 56px;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Section header spacing refinement */
@@ -1195,6 +1222,25 @@ canvas.orbsurv-feedCanvas {
         margin: 24px 0 32px;
     }
 
+    .home-demo-container .orbsurv-controls-header {
+        width: 100%;
+    }
+
+    .home-demo-container .orbsurv-controls-header > .orbsurv-btnbar,
+    .home-demo-container .orbsurv-scenarios-row .orbsurv-btnbar {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .home-demo-container .orbsurv-controls-header > .orbsurv-btnbar::-webkit-scrollbar,
+    .home-demo-container .orbsurv-scenarios-row .orbsurv-btnbar::-webkit-scrollbar {
+        display: none;
+    }
+
     .orbsurv-controls-header {
         font-size: 0.75rem;
         padding: 12px 14px;
@@ -1213,6 +1259,86 @@ canvas.orbsurv-feedCanvas {
     .demo-feature span {
         font-size: 0.85rem;
         line-height: 1.7;
+    }
+}
+
+@media (max-width: 640px) {
+    .home-demo-container,
+    .home-sweep-container {
+        gap: 18px;
+    }
+
+    .home-demo-container .orbsurv-rail-simulation-wrapper {
+        order: 1;
+        margin-top: 0;
+    }
+
+    .home-demo-container .orbsurv-controls-header {
+        order: 2;
+        margin-bottom: 0;
+    }
+
+    .home-demo-container .demo-explanation {
+        order: 3;
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .home-demo-container .orbsurv-scenarios-row {
+        order: 4;
+        margin-top: 0;
+    }
+
+    .home-demo-container .demo-hint {
+        order: 5;
+        margin-top: 0;
+    }
+
+    .home-demo-container .demo-investor-hint {
+        order: 6;
+    }
+
+    .home-sweep-container .home-perimeter-sim {
+        order: 1;
+        margin-bottom: 0;
+    }
+
+    .home-sweep-container .home-sweep-controls {
+        order: 2;
+        margin-top: 0;
+    }
+
+    .home-sweep-container .demo-explanation {
+        order: 3;
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .home-sweep-container .demo-hint {
+        order: 4;
+        margin-top: 0;
+    }
+
+    .demo-features {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(240px, 82%);
+        grid-template-columns: none;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        scroll-snap-type: x proximity;
+    }
+
+    .demo-features::-webkit-scrollbar {
+        display: none;
+    }
+
+    .demo-feature {
+        scroll-snap-align: start;
     }
 }
 

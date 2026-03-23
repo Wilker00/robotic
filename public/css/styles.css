@@ -2079,6 +2079,28 @@ h1 {
     }
 }
 
+@media (max-width: 640px) {
+    .hero {
+        padding: 64px 0 48px 0;
+    }
+
+    .hero-camera {
+        margin-top: 16px;
+        padding: 8px 0 4px;
+        overflow: visible;
+    }
+
+    .hero-rail {
+        width: 128%;
+        max-width: none;
+    }
+
+    .hero-camera-image {
+        width: 118%;
+        max-width: none;
+    }
+}
+
 @media (max-width: 1024px) and (min-width: 769px) {
     .mobile-nav {
         display: none;
