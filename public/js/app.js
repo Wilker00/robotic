@@ -180,7 +180,6 @@ const app = {
         const defaultProjectId = this.getDefaultProjectId();
         if (defaultProjectId) {
             this.renderContextPage(defaultProjectId);
-            this.renderDemoPage(defaultProjectId);
         }
 
         const initialView = this.getViewFromHash(window.location.hash) || 'home';
@@ -236,8 +235,6 @@ const app = {
             const defaultProjectId = this.state.currentProjectId || this.getDefaultProjectId();
             if (defaultProjectId) {
                 this.renderContextPage(defaultProjectId);
-                this.renderDemoPage(defaultProjectId);
-                setTimeout(() => this.initOrbsurvDemo(), APP_CONFIG.RETRY.INIT_RETRY_DELAY);
             }
         } else if (viewName === 'home') {
             setTimeout(() => this.initHomeDemo(), APP_CONFIG.RETRY.INIT_RETRY_DELAY);
@@ -277,7 +274,6 @@ const app = {
 
     openProjectPage(id) {
         this.renderContextPage(id);
-        this.renderDemoPage(id);
         this.switchView('context');
     },
 
@@ -347,17 +343,6 @@ const app = {
         }
     },
 
-    renderDemoPage(id) {
-        const d = this.projectData[id];
-        if (!d) return;
-        this.state.currentProjectId = id;
-
-        const demoContainer = document.getElementById('demo-content-disp');
-        if (demoContainer) {
-            demoContainer.innerHTML = d.demoContent || '<p class="demo-placeholder mono uppercase">Demo unavailable for this project.</p>';
-        }
-    },
-
     switchProjectTab(tabName) {
         // Update tab buttons
         document.querySelectorAll('.project-tab').forEach(el => el.classList.remove('active'));
@@ -368,11 +353,6 @@ const app = {
         document.querySelectorAll('.project-tab-content').forEach(el => el.classList.remove('active-tab'));
         const activeContent = document.getElementById('project-tab-content-' + tabName);
         if (activeContent) activeContent.classList.add('active-tab');
-
-        // Initialize demo animations when demo tab is shown for Orbsurv
-        if (tabName === 'demo' && this.state.currentProjectId === 'orbsurv_ultra') {
-            setTimeout(() => this.initOrbsurvDemo(), APP_CONFIG.RETRY.INIT_RETRY_DELAY);
-        }
 
     },
 
