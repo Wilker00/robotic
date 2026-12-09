@@ -107,8 +107,8 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.cdnfonts.com"],
-            fontSrc: ["'self'", "https://fonts.gstatic.com", "https://fonts.cdnfonts.com"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.cdnfonts.com", "https://unpkg.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com", "https://fonts.cdnfonts.com", "https://unpkg.com"],
             // 'wasm-unsafe-eval' allows WebAssembly compilation (TF.js / ONNX Runtime) without full eval access
             scriptSrc: ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", "https://unpkg.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net", "https://docs.opencv.org", "https://esm.sh", "blob:"],
             workerSrc: ["'self'", "blob:"],
@@ -705,6 +705,17 @@ app.get('/api/health', async (req, res) => {
 
     const statusCode = health.status === 'ok' ? 200 : 503;
     return res.status(statusCode).json(health);
+});
+
+// Clean page URLs (/product, /technology, ...). The build writes one HTML file per page with its own
+// title and description; in development the single index.html serves them all.
+const PAGE_ROUTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'js', 'routes.json'), 'utf8'));
+Object.values(PAGE_ROUTES).forEach(({ path: pagePath }) => {
+    if (pagePath === '/') return;
+    app.get([pagePath, `${pagePath}/`], (req, res) => {
+        const pageFile = path.join(PUBLIC_DIR, `${pagePath.slice(1)}.html`);
+        res.sendFile(fs.existsSync(pageFile) ? pageFile : path.join(PUBLIC_DIR, 'index.html'));
+    });
 });
 
 ['robots.txt', 'sitemap.xml'].forEach((assetName) => {

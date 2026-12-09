@@ -3,36 +3,13 @@ export const projectData = {
     'orbsurv_ultra': {
         title: "Orbsurv Adaptive Rail System",
         meta: "Hardware // Rail // AI",
-        phase: "Prototype Build",
-        progress: "25%",
+        phase: "Mechanical Beta",
+        progress: "Next: Closed Pilots",
         description: "Adaptive rail-mounted panoramic camera that scans entire spaces, fuses motion and heat sensing, and learns over time.",
-        specs: { "Rail": "Belt-Driven Linear Rails", "Sensors": "Panoramic + PIR heat", "Compute": "Edge AI module", "Storage": "Encrypted local + optional cloud" },
+        specs: { "Rail": "Modular track, belt-driven carriage", "Sensors": "2 wide cameras (up to 7) + IR", "Compute": "Raspberry Pi 5 + 13 TOPS AI chip", "Storage": "On the unit, video stays on site" },
         fullContent: `
-        <div class="cad-visualization-container" style="margin-bottom: 2rem; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.1);">
-            <img src="media/design_viz.svg" alt="Orbsurv CAD Visualization" style="width: 100%; display: block;">
-            <div style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; color: #888;" class="mono uppercase italic">
-                R-920 // Industrial Design CAD Visualization
-            </div>
-        </div>
-        <h3>Project Overview</h3><p>Orbsurv is a smart, adaptive panoramic camera system on a motorized rail that eliminates blind spots and learns over time. A single rail-mounted unit scans entire areas with precision and adapts its patrol patterns as it learns the space.</p><h3>How it works</h3><ul><li><strong>Panoramic scan:</strong> Rail-mounted carriage sweeps long walls and open areas.</li><li><strong>Bambu-Grade Motion:</strong> High-precision, belt-driven linear rails for silent, high-speed movement in production units.</li><li><strong>Sensor fusion:</strong> Motion and heat cues steer the camera instantly.</li><li><strong>Adaptive patrols:</strong> On-device intelligence reduces false alerts over time.</li></ul><h3>Current progress</h3><ul><li><strong>Functional Alpha:</strong> Operational prototype built with converted precision motion hardware (Ender-based) and UHD webcam.</li><li><strong>Industrial Design:</strong> 3D-printed physical mockups and digital visualizations of the ideal form-factor completed.</li><li><strong>Software v1.0:</strong> Computer vision and rail-syncing logic validated in live field tests.</li><li><strong>Mechanical V2:</strong> Currently transitioning to integrated belt-driven linear modules for the Beta release.</li><li>Target: full working Beta prototype within 6 months.</li></ul><h3>Market</h3><p>Global surveillance is a $60B+ market with a clear path from homeowners and SMBs to enterprise and smart city deployments.</p><h3>Business model</h3><p>Hardware pricing is not yet finalized. Optional subscriptions for AI monitoring and smart alerts are planned.</p><h3>Competition</h3><p>Ring and Nest are static. PTZ systems are bulky and expensive. Orbsurv is modular, quiet, adaptive, and affordable.</p><h3>Team</h3><p>Orbsurv is being built by Kiff Simon, a builder focused on mobility, sensing, and edge intelligence.</p><h3>Funding ask</h3><p>Raising a pre-seed round to finish the V2 prototype, manufacture the first 100 units, deploy pilots, and expand the AI platform.</p><h3>Vision</h3><p>Today: panoramic security rails. Next: adaptive multi-camera networks. Future: city-scale situational awareness with privacy-first controls.</p>
-        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-        <div class="builder-letter-card">
-            <div class="builder-letter-top">
-                <img src="media/kiff.jpg" alt="Kiff Simon - Founder" class="builder-letter-photo">
-                <div class="builder-letter-id">
-                    <span class="builder-letter-name">Kiff Simon</span>
-                </div>
-            </div>
-            <div class="builder-letter-body">
-                <p class="builder-letter-copy">
-                    "I built Orbsurv to prove that moving the camera is the key to removing blind spots."
-                </p>
-            </div>
-            <div class="builder-letter-footer">
-                <span class="builder-letter-signoff mono uppercase">Kiff Simon // Founder</span>
-            </div>
-        </div>`,
-        extendedSpecs: { "Rail System": "Belt-Driven Linear Rails", "Carriage": "Bambu-style Precision Carriage", "Lens": "Panoramic wide-angle", "Sensors": "PIR heat + motion", "Compute": "Edge AI module", "Storage": "Encrypted 128-512GB", "Enclosure": "Indoor/outdoor ready", "Power": "Standard DC adapter" },
+        <h3>Product overview</h3><p>Orbsurv is an adaptive panoramic camera system designed to move along a motorized rail. One moving endpoint can patrol a long space, respond to motion or heat, and return closer evidence than a fixed view.</p><h3>How it works</h3><ul><li><strong>Patrol:</strong> The carriage travels the rail and revisits the whole run instead of waiting in one frame.</li><li><strong>Investigate:</strong> Motion or heat can change the route and move the camera toward the event.</li><li><strong>Verify:</strong> Local detection and tracking assemble a closer clip for an operator to review.</li><li><strong>Return:</strong> The unit resumes patrol after the event is resolved or dismissed.</li></ul><h3>Build state</h3><ul><li><strong>Functional alpha — validated:</strong> A converted linear-motion platform synchronizes camera position, detection, and tracking.</li><li><strong>Industrial design — completed study:</strong> Enclosure studies and digital visualizations define the intended form.</li><li><strong>Mechanical beta — in build:</strong> Rail, carriage, enclosure, power, optics, and edge compute are being integrated.</li><li><strong>Closed pilots — next:</strong> Partner sites will validate coverage, revisit time, alert quality, and installation.</li></ul><h3>Deployment model</h3><p>Indoor warehouse and distribution sites are the first pilot priority. The proposed modular rail is intended for wall, ceiling, or structural-beam mounting; final installation details will be validated with pilot partners.</p><h3>Operator and data model</h3><p>The architecture is designed around on-device detection, encrypted local recording, and verified-event alerts rather than a continuously watched wall of feeds. Workflow and retention settings remain subject to pilot validation.</p>`,
+        extendedSpecs: { "Rail System": "Modular track sections, joined end to end", "Carriage": "Belt-driven; a cable chain carries power and data", "Cameras": "2 wide-angle (R1 pilot), shell takes up to 7", "Night": "IR lights behind the glass", "Sensors": "Camera motion detection; PIR heat sensing planned", "Compute": "Raspberry Pi 5 + 13 TOPS AI accelerator, on the unit", "Storage": "Encrypted, on the unit", "Privacy": "Face blur, no microphone, lens shutter", "Enclosure": "Indoor (outdoor in development)", "Power": "24 V supply at the rail end" },
         demoContent: `
     <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono), monospace; color: var(--text-main);">Camera Mount Demo</h3>
     <p class="demo-intro">Interactive demonstration of the Orbsurv rail-mounted camera system.</p>
@@ -111,6 +88,6 @@ export const projectData = {
 // RESEARCH DATA
 export const researchData = {
     'r_01': { title: "Mobility + Intelligence", meta: "Orbsurv Labs // Brief", abstract: "Orbsurv combines a modular rail system with sensor fusion and a learning loop that builds datasets static cameras cannot replicate.", content: `<h3>1. The Advantage</h3><p>Mobility plus intelligence lets Orbsurv cover entire spaces with fewer devices. Rail position, motion, and heat data create a unique training stream.</p><h3>2. Defensibility</h3><p>We are exploring provisional patents around rail and AI integration, plus sensor fusion logic that improves over time.</p>` },
-    'r_02': { title: "Market + GTM", meta: "Orbsurv Labs // Brief", abstract: "Global surveillance is a $60B+ market. Orbsurv starts with homeowners and SMBs, then scales to enterprise and smart cities.", content: `<h3>1. Entry</h3><p>Target homeowners and SMBs that want full coverage without installing multiple cameras.</p><h3>2. Expansion</h3><p>Pilots and direct outreach lead to channel partnerships, installers, and enterprise deployments.</p>` },
-    'r_03': { title: "Competition", meta: "Orbsurv Labs // Brief", abstract: "Fixed cams leave blind spots. PTZ is expensive and noisy. Orbsurv is modular, quiet, adaptive, and affordable.", content: `<h3>1. Alternatives</h3><p>Ring and Nest are static. PTZ systems are bulky and cost $1K+ per unit.</p><h3>2. Orbsurv Position</h3><p>One rail-mounted unit replaces multiple static cameras while reducing false alerts and ongoing costs.</p>` }
+    'r_02': { title: "Market + GTM", meta: "Orbsurv Labs // Brief", abstract: "Global surveillance is a $60B+ market. Orbsurv starts with large commercial sites, then expands through installers and enterprise deployments.", content: `<h3>1. Entry</h3><p>Target warehouses, yards, lots and other large sites that need full coverage without a row of cameras and someone watching them.</p><h3>2. Expansion</h3><p>Pilots and direct outreach lead to channel partnerships, installers, and enterprise deployments.</p>` },
+    'r_03': { title: "Competition", meta: "Orbsurv Labs // Brief", abstract: "Fixed cameras leave gaps and need someone watching. PTZ pivots from one spot. Orbsurv travels the space and checks alerts itself.", content: `<h3>1. Alternatives</h3><p>Fixed cameras only see where they point. PTZ systems are bulky and cost $1K+ per unit.</p><h3>2. Orbsurv Position</h3><p>One rail-mounted unit replaces multiple static cameras while reducing false alerts and ongoing costs.</p>` }
 };

@@ -5,7 +5,7 @@ const rootDir = path.join(__dirname, '..');
 const srcDir = path.join(rootDir, 'public');
 const outDir = path.join(rootDir, 'dist');
 
-const filesToCopy = ['robots.txt', 'sitemap.xml', '404.html'];
+const filesToCopy = ['robots.txt', 'sitemap.xml', '404.html', 'r1.html'];
 
 fs.mkdirSync(outDir, { recursive: true });
 

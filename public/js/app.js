@@ -1,6 +1,8 @@
 import { projectData, researchData } from './data.js';
 import { APP_CONFIG, Logger } from './constants.js';
 import OrbsurvSimulation from './orbsurv-simulation.js';
+import { mountOrbIcons } from './orbsurv-visuals.js';
+import ROUTES from './routes.json';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -36,10 +38,70 @@ const app = {
      * Sets up theme, clock, calendar, event listeners, and loads dynamic updates
      */
     init() {
+        this.initRangeProgress();
+        this.initRailStory();
         this.initEventListeners();
         this.initHashRouting();
         this.initNavScroll();
+        this.initR1Story();
+        mountOrbIcons();
+        this.initPilotEstimate();
         this.applyInitialRoute();
+    },
+
+    initRangeProgress() {
+        const syncRange = (input) => {
+            const min = Number(input.min || 0);
+            const max = Number(input.max || 100);
+            const value = Number(input.value || min);
+            const progress = max > min ? ((value - min) / (max - min)) * 100 : 0;
+            const clampedProgress = Math.min(100, Math.max(0, progress));
+
+            input.style.setProperty('--range-progress', `${clampedProgress}%`);
+        };
+
+        document.querySelectorAll('input[type="range"]').forEach((input) => {
+            syncRange(input);
+            input.addEventListener('input', () => syncRange(input), { passive: true });
+        });
+    },
+
+    initRailStory() {
+        const story = document.querySelector('[data-rail-story]');
+        const steps = Array.from(document.querySelectorAll('[data-rail-story-step]'));
+        if (!story || !steps.length) return;
+
+        const activate = (step) => {
+            const index = steps.indexOf(step);
+            if (index < 0) return;
+            story.dataset.activeStep = String(index);
+            steps.forEach((candidate, candidateIndex) => {
+                const isActive = candidateIndex === index;
+                candidate.classList.toggle('is-active', isActive);
+                if (isActive) candidate.setAttribute('aria-current', 'step');
+                else candidate.removeAttribute('aria-current');
+            });
+        };
+
+        steps.forEach((step) => {
+            step.addEventListener('mouseenter', () => activate(step));
+            step.addEventListener('focus', () => activate(step));
+        });
+
+        activate(steps[0]);
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            !window.matchMedia('(max-width: 760px)').matches ||
+            !('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible[0]) activate(visible[0].target);
+        }, { rootMargin: '-34% 0px -48%', threshold: [0.15, 0.45, 0.75] });
+
+        steps.forEach(step => observer.observe(step));
     },
 
 
@@ -149,6 +211,90 @@ const app = {
         });
     },
 
+    // Home page: rough fixed-camera count for a stretch, for the pilot section
+    initPilotEstimate() {
+        const form = document.getElementById('pilot-estimate');
+        if (!form) return;
+        const len = form.querySelector('#pe-length');
+        const gap = form.querySelector('#pe-spacing');
+        const out = form.querySelector('#pe-fixed');
+        const sub = form.querySelector('#pe-fixed-sub');
+        const update = () => {
+            const L = Math.max(0, +len.value || 0);
+            const S = Math.max(1, +gap.value || 1);
+            const n = Math.max(1, Math.ceil(L / S));
+            out.textContent = n;
+            sub.textContent = `${n} cable run${n === 1 ? '' : 's'}, ${n} feed${n === 1 ? '' : 's'} to watch`;
+        };
+        form.addEventListener('input', update);
+        form.addEventListener('submit', (e) => e.preventDefault());
+        update();
+    },
+
+    // Product page: as the cards scroll past, tell the pinned R1 model (r1.html?story=1) which chapter to show
+    // and how far through it the reader is (the explode chapter follows that fraction)
+    initR1Story() {
+        const frame = document.getElementById('r1-demo-iframe');
+        const steps = Array.from(document.querySelectorAll('.r1-step'));
+        const dots = Array.from(document.querySelectorAll('.r1-story-dots i'));
+        if (!frame || !steps.length) return;
+        let sent = '';
+        let raf = 0;
+        const body = document.querySelector('.r1-story-body');
+        const stage = document.querySelector('.r1-story-stage');
+        const box = document.querySelector('.r1-story-frame');
+        // keep the model on screen while its cards scroll: fixed to the viewport between the start and end of the
+        // story (so it never trails the scroll by a frame), resting at the top or bottom of its column outside that.
+        // Wide screens pin the frame inside its column; narrow ones pin the whole stage above the cards.
+        let pinMode = '';
+        const pin = () => {
+            const narrow = window.innerWidth <= 900;
+            const el = narrow ? stage : box;
+            const range = (narrow ? body : stage).getBoundingClientRect();
+            const gap = narrow ? 0 : 24;
+            const h = el.offsetHeight;
+            const mode = range.top > gap ? 'top' : range.bottom - h < gap ? 'bottom' : 'fixed';
+            const st = el.style;
+            if (mode === 'fixed') {
+                Object.assign(st, { position: 'fixed', top: `${gap}px`, left: `${range.left}px`, width: `${range.width}px` });
+            } else if (mode !== pinMode) {
+                if (mode === 'top') Object.assign(st, { position: '', top: '', left: '', width: '' });
+                else Object.assign(st, { position: 'absolute', top: `${range.height - h}px`, left: '0px', width: '100%' });
+            }
+            pinMode = mode;
+            if (narrow) Object.assign(box.style, { position: '', top: '', left: '', width: '' });
+            else if (stage.style.position) Object.assign(stage.style, { position: '', top: '', left: '', width: '' });
+        };
+        const update = (force) => {
+            const first = steps[0].getBoundingClientRect();
+            if (!first.height) return;   // Product view not open
+            pin();
+            const line = window.innerHeight * (window.innerWidth <= 900 ? 0.8 : 0.55);
+            let step = 0;
+            let t = 0;
+            steps.forEach((el, i) => {
+                const r = el.getBoundingClientRect();
+                if (r.top <= line) { step = i; t = Math.min(1, (line - r.top) / r.height); }
+            });
+            steps.forEach((el, i) => el.classList.toggle('is-active', i === step));
+            dots.forEach((el, i) => el.classList.toggle('on', i === step));
+            const key = `${step}:${t.toFixed(3)}`;
+            if (!force && key === sent) return;
+            sent = key;
+            if (frame.contentWindow) frame.contentWindow.postMessage({ orbsurv: 'story', step, t }, window.location.origin);
+        };
+        const onScroll = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => { raf = 0; update(false); });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        frame.addEventListener('load', () => update(true));
+        window.addEventListener('message', (e) => {
+            if (e.origin === window.location.origin && e.data && e.data.orbsurv === 'ready') update(true);
+        });
+    },
+
     initNavScroll() {
         const nav = document.querySelector('nav');
         if (!nav) return;
@@ -160,13 +306,34 @@ const app = {
         this.state.navScrollHandler = onScroll;
     },
 
+    // Each main view has its own URL (/product, /technology, ...). Old #view-* links still work.
     initHashRouting() {
         window.addEventListener('hashchange', () => {
             if (this.state.isHandlingHashChange) return;
             const route = this.getViewFromHash(window.location.hash);
-            if (!route || route === this.state.currentView) return;
-            this.switchView(route, { updateHash: false });
+            if (!route || !window.location.hash.startsWith('#view-') || route === this.state.currentView) return;
+            this.switchView(route, { replaceHash: true });
         });
+        window.addEventListener('popstate', () => {
+            const route = this.getViewFromPath(window.location.pathname);
+            if (route && route !== this.state.currentView) this.switchView(route, { updateHash: false });
+        });
+    },
+
+    getViewFromPath(pathname) {
+        const clean = String(pathname || '/').replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+        const hit = Object.entries(ROUTES).find(([, r]) => r.path === clean);
+        return hit ? hit[0] : null;
+    },
+
+    applyRouteMeta(viewName) {
+        const r = ROUTES[viewName];
+        if (!r) return;
+        document.title = r.title;
+        const desc = document.querySelector('meta[name="description"]');
+        if (desc) desc.setAttribute('content', r.description);
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', 'https://orbsurv.com' + r.path);
     },
 
     getViewFromHash(hash) {
@@ -182,8 +349,10 @@ const app = {
             this.renderContextPage(defaultProjectId);
         }
 
-        const initialView = this.getViewFromHash(window.location.hash) || 'home';
-        this.switchView(initialView, { updateHash: !window.location.hash, replaceHash: true });
+        const legacy = window.location.hash.startsWith('#view-') ? this.getViewFromHash(window.location.hash) : null;
+        const initialView = legacy || this.getViewFromPath(window.location.pathname) || 'home';
+        const anchor = !legacy && window.location.hash.length > 1 ? window.location.hash.slice(1) : undefined;
+        this.switchView(initialView, { replaceHash: true, keepHash: !legacy, scrollTarget: anchor });
         this.initScrollReveal();
         this.initHeroRailMotion();
         if (initialView === 'home') {
@@ -216,20 +385,14 @@ const app = {
             console.error('[switchView] View not found:', 'view-' + viewName);
         }
         this.updateNavState(viewName);
-        if (options.updateHash !== false) {
-            const nextHash = `#view-${viewName}`;
-            if (window.location.hash !== nextHash) {
-                this.state.isHandlingHashChange = true;
-                if (options.replaceHash) {
-                    window.history.replaceState(null, '', nextHash);
-                } else {
-                    window.location.hash = nextHash;
-                }
-                requestAnimationFrame(() => {
-                    this.state.isHandlingHashChange = false;
-                });
+        if (options.updateHash !== false && ROUTES[viewName]) {
+            const hash = options.keepHash ? window.location.hash : '';
+            const nextUrl = ROUTES[viewName].path + hash;
+            if (window.location.pathname + window.location.hash !== nextUrl) {
+                window.history[options.replaceHash ? 'replaceState' : 'pushState'](null, '', nextUrl);
             }
         }
+        this.applyRouteMeta(viewName);
         window.dispatchEvent(new CustomEvent('orbsurv:view-change', { detail: { view: viewName } }));
         if (viewName === 'context') {
             const defaultProjectId = this.state.currentProjectId || this.getDefaultProjectId();
@@ -289,14 +452,14 @@ const app = {
                     <div class="sizzle-video-wrapper">
                         <video src="media/sizzle.mp4" autoplay loop muted playsinline preload="metadata"></video>
                         <div class="sizzle-video-caption mono uppercase italic">
-                            <span class="sizzle-video-label">// Sizzle Video V1</span>
-                            <span class="sizzle-video-meta">Hardware Prototype in Motion</span>
+                            <span class="sizzle-video-label">// Motion study</span>
+                            <span class="sizzle-video-meta">Industrial design visualization · not field footage</span>
                         </div>
                     </div>
                     <div class="design-viz-wrapper">
-                        <img src="media/design_viz.svg" alt="Orbsurv Industrial Design" loading="lazy">
+                        <img src="media/design_viz.webp" width="1536" height="672" alt="Orbsurv Industrial Design" loading="lazy">
                         <div class="design-viz-caption mono uppercase">
-                            <span>R-920 // Chassis Design visualization</span>
+                            <span>R-920 // Industrial design visualization</span>
                         </div>
                     </div>`;
                 imageContainer.style.display = 'block';
@@ -515,8 +678,8 @@ const app = {
             const M_TO_FT = 3.2808399;
 
             const homeState = {
-                distanceM: 6.096, // 20 ft
-                railLengthM: 3.6576, // 12 ft
+                distanceM: 9.144, // 30 ft
+                railLengthM: 18.288, // 60 ft
                 fovDeg: 90
             };
 

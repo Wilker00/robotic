@@ -57,8 +57,8 @@ const isQuietHours = () => {
 
 // Zones
 const ZONES = [
-    { name: 'Porch', poly: [0.80, 0.95], priority: +2, quietIgnore: false },
-    { name: 'Drive', poly: [0.40, 0.72], priority: +0, quietIgnore: true }
+    { name: 'Dock', poly: [0.80, 0.95], priority: +2, quietIgnore: false },
+    { name: 'Aisle', poly: [0.40, 0.72], priority: +0, quietIgnore: true }
 ];
 const zoneAt = (x) => ZONES.find(z => x >= z.poly[0] && x <= z.poly[1]);
 
@@ -109,7 +109,7 @@ class TinyMLP {
 
 const featuresFor = (o, ctx) => {
     const cls = o.cls || o.type || 'unknown';
-    const oneHot = [cls === 'person' ? 1 : 0, cls === 'pet' ? 1 : 0, (cls === 'box' || cls === 'package') ? 1 : 0];
+    const oneHot = [cls === 'person' ? 1 : 0, cls === 'animal' ? 1 : 0, (cls === 'box' || cls === 'package') ? 1 : 0];
     const conf = clamp(o.conf ?? 0, 0, 1);
     const heat = clamp(o.heat ?? 0, 0, 1);
     const z = zoneAt(o.x);
@@ -124,7 +124,7 @@ const makeSyntheticSet = (n = CONFIG.nn.synth) => {
     const X = [], Y = [];
     for (let i = 0; i < n; i++) {
         const clsPick = Math.random();
-        const cls = clsPick < 0.5 ? 'person' : (clsPick < 0.75 ? 'box' : 'pet');
+        const cls = clsPick < 0.5 ? 'person' : (clsPick < 0.75 ? 'box' : 'animal');
         const conf = Math.random() * 0.5 + (cls === 'person' ? 0.4 : 0.2);
         const heat = Math.random() * 0.5 + (cls === 'person' ? 0.3 : 0.1);
         const x = Math.random();
@@ -137,14 +137,14 @@ const makeSyntheticSet = (n = CONFIG.nn.synth) => {
         let score = 0;
         score += (cls === 'person') ? 1.2 : 0;
         score += (cls === 'box') ? 0.2 : 0;
-        score += (cls === 'pet') ? 0.4 : 0;
-        if (z && z.name === 'Porch') score += 0.6;
-        if (quiet && z && z.name === 'Drive' && cls !== 'person') score -= 1.0;
+        score += (cls === 'animal') ? 0.4 : 0;
+        if (z && z.name === 'Dock') score += 0.6;
+        if (quiet && z && z.name === 'Aisle' && cls !== 'person') score -= 1.0;
         score += 0.6 * conf + 0.3 * heat;
         score += 0.2 * (1 - fovDist);
         score -= 0.1 * Math.abs(vx) / 0.12;
         const target = score > 1.2 ? 1 : 0;
-        const fx = [cls === 'person' ? 1 : 0, cls === 'pet' ? 1 : 0, cls === 'box' ? 1 : 0, conf, heat, z ? (z.priority || 0) : 0, quiet, Math.min(1, Math.abs(vx) / 0.12), fovDist];
+        const fx = [cls === 'person' ? 1 : 0, cls === 'animal' ? 1 : 0, cls === 'box' ? 1 : 0, conf, heat, z ? (z.priority || 0) : 0, quiet, Math.min(1, Math.abs(vx) / 0.12), fovDist];
         X.push(fx);
         Y.push(target);
     }
@@ -309,13 +309,13 @@ const applyRules = (cands) => {
     for (const c of cands) {
         const z = zoneAt(c.x);
         // Sensor Fusion Score: Combine Confidence + Heat + Priority Class + Zone
-        const classWeight = (c.cls === 'person' || c.cls === 'unknown') ? 0.45 : (c.cls === 'pet' ? 0.15 : 0.1);
+        const classWeight = (c.cls === 'person' || c.cls === 'unknown') ? 0.45 : (c.cls === 'animal' ? 0.15 : 0.1);
         const heatWeight = (c.heat || 0) * 0.3; // Give heat sensing significant weight
 
         c.score = (c.conf || 0) * 0.4 + heatWeight + classWeight + (z ? z.priority * 0.15 : 0);
 
         if (quiet && z && z.quietIgnore && (c.cls !== 'person')) c.score -= 2.0;
-        if (z && z.name === 'Porch' && c.cls === 'box') c.score += 0.5;
+        if (z && z.name === 'Dock' && c.cls === 'box') c.score += 0.5;
     }
     cands.sort((a, b) => (b.score || 0) - (a.score || 0));
     return cands;
@@ -346,7 +346,7 @@ const spawnEvent = (kind, absX, absY, DOM) => {
     let cls = 'unknown', conf = 0.6 + Math.random() * 0.35;
     if (kind === 'motion') {
         const rdm = Math.random();
-        cls = rdm < 0.5 ? 'pet' : (rdm < 0.8 ? 'box' : 'person');
+        cls = rdm < 0.5 ? 'animal' : (rdm < 0.8 ? 'box' : 'person');
         if (cls === 'person') conf = 0.75 + Math.random() * 0.2;
     } else if (kind === 'manual') {
         cls = 'poi';
@@ -377,7 +377,7 @@ const addPackage = (x) => {
         id, type: 'package', x, y: 0.65, w: 0.08, h: 0.06, vx: -0.06, heat: 0.4, conf: 0.7, life: 10
     });
     touchTrack(id, x, 'box', 0.7);
-    logEvent('event', { type: 'box', id, x, msg: 'package drop', conf: 0.70 });
+    logEvent('event', { type: 'box', id, x, msg: 'unattended object', conf: 0.70 });
 };
 
 const spawnHandCarrier = (x) => {
@@ -386,17 +386,17 @@ const spawnHandCarrier = (x) => {
         id, type: 'hand', x: x + 0.04, vx: 0.10, y: 0.58, life: 1.0, heat: 0.9, conf: 0.8
     });
     touchTrack(id, x, 'hand', 0.8);
-    logEvent('event', { type: 'hand', id, msg: 'carrier detected', conf: 0.80 });
+    logEvent('event', { type: 'hand', id, msg: 'person detected', conf: 0.80 });
 };
 
 const ensurePet = () => {
     if (appState.world.pet) return;
     const id = nextId++;
     appState.world.pet = {
-        id, type: 'motion', cls: 'pet', x: 0.3, vx: 0, y: 0.5, heat: 0.5, conf: 0.65, life: 9999
+        id, type: 'motion', cls: 'animal', x: 0.3, vx: 0, y: 0.5, heat: 0.5, conf: 0.65, life: 9999
     };
     appState.world.objects.push(appState.world.pet);
-    touchTrack(id, 0.3, 'pet', 0.65);
+    touchTrack(id, 0.3, 'animal', 0.65);
 };
 
 // Scenarios
@@ -540,7 +540,7 @@ const drawFeed = (dt, canvas, ctx) => {
             touchTrack(oo.id, oo.x, 'box', oo.conf || 0.7);
         }
         if (oo.type === 'motion') {
-            if (oo.cls === 'pet') oo.vx = 0.06 * Math.sin(appState.world.time * 0.6);
+            if (oo.cls === 'animal') oo.vx = 0.06 * Math.sin(appState.world.time * 0.6);
             oo.x += (oo.vx || 0) * dt;
             oo.conf = clamp((oo.conf || 0.6) - 0.04 * dt, 0, 1);
             oo.heat = clamp((oo.heat || 0.3) - 0.02 * dt + (s.heat ? 0.01 * dt : 0), 0, 1);
@@ -580,7 +580,7 @@ const drawFeed = (dt, canvas, ctx) => {
             const rs = clamp((o.vx || 0) * 260, -10, 10);
             const y = h * 0.58 + (rs * 0.15);
             const r = o.cls === 'person' ? 13 : 11;
-            const hue = o.cls === 'person' ? 200 : (o.cls === 'pet' ? 120 : 40);
+            const hue = o.cls === 'person' ? 200 : (o.cls === 'animal' ? 120 : 40);
             ctx.fillStyle = `hsla(${hue},70%,60%,0.28)`;
             ctx.beginPath();
             ctx.arc(xPix, y, r, 0, Math.PI * 2);

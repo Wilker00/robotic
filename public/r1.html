@@ -1,0 +1,2178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbsurv R1 · Interactive demo</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: one Engineering Lab sheet. A full-bleed 3D bed on the grain, glass panels floating over it, mono uppercase labels. */
+:root {
+	--sand: #e2e2e1;
+	--sand-deep: #d6d6d4;
+	--ink: #161616;
+	--ink-soft: #4a4a49;
+	--glass: rgba(226, 226, 225, 0.82);
+	--glass-line: rgba(22, 22, 22, 0.1);
+	--signal: #d9822b;
+	--ok: #2f7d4a;
+	--warn: #b8742a;
+	--err: #b8402f;
+	--mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+	--sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+	color-scheme: light;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+	background: var(--sand);
+	color: var(--ink);
+	font: 400 13px/1.45 var(--sans);
+	overflow: hidden;
+}
+body::after {
+	content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .5; mix-blend-mode: multiply;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+button, input, select { font: inherit; color: inherit; }
+.mono, .lbl { font-family: var(--mono); }
+.lbl { font-size: 9.5px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+.glass {
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+	border: 1px solid var(--glass-line); border-radius: 12px;
+	box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 8px 28px rgba(22,22,22,.06);
+}
+.btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	min-height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid transparent; background: none; cursor: pointer;
+	font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+}
+.btn:hover { background: rgba(22,22,22,.06); }
+.btn[aria-pressed="true"], .btn.on { background: var(--ink); color: var(--sand); }
+.btn.solid { background: var(--ink); color: var(--sand); }
+.btn.solid:hover { background: #2b2b2b; }
+.btn:focus-visible, .in:focus-visible, .seg button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.in {
+	width: 100%; box-sizing: border-box; min-width: 0; height: 30px; padding: 0 8px; border-radius: 7px;
+	border: 1px solid var(--glass-line); background: rgba(255,255,255,.35); font: 400 12px/1 var(--mono); font-variant-numeric: tabular-nums;
+}
+select.in { padding-right: 4px; }
+input[type=range] { width: 100%; accent-color: var(--ink); }
+
+/* the top bar: the Lab's mark, the two pages */
+.top {
+	position: fixed; z-index: 20; top: calc(10px + env(safe-area-inset-top, 0px));
+	left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+	display: flex; align-items: center; gap: 10px; pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; }
+.brand svg { width: 26px; height: 26px; }
+.brand b { font: 600 13px/1 var(--mono); letter-spacing: .14em; }
+.brand span { display: block; font: 400 9.5px/1.2 var(--mono); letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; margin-top: 3px; }
+.pages { display: flex; padding: 3px; gap: 2px; }
+.pages a { text-decoration: none; }
+.top .spacer { flex: 1; }
+.top .note { padding: 8px 12px; font: 400 10px/1.3 var(--mono); color: var(--ink-soft); letter-spacing: .04em; }
+
+.view { position: fixed; inset: 0; }
+.view canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* side panels */
+.panel { position: absolute; z-index: 10; display: flex; flex-direction: column; overflow: hidden; }
+.panel .ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 8px; border-bottom: 1px solid var(--glass-line); }
+.panel .pb { overflow: auto; padding: 8px 10px 12px; display: grid; gap: 10px; align-content: start; }
+.sec { display: grid; gap: 6px; }
+.sec > .lbl { padding: 2px 2px 0; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font: 400 11.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.kv dt { color: var(--ink-soft); min-width: 0; }
+.kv dd { margin: 0; text-align: right; }
+.kv.sheet { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); font-size: 10.5px; }
+.kv.sheet dd { text-align: right; }
+.kv dd.ok { color: var(--ok); } .kv dd.warn { color: var(--warn); } .kv dd.err { color: var(--err); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) 82px 30px; align-items: center; gap: 6px; font: 400 11px/1.3 var(--mono); }
+.field > span:first-child { color: var(--ink-soft); }
+.field > b { font-weight: 400; font-size: 10px; color: var(--ink-soft); }
+.seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(22,22,22,.05); }
+.seg button { border: 0; background: none; border-radius: 7px; padding: 6px 9px; cursor: pointer; font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sand); }
+.chk { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--glass-line); font: 400 11.5px/1.4 var(--sans); background: rgba(255,255,255,.22); }
+.chk i { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; background: var(--ok); }
+.chk[data-l="warn"] i { background: var(--warn); } .chk[data-l="err"] i { background: var(--err); }
+.chk b { font-weight: 600; }
+.chk .fix { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chk .fix .btn { min-height: 26px; padding: 0 8px; font-size: 9.5px; border: 1px solid var(--glass-line); }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 99px; font: 500 9.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; background: rgba(22,22,22,.06); white-space: nowrap; }
+.tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tag.ok { color: var(--ok); } .tag.warn { color: var(--warn); } .tag.err { color: var(--err); } .tag.ink { background: var(--ink); color: var(--sand); }
+
+/* ---------- CAD ---------- */
+#cad .tree { left: max(12px, env(safe-area-inset-left, 0px)); top: calc(66px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 264px; }
+#cad .calc { right: max(12px, env(safe-area-inset-right, 0px)); top: calc(66px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 300px; }
+.grp { display: grid; gap: 1px; }
+.grp > .lbl { display: flex; justify-content: space-between; padding: 4px 4px 3px; }
+.part { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 7px; border: 0; background: none; text-align: left; cursor: pointer; font: 400 11.5px/1.25 var(--sans); }
+.part:hover { background: rgba(22,22,22,.05); }
+.part[aria-pressed="true"] { background: var(--ink); color: var(--sand); }
+.part i { width: 9px; height: 9px; border-radius: 3px; border: 1px solid rgba(22,22,22,.25); }
+.part em { font: 400 10.5px/1 var(--mono); font-style: normal; font-variant-numeric: tabular-nums; opacity: .7; }
+.detail { border-top: 1px solid var(--glass-line); padding: 10px 12px 12px; display: grid; gap: 6px; }
+.detail h3 { margin: 0; font: 600 13px/1.25 var(--sans); }
+.detail p { margin: 0; font-size: 11.5px; color: var(--ink-soft); }
+.vbar { position: absolute; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 6px; padding: 5px 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 640px); }
+.vbar .sl { display: flex; align-items: center; gap: 8px; padding: 0 6px; font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.vbar .sl input { width: 110px; }
+.dimlbl { position: absolute; z-index: 5; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 5px; background: var(--ink); color: var(--sand); font: 500 10px/1.2 var(--mono); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cadhead { position: absolute; z-index: 9; left: 50%; transform: translateX(-50%); top: calc(66px + env(safe-area-inset-top, 0px)); text-align: center; pointer-events: none; }
+.cadhead h1 { margin: 0; font: 600 22px/1.1 var(--mono); letter-spacing: .16em; text-wrap: balance; }
+.cadhead p { margin: 4px 0 0; font: 400 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ---------- Flight ---------- */
+#flight .fleet { left: max(12px, env(safe-area-inset-left, 0px)); top: calc(66px + env(safe-area-inset-top, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: 292px; }
+#flight .tele { right: max(12px, env(safe-area-inset-right, 0px)); top: calc(66px + env(safe-area-inset-top, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: 286px; }
+.dcard { display: grid; gap: 6px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.2); cursor: pointer; text-align: left; }
+.dcard[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.dcard .r1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.dcard .nm { font: 600 12px/1 var(--mono); letter-spacing: .06em; display: flex; align-items: center; gap: 7px; }
+.dcard .nm i { width: 10px; height: 10px; border-radius: 3px; }
+.dcard .task { font-size: 11.5px; color: var(--ink-soft); min-height: 1.4em; }
+.meter { height: 5px; border-radius: 3px; background: rgba(22,22,22,.08); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+.dcard .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font: 400 10.5px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.dcard .nums span { color: var(--ink-soft); }
+.log { display: grid; gap: 4px; font: 400 11px/1.35 var(--sans); }
+.log div { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
+.log time { font: 400 10px/1.4 var(--mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.log .a { color: var(--err); font-weight: 600; } .log .g { color: var(--ok); }
+.motors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: end; height: 70px; }
+.motors div { display: grid; gap: 4px; justify-items: center; font: 400 9.5px/1 var(--mono); color: var(--ink-soft); }
+.motors .bar { width: 100%; height: 50px; border-radius: 4px; background: rgba(22,22,22,.07); position: relative; overflow: hidden; }
+.motors .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); }
+.att { width: 100%; height: 92px; border-radius: 10px; background: rgba(22,22,22,.04); display: block; }
+.spark { width: 100%; height: 44px; display: block; }
+.fbar { position: absolute; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 4px; padding: 5px 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); }
+.fbar .sep { width: 1px; height: 22px; background: var(--glass-line); margin: 0 4px; }
+.fbar .sl { display: flex; align-items: center; gap: 8px; padding: 0 6px; font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.fbar .sl input { width: 90px; }
+.clock { font: 500 12px/1 var(--mono); padding: 0 8px; font-variant-numeric: tabular-nums; min-width: 72px; text-align: center; }
+.mini { position: absolute; z-index: 10; left: calc(max(12px, env(safe-area-inset-left, 0px)) + 304px); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); width: 220px; padding: 8px; display: grid; gap: 6px; }
+.mini canvas { width: 204px; height: 204px; border-radius: 8px; display: block; }
+.dlabel { position: absolute; z-index: 5; transform: translate(-50%, -140%); padding: 2px 6px; border-radius: 5px; font: 600 10px/1.2 var(--mono); letter-spacing: .06em; color: #fff; pointer-events: none; white-space: nowrap; }
+.dlabel small { font-weight: 400; opacity: .85; margin-left: 4px; }
+.alert { position: absolute; z-index: 11; left: 50%; transform: translateX(-50%); top: calc(66px + env(safe-area-inset-top, 0px)); padding: 8px 14px; font: 500 11.5px/1.35 var(--mono); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 640px); }
+.alert i { width: 8px; height: 8px; border-radius: 50%; background: var(--err); flex: none; }
+
+.looking { margin: 0; font-size: 12px; } .looking b { font-weight: 600; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.stat { display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.25); border: 1px solid var(--glass-line); min-width: 0; }
+.stat span { font: 500 9px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.stat b { font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.stat.big b { font-size: 17px; }
+.findrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.findrow .in { height: 34px; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { border: 1px solid var(--glass-line); background: rgba(255,255,255,.3); border-radius: 99px; padding: 4px 9px; font: 400 10.5px/1.2 var(--mono); cursor: pointer; }
+.chip:hover { background: rgba(22,22,22,.06); }
+.arearow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hint { margin: 0; font-size: 11px; color: var(--ink-soft); }
+.hint:empty { display: none; }
+.seg.wrap { display: flex; flex-wrap: wrap; }
+.olabel { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 2px 6px; border-radius: 5px; font: 500 10px/1.2 var(--mono); pointer-events: none; white-space: nowrap; background: var(--glass); border: 1px solid var(--glass-line); }
+.olabel[data-s="cand"], .olabel[data-s="checking"] { background: var(--signal); color: #fff; border-color: transparent; }
+.olabel[data-s="confirmed"] { background: var(--ok); color: #fff; border-color: transparent; font-weight: 600; }
+.olabel[data-s="rejected"] { color: var(--ink-soft); text-decoration: line-through; }
+.olabel[data-s="hidden"] { opacity: .75; }
+.alert[data-k="g"] i { background: var(--ok); } .alert[data-k="w"] i { background: var(--signal); }
+
+/* narrow screens: panels become drawers that can be shown one at a time */
+.drawerbtns { display: none; }
+@media (max-width: 1100px) {
+	#cad .tree, #cad .calc, #flight .fleet, #flight .tele { width: min(300px, calc(100% - 24px)); }
+	.vbar, .alert { max-width: calc(100% - 24px); }
+	.panel.hidden-narrow { display: none; }
+	.drawerbtns { display: inline-flex; }
+	.mini { left: max(12px, env(safe-area-inset-left, 0px)); }
+	body.drawer-open .mini { display: none; }
+}
+@media (max-width: 640px) {
+	.cadhead h1 { font-size: 16px; }
+	.brand span, .top .note { display: none; }
+	.mini { display: none; }
+	.vbar .sl input { width: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+/* Orbsurv additions: the model first, words only when asked for */
+.top .drawerbtns { display: inline-flex; }
+#cad .tree, #cad .calc, #site .stp { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+#site .stp { right: max(12px, env(safe-area-inset-right, 0px)); width: 280px; }
+.panel.closed { display: none !important; }
+.kpis { position: absolute; z-index: 9; left: 50%; transform: translateX(-50%); top: calc(66px + env(safe-area-inset-top, 0px)); display: flex; gap: 4px; padding: 5px; }
+.kpi { display: grid; justify-items: center; gap: 3px; padding: 6px 14px; border-radius: 9px; min-width: 86px; }
+.kpi b { font: 600 22px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.kpi span { font: 500 9px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+.kpi.on { background: var(--ink); color: var(--sand); } .kpi.on span { color: rgba(226,226,225,.7); }
+.feeds { position: absolute; z-index: 9; border-radius: 11px; border: 1px solid var(--glass-line); background: transparent; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 5px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.feed { position: relative; width: 208px; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px rgba(22,22,22,.5) inset; }
+.feed .box { position: absolute; border: 1.5px solid #e8e23a; border-radius: 2px; pointer-events: none; }
+.feed .box.trk { border-color: #ff5a3c; }
+.feed .box i { position: absolute; left: -1.5px; top: -14px; font: 600 8.5px/13px var(--mono); padding: 0 4px; background: inherit; color: #161616; background: #e8e23a; border-radius: 2px 2px 0 0; letter-spacing: .04em; font-style: normal; }
+.feed .box.trk i { background: #ff5a3c; color: #fff; }
+.feed .rec { position: absolute; left: 6px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #ff5a3c; }
+.feed.off::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px), rgba(22,22,22,.9); }
+.chips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips2 span { display: inline-flex; align-items: center; gap: 6px; font: 400 10.5px/1 var(--mono); }
+.chips2 i { width: 14px; height: 8px; border-radius: 2px; }
+@media (max-width: 1100px) { #site .stp { width: min(300px, calc(100% - 24px)); } .feed { width: 150px; } }
+@media (max-width: 640px) { .kpi { min-width: 0; padding: 5px 8px; } .kpi b { font-size: 17px; } .feeds { left: 50%; right: auto; transform: translateX(-50%); top: calc(136px + env(safe-area-inset-top, 0px)); bottom: auto; } .feed { width: 150px; } .kpi span { letter-spacing: .04em; font-size: 8px; } }
+#site.night { background: radial-gradient(120% 90% at 50% 30%, #262a30, #111214); }
+#site.night .gl { filter: none; }
+.feeds.ir .feed { backdrop-filter: grayscale(1) brightness(1.9) contrast(1.15); -webkit-backdrop-filter: grayscale(1) brightness(1.9) contrast(1.15); }
+.feed .blur { position: absolute; border-radius: 50%; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: none; }
+.feed .box.haz { border-color: #ff9f1c; } .feed .box.haz i { background: #ff9f1c; }
+.feed .box.veh { border-color: #3ea6e6; } .feed .box.veh i { background: #3ea6e6; color: #fff; }
+.seg.wrap { flex-wrap: wrap; }
+.report { position: absolute; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 24px)); max-height: min(72vh, 640px); overflow: auto; padding: 14px 16px 16px; display: grid; gap: 12px; }
+.report[hidden] { display: none; }
+#site .alert { top: calc(134px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 24px); }
+@media (max-width: 640px) { #site .alert { top: calc(240px + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 640px) { #site .fbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: calc(100% - 24px); max-width: none; scrollbar-width: none; } #site .fbar > * { flex: none; } }
+.xlbl { position: absolute; z-index: 5; transform: translate(-50%, -50%); padding: 3px 7px; border-radius: 6px; background: rgba(22,22,22,.88); color: var(--sand); pointer-events: none; white-space: nowrap; display: grid; gap: 1px; }
+.xlbl b { font: 600 10px/1.2 var(--mono); } .xlbl span { font: 400 9px/1.2 var(--mono); opacity: .72; }
+body.night .top .seg, body.night .top .btn { background: rgba(226,226,225,.92); }
+.report .rh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.report .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.report .big div { display: grid; gap: 3px; padding: 8px 10px; border-radius: 8px; background: rgba(22,22,22,.05); }
+.report .big b { font: 600 20px/1 var(--mono); }
+.report .big span, .report .lbl2 { font: 500 9px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.report table { width: 100%; border-collapse: collapse; font: 400 11px/1.35 var(--mono); }
+.report td, .report th { text-align: left; padding: 5px 4px; border-bottom: 1px solid rgba(22,22,22,.08); }
+.report th { font-weight: 500; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.report .y { color: var(--ok); } .report .n { color: var(--ink-soft); }
+</style>
+
+<style>
+/* Website demo: the parts list, costs and design-check panels stay off; the model, the site and its controls stay on */
+#treepanel, #calcpanel, #drawerL { display: none !important; }
+#cad .vbar { max-width: calc(100% - 24px); }
+.demo-note { position: absolute; z-index: 9; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(66px + env(safe-area-inset-bottom, 0px)); font: 400 10px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); pointer-events: none; }
+body.embed .top { top: 10px; }
+body.story .top, body.story .vbar, body.story .fbar, body.story .demo-note, body.story #statpanel, body.story #report, body.story .dimlbl { display: none !important; }
+body.story .kpis { top: 12px; }
+#storyfade { position: fixed; inset: 0; z-index: 40; background: var(--sand); opacity: 0; pointer-events: none; }
+body.story #site .alert { top: 84px; }
+body.story .feeds { bottom: 12px; }
+@media (max-width: 640px) { body.story .feeds { top: auto; bottom: 10px; } body.story #site .alert { top: 74px; } body.story .feed { width: 120px; } }
+@media (max-width: 640px) { .demo-note { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+	<div class="brand glass">
+		<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#161616" stroke-width="1.5" stroke-linecap="round"><path d="M3 9h26"/><rect x="7" y="13" width="18" height="10" rx="5"/><circle cx="10.5" cy="18" r="1.6" fill="#161616"/><circle cx="21.5" cy="18" r="1.6" fill="#161616"/><path d="M16 9v4"/></g></svg>
+		<div><b>ORBSURV R1</b></div>
+	</div>
+	<nav class="pages glass seg" aria-label="Pages">
+		<button type="button" data-go="cad" aria-pressed="true">Unit</button>
+		<button type="button" data-go="site" aria-pressed="false">Warehouse</button>
+	</nav>
+	<span class="spacer"></span>
+	<button class="btn glass drawerbtns" type="button" id="drawerL" aria-pressed="false">Parts</button>
+	<button class="btn glass drawerbtns" type="button" id="drawerR" aria-pressed="false">Details</button>
+</div>
+
+<!-- CAD page -->
+<section class="view" id="cad" aria-label="Unit">
+	<canvas class="gl" id="cadgl"></canvas>
+	<div id="dimlayer"></div>
+	<aside class="panel glass tree closed" id="treepanel" aria-label="Parts">
+		<div class="ph"><span class="lbl">Parts</span><span class="tag" id="costTag">$—</span></div>
+		<div class="pb" id="tree"></div>
+		<div class="detail" id="detail"></div>
+	</aside>
+	<aside class="panel glass calc closed" id="calcpanel" aria-label="Design numbers">
+		<div class="ph"><span class="lbl">Numbers</span><span class="tag" id="checkTag">checks</span></div>
+		<div class="pb" id="calc"></div>
+	</aside>
+	<p class="demo-note">Prototype design model · drag to turn, scroll to zoom</p>
+	<div class="vbar glass">
+		<div class="seg" id="viewseg"><button type="button" data-v="iso" aria-pressed="true">Iso</button><button type="button" data-v="front">Front</button><button type="button" data-v="top">Top</button><button type="button" data-v="side">Side</button><button type="button" data-v="close">Shell</button><button type="button" data-v="cam">Camera</button></div>
+		<div class="seg" id="verseg"><button type="button" data-cv="pilot">Pilot</button><button type="button" data-cv="next">Next</button><button type="button" data-cv="full">Full</button></div>
+		<button class="btn" type="button" id="xray" aria-pressed="false">X-ray</button>
+		<button class="btn" type="button" id="fov" aria-pressed="false">Cones</button>
+		<button class="btn" type="button" id="dims" aria-pressed="false">Sizes</button>
+		<label class="sl"><span>Explode</span><input type="range" id="explode" min="0" max="100" value="0" aria-label="Explode"></label>
+	</div>
+</section>
+
+<!-- Site page -->
+<section class="view" id="site" aria-label="Warehouse" hidden>
+	<canvas class="gl" id="sitegl"></canvas>
+	<div class="kpis glass" aria-label="Coverage">
+		<div class="kpi on"><b id="kMove">—</b><span>Orbsurv</span></div>
+		<div class="kpi"><b id="kFix">—</b><span>Fixed cam</span></div>
+		<div class="kpi"><b id="kPerson">—</b><span>Person seen</span></div>
+		<div class="kpi"><b id="kEv">0</b><span>Events</span></div>
+	</div>
+	<div class="feeds" id="feeds" aria-label="Camera feeds">
+		<div class="feed" id="feedL"><span class="rec"></span></div>
+		<div class="feed" id="feedR"><span class="rec"></span></div>
+	</div>
+	<div class="alert glass" id="alert" hidden><i></i><span id="alerttext"></span></div>
+	<aside class="panel glass stp closed" id="statpanel" aria-label="Details">
+		<div class="ph"><span class="lbl">Details</span><span class="tag" id="sstate">—</span></div>
+		<div class="pb">
+			<div class="sec"><span class="lbl">Watch</span><div class="seg wrap" id="watchseg"><button type="button" data-w="people" aria-pressed="true">People</button><button type="button" data-w="forklift" aria-pressed="true">Forklift</button><button type="button" data-w="exit" aria-pressed="true">Exit</button><button type="button" data-w="cage" aria-pressed="true">Cage</button><button type="button" data-w="ppe" aria-pressed="true">Vest</button></div></div>
+			<div class="sec"><span class="lbl">Privacy</span><dl class="kv"><dt>Follow people</dt><dd><div class="seg" id="followseg"><button type="button" data-fp="all" aria-pressed="true">Always</button><button type="button" data-fp="night">Night</button></div></dd><dt>Blur faces</dt><dd><div class="seg" id="blurseg"><button type="button" data-b="1" aria-pressed="true">On</button><button type="button" data-b="0">Off</button></div></dd></dl></div>
+			<div class="chips2"><span><i style="background:rgba(47,125,74,.6)"></i>just seen</span><span><i style="background:rgba(217,130,43,.6)"></i>10 s+</span><span><i style="background:rgba(184,64,47,.65)"></i>20 s+</span><span><i style="background:rgba(62,166,230,.45)"></i>camera view</span></div>
+			<div class="sec"><span class="lbl">Aisles · last look</span><dl id="aisles" class="kv"></dl></div>
+			<div class="sec"><span class="lbl">Floor</span><dl class="kv"><dt>Longest wait</dt><dd id="sBlind">—</dd><dt>Never seen</dt><dd id="sNever">—</dd><dt>Patrol cycle</dt><dd id="sCycle">—</dd></dl></div>
+			<div class="sec"><span class="lbl">Log</span><div class="log" id="log"></div></div>
+			<p class="hint">Simulated site, not measured data.</p>
+		</div>
+	</aside>
+	<div class="fbar glass">
+		<button class="btn solid" type="button" id="run">Pause</button>
+		<span class="clock" id="clock">00:00</span>
+		<div class="seg" id="speedseg"><button type="button" data-s="1" aria-pressed="true">×1</button><button type="button" data-s="4">×4</button><button type="button" data-s="10">×10</button></div>
+		<span class="sep"></span>
+		<div class="seg" id="shiftseg"><button type="button" data-sh="day" aria-pressed="true">Day</button><button type="button" data-sh="night">Night</button></div>
+		<div class="seg" id="modeseg"><button type="button" data-m="patrol" aria-pressed="true">Sweep</button><button type="button" data-m="hold">Park</button><button type="button" data-m="track">Follow</button></div>
+		<label class="sl"><span>Rail</span><input type="range" id="lenr" min="1" max="18" step="1" value="3" aria-label="Rail length, metres"><span id="lenv" class="mono">3 m</span></label>
+		<span class="sep"></span>
+		<div class="seg" id="lensseg"><button type="button" data-f="66">66°</button><button type="button" data-f="102">102°</button></div>
+		<label class="sl"><span>Height</span><input type="range" id="hr" min="2" max="8" step=".5" value="5" aria-label="Mounting height, metres"><span id="hv" class="mono">5 m</span></label>
+		<label class="sl"><span>Aim</span><input type="range" id="aimr" min="0" max="70" step="1" value="40" aria-label="Camera aim, degrees out from straight ahead"><span id="aimv" class="mono">±40°</span></label>
+		<span class="sep"></span>
+		<div class="seg" id="camseg"><button type="button" data-c="over" aria-pressed="true">3D</button><button type="button" data-c="top">Top</button><button type="button" data-c="cam">Wall</button></div>
+		<button class="btn" type="button" id="drill">Fault</button>
+		<button class="btn" type="button" id="reportb">Report</button>
+		<button class="btn" type="button" id="reset">Reset</button>
+	</div>
+	<div class="report glass" id="report" hidden role="dialog" aria-label="Patrol report">
+		<div class="rh"><span class="lbl">Patrol report</span><span><button class="btn" type="button" id="repcopy">Copy</button> <button class="btn" type="button" id="repclose">Close</button></span></div>
+		<div id="repbody"></div>
+	</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+/* ================= the design: numbers, parts, cost ================= */
+const SPEC = { sections: 1, camAngle: 40, fov: 102, speed: 300, dwell: 1.5, height: 5, track: "slim", cams: "pilot" };
+// ?story=1: the Product page drives the model by scrolling (see the end of this script)
+const STORY = new URLSearchParams(location.search).get("story") === "1";
+const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let design = { ...SPEC };
+if (!STORY) try { const s = JSON.parse(localStorage.getItem("orbsurv-r1-design") || "null"); if (s && typeof s === "object") design = { ...SPEC, ...s }; if (design.height === 3) design.height = 5; } catch (_) {}
+const saveDesign = () => { if (STORY) return; try { localStorage.setItem("orbsurv-r1-design", JSON.stringify(design)); } catch (_) {} };
+const CAMERAS = { 102: "Camera Module 3 Wide (102° across)", 66: "Camera Module 3 standard (66° across)" };
+
+// mm, y up, wall at z = 0, room toward +z. The rail's middle sits RAIL_Y above the floor grid.
+const RAIL_Y = 230, RAIL_Z = 40, SEC = 1000, END = 34;
+let SHELL_Z = 54;   // the shell's back sits SHELL_Z mm off the wall (54 on the slim track, 70 on the pilot rail)
+// the shell follows the V7 model: 242 × 102 × 42.4 mm, flat back, a front domed both ways
+const SHELL = { w: 242, h: 102, d: 42.4, r: 28, sag: 16, top: RAIL_Y + 51 };
+const STANDOFF = 12;   // two spacers between the carriage plate and the shell's flat back (the top-view sketch)
+// ---- the R1 shell, rebuilt from V7's measurements so every edge is finished ----
+// front view: 242 × 102 mm, corners R24. Glass: the dome inside a reveal 6 mm in. Edge: a 2.5 mm fillet off the back,
+// a 7.5 mm straight band all round (split by the seam between the two printed halves), a soft roll up to the glass, and a 0.8 mm groove.
+const OUTL = { hw: 121, hh: 51, r: 24 }, GL_IN = 6, RB = 2.5, HS = 7.5, GROOVE = .8;
+// V7's dome, fitted to the STL (0.05 mm rms): z = sum c * (x/121)^2a * (y/51)^2b
+const DOME = [[42.3194, 0, 0], [-25.9749, 1, 0], [-21.0838, 0, 1], [-1.414, 2, 0], [7.1872, 1, 1], [-4.6119, 0, 2], [.2642, 3, 0], [3.4337, 2, 1], [5.8907, 1, 2], [.4211, 0, 3], [-.2207, 4, 0], [-1.7495, 0, 4]];
+function dome(x, y) { const u = (x / 121) ** 2, v = (y / 51) ** 2; let z = 0; for (const [c, a, b] of DOME) z += c * u ** a * v ** b; return z; }
+const frontZ = dome;
+function faceNormal(x, y) { const e = .5; return new THREE.Vector3(-(dome(x + e, y) - dome(x - e, y)) / (2 * e), -(dome(x, y + e) - dome(x, y - e)) / (2 * e), 1).normalize(); }
+// a rounded rectangle walked as a loop; the same index lands on the same spot of any offset copy, so rings line up
+function rrLoop(hw, hh, r) {
+	const pts = [], cx = hw - r, cy = hh - r;
+	const arc = (ox, oy, a0, n) => { for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI / 2; pts.push([ox + r * Math.cos(a), oy + r * Math.sin(a), Math.cos(a), Math.sin(a)]); } };
+	const line = (x0, y0, x1, y1, nx, ny, n) => { for (let i = 0; i < n; i++) { const t = i / n; pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx, ny]); } };
+	line(hw, -cy, hw, cy, 1, 0, 10); arc(cx, cy, 0, 18);
+	line(cx, hh, -cx, hh, 0, 1, 64); arc(-cx, cy, Math.PI / 2, 18);
+	line(-hw, cy, -hw, -cy, -1, 0, 10); arc(-cx, -cy, Math.PI, 18);
+	line(-cx, -hh, cx, -hh, 0, -1, 64); arc(cx, -cy, Math.PI * 1.5, 18);
+	return pts;
+}
+// signed distance to a rounded rectangle (negative inside)
+function rrSDF(x, y, hw, hh, r) { const qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; }
+// a closed strip through rings of points
+function ringStrip(rings, flip = false) {
+	const n = rings[0].length, pos = [], idx = [];
+	for (const ring of rings) for (const p of ring) pos.push(p[0], p[1], p[2]);
+	for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) {
+		const a = k * n + i, b = k * n + (i + 1) % n, c = (k + 1) * n + i, d = (k + 1) * n + (i + 1) % n;
+		if (flip) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+	}
+	const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+let _r1 = null;
+function r1Geometry() {
+	if (_r1) return _r1;
+	const O = rrLoop(OUTL.hw, OUTL.hh, OUTL.r);
+	const zg = O.map(([x, y, nx, ny]) => dome(x - nx * GL_IN, y - ny * GL_IN));
+	const at = (i, d, z) => [O[i][0] - O[i][2] * d, O[i][1] - O[i][3] * d, z];
+	const prof = [];
+	for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; prof.push((i) => at(i, RB - RB * Math.sin(a), RB - RB * Math.cos(a))); }
+	prof.push((i) => at(i, 0, HS));
+	const end = GL_IN - GROOVE;
+	for (let k = 1; k <= 14; k++) { const t = k / 14 * Math.PI / 2; prof.push((i) => at(i, end * (1 - Math.cos(t)), HS + (zg[i] - .5 - HS) * Math.sin(t))); }
+	const body = ringStrip(prof.map((f) => O.map((_, i) => f(i))));
+	const groove = ringStrip([(i) => at(i, end, zg[i] - .5), (i) => at(i, end, zg[i] - 1.9), (i) => at(i, GL_IN + .2, zg[i] - 1.9)].map((f) => O.map((_, i) => f(i))));
+	const sh = new THREE.Shape(), w = OUTL.hw - RB, h = OUTL.hh - RB, r = OUTL.r - RB;
+	sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.absarc(w - r, -h + r, r, -Math.PI / 2, 0); sh.lineTo(w, h - r); sh.absarc(w - r, h - r, r, 0, Math.PI / 2);
+	sh.lineTo(-w + r, h); sh.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); sh.lineTo(-w, -h + r); sh.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5);
+	const back = new THREE.ShapeGeometry(sh, 16); back.rotateY(Math.PI);
+	// the glass: rings from the reveal in to the centre, on the dome, with a dark ink border like phone glass
+	const G = rrLoop(OUTL.hw - GL_IN, OUTL.hh - GL_IN, OUTL.r - GL_IN), K = 30, pos = [], nor = [], col = [], idx = [];
+	const ink = new THREE.Color(0x010102), clear = new THREE.Color(0x07090d);
+	for (let k = 0; k <= K; k++) {
+		const f = 1 - (k / K) ** 1.7;
+		for (const [gx, gy] of G) {
+			const x = gx * f, y = gy * f, nn = faceNormal(x, y); pos.push(x, y, dome(x, y) + .05); nor.push(nn.x, nn.y, nn.z);
+			const sd = rrSDF(x, y, OUTL.hw - GL_IN, OUTL.hh - GL_IN, OUTL.r - GL_IN), m = Math.min(1, Math.max(0, (-sd - 3) / 4));
+			const c = ink.clone().lerp(clear, m); col.push(c.r, c.g, c.b);
+		}
+	}
+	const m = G.length;
+	for (let k = 0; k < K; k++) for (let i = 0; i < m; i++) { const a = k * m + i, b = k * m + (i + 1) % m, c = (k + 1) * m + i, d = (k + 1) * m + (i + 1) % m; idx.push(a, b, c, b, d, c); }
+	const glass = new THREE.BufferGeometry(); glass.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); glass.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); glass.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); glass.setIndex(idx);
+	const skirt = ringStrip([G.map(([x, y]) => [x, y, dome(x, y) + .05]), G.map(([x, y]) => [x, y, dome(x, y) - 1.8])], true);
+	const seam = ringStrip([O.map((_, i) => at(i, -.03, 4.3)), O.map((_, i) => at(i, -.03, 4.75))]);
+	_r1 = { body, groove, back, glass, skirt, seam };
+	return _r1;
+}
+// the details a finished product has: on the back, the top and the bottom
+function shellDetails(g, d = design) {
+	const dark = new THREE.MeshStandardMaterial({ color: 0x030303, roughness: .9 }), metal = new THREE.MeshStandardMaterial({ color: 0x8d9096, metalness: .85, roughness: .3 });
+	const satin = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, metalness: .45, roughness: .42 }), rubber = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .95 });
+	const at = (o, x, y, z) => { o.position.set(x, y, z); g.add(o); return o; };
+	const ps = new THREE.Shape(), pw = 66, ph = 26, pr = 8;
+	ps.moveTo(-pw + pr, -ph); ps.lineTo(pw - pr, -ph); ps.absarc(pw - pr, -ph + pr, pr, -Math.PI / 2, 0); ps.lineTo(pw, ph - pr); ps.absarc(pw - pr, ph - pr, pr, 0, Math.PI / 2); ps.lineTo(-pw + pr, ph); ps.absarc(-pw + pr, ph - pr, pr, Math.PI / 2, Math.PI); ps.lineTo(-pw, -ph + pr); ps.absarc(-pw + pr, -ph + pr, pr, Math.PI, Math.PI * 1.5);
+	const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(ps, { depth: .8, bevelEnabled: true, bevelThickness: .3, bevelSize: .3, bevelSegments: 2, curveSegments: 12 }), satin); plate.position.z = -1.1; g.add(plate);
+	for (const x of [-45, 45]) {
+		const b = cyl(7, 1.6, satin, 32); b.rotation.x = Math.PI / 2; at(b, x, 0, -1.6);
+		const hole = cyl(2.2, .4, dark, 20); hole.rotation.x = Math.PI / 2; at(hole, x, 0, -2.45);
+	}
+	at(new THREE.Mesh(new THREE.TorusGeometry(5.2, 1.3, 10, 32), rubber), -5, -22, -1.5);
+	const grh = cyl(4.2, .4, dark, 24); grh.rotation.x = Math.PI / 2; at(grh, -5, -22, -1.6);
+	for (const [x, y] of [[-104, -34], [104, -34], [-104, 34], [104, 34]]) {
+		const c = cyl(3, .3, dark, 20); c.rotation.x = Math.PI / 2; at(c, x, y, -.1);
+		const sc = cyl(2.1, .5, metal, 20); sc.rotation.x = Math.PI / 2; at(sc, x, y, -.2);
+	}
+	for (let i = -5; i <= 5; i++) at(box(2.4, 9, .4, dark), i * 7, 37, -.15);
+	const lc = document.createElement("canvas"); lc.width = 512; lc.height = 96; const lx = lc.getContext("2d");
+	lx.fillStyle = "#8a8d93"; lx.font = "500 34px 'IBM Plex Mono', monospace"; lx.textAlign = "center"; lx.textBaseline = "middle"; lx.fillText("ORBSURV  R1  ·  24 V  1 A", 256, 34); lx.font = "400 22px 'IBM Plex Mono', monospace"; lx.fillText("MOUNT ON ORBSURV TRACK ONLY", 256, 72);
+	const lab = new THREE.Mesh(new THREE.PlaneGeometry(64, 12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lc), transparent: true })); lab.rotation.y = Math.PI; at(lab, 0, 14, -1.95);
+	const mid = (RB + HS) / 2 + .2;
+	for (let i = -4; i <= 4; i++) at(box(5, .7, 2.6, dark), i * 11, OUTL.hh - .3, mid);
+	// bottom, left to right: speaker grille, USB-C with its rubber plug, reset pinhole, down camera, microSD door, air intake under the Pi
+	for (let i = 0; i < 6; i++) for (const dz of [-1.1, 1.1]) at(cyl(.5, 1, dark, 10), -82 + i * 3, -OUTL.hh + .4, mid + dz);
+	at(box(9.4, .9, 3.4, dark), -52, -OUTL.hh + .35, mid);
+	const plug = box(11.5, .8, 4.4, rubber); at(plug, -52, -OUTL.hh - .2, mid);
+	at(box(2.2, .6, 6, rubber), -45.5, -OUTL.hh - .2, mid);
+	at(cyl(.65, 1, dark, 12), -38, -OUTL.hh + .4, mid);
+	if (d.cams !== "pilot") { const w = new THREE.Mesh(new THREE.CircleGeometry(3.4, 24), new THREE.MeshStandardMaterial({ color: 0x07090d, roughness: .1, metalness: .2 })); w.rotation.x = Math.PI / 2; at(w, 0, -OUTL.hh - .05, mid);
+	  const wr = new THREE.Mesh(new THREE.TorusGeometry(3.6, .35, 6, 24), metal); wr.rotation.x = Math.PI / 2; at(wr, 0, -OUTL.hh - .08, mid); }
+	at(box(16, .5, 4.6, satin), 20, -OUTL.hh - .1, mid);
+	at(box(13, .4, 1, dark), 20, -OUTL.hh - .35, mid);
+	for (let i = 0; i < 5; i++) at(box(6, .7, 2.6, dark), 38 + i * 11.5, -OUTL.hh + .3, mid);
+}
+// ---- detail kit: the real-looking bits that show in X-ray ----
+let _KM = null;
+function KM() {
+	if (_KM) return _KM;
+	const S = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
+	_KM = { silver: S(0xb9bcc1, .3, .9), black: S(0x141414, .55, .1), chip: S(0x1b1b1d, .4, .2), brass: S(0xb08a3e, .35, .85), white: S(0xe8e6df, .6, 0),
+		ffc: S(0xb8a77a, .6, 0, { side: THREE.DoubleSide }), amber: S(0xc98a2c, .45, .1, { side: THREE.DoubleSide }), red: S(0xc0392b, .5, 0), wireBlk: S(0x1e1e1e, .5, 0),
+		term: S(0x2f8f4e, .6, 0), cap: S(0x2a3550, .4, .3), capTop: S(0xc9ccd1, .3, .8), fin: S(0x9aa0a8, .35, .85), fan: S(0x202022, .5, .1), gold: S(0xd4af37, .3, .9),
+		ledR: S(0x8a1a1a, .3, .1, { emissive: 0x4a0808, emissiveIntensity: .4 }), foam: S(0x0d0d0d, 1, 0), rubber: S(0x161616, .95, 0), ferrite: S(0x2b2b2e, .6, .2) };
+	return _KM;
+}
+const bx = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = box(w, h, d, m); o.position.set(x, y, z); return o; };
+const cz = (r, h, m, x = 0, y = 0, z = 0, seg = 20) => { const o = cyl(r, h, m, seg); o.rotation.x = Math.PI / 2; o.position.set(x, y, z); return o; };
+// a camera module, lens pointing +z, board at z = zb
+function camModule(M, zb, lensR = 5.5) {
+	const k = KM(), g = new THREE.Group();
+	const o = -2.5;   // the lens sits 2.5 mm above the board's centre, so the board hangs below the lens axis
+	g.add(bx(25, 24, 1, M, 0, o, zb));
+	g.add(bx(8.5, 8.5, 4.2, k.black, 0, 0, zb + 2.6));
+	g.add(cz(Math.min(lensR, 4.4), 3.2, k.black, 0, 0, zb + 6.2));
+	g.add(cz(Math.min(lensR, 4.4) - 1.2, .4, KM().cap, 0, 0, zb + 7.9));
+	g.add(bx(16, 3.5, 1.8, k.white, 0, o - 10.5, zb - 1.4));
+	g.add(bx(14, 3, .2, k.ffc, 0, o - 13.5, zb - 2));
+	for (const [x, y] of [[-10.5, 10.5], [10.5, 10.5], [-10.5, -2], [10.5, -2]]) g.add(cz(1.1, 1.05, k.gold, x, y + o, zb));
+	return g;
+}
+// a flat ribbon cable through points (shell-local mm)
+function ribbon(pts, width, m) {
+	const P = pts.map((p) => new THREE.Vector3(...p)), curve = new THREE.CatmullRomCurve3(P, false, "centripetal", .3), N = Math.max(12, pts.length * 10);
+	const pos = [], idx = [], up = new THREE.Vector3(0, 0, 1);
+	for (let i = 0; i <= N; i++) {
+		const p = curve.getPoint(i / N), t = curve.getTangent(i / N), side = new THREE.Vector3().crossVectors(t, up);
+		if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize().multiplyScalar(width / 2);
+		pos.push(p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z);
+		if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+	}
+	const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gm.setIndex(idx); gm.computeVertexNormals();
+	return new THREE.Mesh(gm, m);
+}
+const wire = (pts, r, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "centripetal", .3), Math.max(16, pts.length * 12), r, 8, false), m);
+// where things sit inside (shell-local mm: x along, y up from centre, z out from the back)
+const PI_AT = [40, 0, 4], HAT_AT = [30, 0, 4 + .8 + 16 + .8], ARR_AT = [-42, 20, 3], ARR2_AT = [-42, 20, 9.5], BUCK_AT = [-66, -27.5, 8], ULN_AT = [-60, 25.5, 13.5];
+const piPt = (x, y, z) => [PI_AT[0] + x, PI_AT[1] + y, PI_AT[2] + z];
+// the extra cameras of the Full version: two mids aimed out 5°, one at the top looking slightly up
+const MID_CAMS = [[-51, -23, -5], [51, -23, 5]], TOP_CAM = [0, 27];
+const GROUPS = { rail: "Rail", drive: "Carriage & drive", shell: "Shell", vision: "Vision & computer", power: "Power" };
+const MATS = {
+	alu: { color: 0x2a2b2e, rough: .42, metal: .55, label: "Black anodised 6063 aluminium" },
+	steel: { color: 0x7a7c80, rough: .35, metal: .85, label: "Zinc-plated steel" },
+	shell: { color: 0x111113, rough: .5, metal: .05, clearcoat: .18, env: .35, label: "PETG/ASA print, filler primer, satin black" },
+	gloss: { color: 0x040405, rough: .1, metal: .1, clearcoat: 1, env: .5, label: "Gloss black face, sanded and clear-coated" },
+	track: { color: 0x19191b, rough: .5, metal: .25, env: .5, label: "Matte black cover" },
+	dot: { color: 0xffffff, rough: .3, metal: 0, emissive: 0xffffff, label: "White service light" },
+	lens: { color: 0x0e0f12, rough: .05, metal: .35, label: "Glass lens behind clear acrylic" },
+	ir: { color: 0x17121a, rough: .15, metal: .2, label: "IR LED behind a smoked window" },
+	led: { color: 0x3ea6e6, rough: .3, metal: 0, emissive: 0x3ea6e6, label: "Blue LED behind a frosted light pipe" },
+	pcb: { color: 0x2d5a36, rough: .5, metal: .1, label: "FR-4 board" },
+	pcbBlue: { color: 0x284b78, rough: .5, metal: .1, label: "FR-4 board" },
+	motor: { color: 0x3c3e43, rough: .35, metal: .75, label: "Steel stack, aluminium end caps" },
+	belt: { color: 0x1a1a1a, rough: .85, metal: 0, label: "Glass-fibre-reinforced rubber" },
+	nylon: { color: 0x2b2b2b, rough: .7, metal: 0, label: "Nylon" },
+	wheel: { color: 0x1d1e20, rough: .5, metal: .05, label: "Delrin wheel on a sealed bearing" },
+	psu: { color: 0xb9bcc0, rough: .38, metal: .75, label: "Perforated steel case" },
+	wall: { color: 0xd9d9d6, rough: .95, metal: 0, label: "Wall" }
+};
+const derive = (d) => {
+	const L = d.sections * SEC, travel = d.track === "slim" ? L - SHELL.w - 40 : L - SHELL.w - 150;   // on the pilot rail the shell has to clear the motor and idler; on the slim track it passes in front of the end caps
+	const overlap = d.fov - 2 * d.camAngle, span = 2 * d.camAngle + d.fov;
+	const sweep = travel / d.speed, cycle = 2 * (sweep + d.dwell);
+	return { L, travel, overlap, span, sweep, cycle, belt: 2 * L + 180, brackets: d.sections + 1 };
+};
+// where a camera window sits on the rounded end of the shell, aimed a degrees out from straight ahead
+// the front is a visor: one wide arc across the middle that runs smoothly into the rounded ends (no kink), like a VR headset
+const VIS = (() => {
+	const F = SHELL.w / 2 - SHELL.r, r = SHELL.r, sag = SHELL.sag, A = (F * F + sag * sag) / (2 * sag), R = A + r;
+	const alpha = Math.asin(F / A);
+	return { F, r, R, zc: SHELL.d + sag - R, alpha, s1: R * alpha };
+})();
+// a point on the front outline by arc length s from the centre (negative = left): position and which way it faces
+function contour(s) {
+	const k = Math.sign(s) || 1, a = Math.abs(s);
+	if (a <= VIS.s1) { const t = a / VIS.R; return { x: k * VIS.R * Math.sin(t), z: VIS.zc + VIS.R * Math.cos(t), yaw: k * t }; }
+	const t = Math.min(Math.PI / 2, VIS.alpha + (a - VIS.s1) / VIS.r);
+	return { x: k * (VIS.F + VIS.r * Math.sin(t)), z: SHELL.d - VIS.r + VIS.r * Math.cos(t), yaw: k * t };
+}
+const sAtYaw = (t) => t <= VIS.alpha ? VIS.R * t : VIS.s1 + VIS.r * (t - VIS.alpha);
+function camSpot(side, a) {
+	const x = side * (90 + Math.min(70, Math.max(0, a)) * .2);
+	return { x, z: frontZ(x, 7) - 7, yaw: side * a * Math.PI / 180 };   // the board sits a little behind the window so it clears the dome
+}
+
+// every part: what it is, where it sits (mm), and which way it goes when exploded
+function partList(d) {
+	const D = derive(d), L = [];
+	const add = (p) => L.push({ explode: [0, 0, 0], ...p });
+	const x0 = -D.L / 2, x1 = D.L / 2;
+	SHELL_Z = (d.track === "slim" ? 52 : 70) + STANDOFF;
+	if (d.track === "slim") {
+		const TY = RAIL_Y;
+		for (let i = 0; i < d.sections; i++) add({ id: "cover" + i, name: `Track cover ${i + 1}`, many: "cover", group: "rail", mat: "track", cost: 0, pos: [x0 + SEC * (i + .5), TY, 0], explode: [0, 0, 60], desc: "The slim rounded track: covers the guide rail, belt and cable. A slot along its front lets the carriage through.", dims: "1000 × 44 × 40 mm" });
+		for (let i = 0; i < d.sections; i++) add({ id: "lin" + i, name: `MGN12 linear rail ${i + 1}`, many: "lin", group: "rail", mat: "steel", cost: 0, pos: [x0 + SEC * (i + .5), TY, 32], explode: [0, 0, 20], desc: "Hardened steel guide rail, 12 mm wide. The carriage block rides on recirculating balls: no play, very little friction.", dims: "1000 × 12 × 8 mm" });
+		for (let i = 0; i < d.sections; i++) add({ id: "spine" + i, name: `Spine extrusion ${i + 1}`, many: "spine", group: "rail", mat: "alu", cost: 0, pos: [x0 + SEC * (i + .5), TY, 18], explode: [0, 0, -40], desc: "2020 aluminium extrusion behind the guide rail: keeps each metre dead straight and takes the wall brackets.", dims: "1000 × 20 × 20 mm" });
+		for (let i = 0; i < d.sections - 1; i++) add({ id: "join" + i, name: `Joining plate ${i + 1}`, many: "join", group: "rail", mat: "steel", cost: 0, pos: [x0 + SEC * (i + 1), TY, 6], explode: [0, 0, -80], desc: "Plate across the back of each joint so the guide rails line up.", dims: "80 × 20 × 3 mm" });
+		for (let i = 0; i < D.brackets; i++) add({ id: "brk" + i, name: `Wall bracket ${i + 1}`, many: "brk", group: "rail", mat: "alu", cost: 0, pos: [x0 + 60 + (D.L - 120) * (i / (D.brackets - 1)), TY, 4], explode: [0, 0, -100], desc: "Two anchors into the wall, two T-nuts into the spine.", dims: "40 × 40 × 8 mm" });
+		add({ id: "endL", name: "End cap, motor end", group: "rail", mat: "track", cost: 0, pos: [x0 - 32, TY - 10, 4], explode: [-80, 0, 0], desc: "Rounded cap that houses the motor, its pulley and the home switch.", dims: "64 × 80 × 50 mm" });
+		add({ id: "endR", name: "End cap, idler end", group: "rail", mat: "track", cost: 0, pos: [x1 + 12, TY, 6], explode: [60, 0, 0], desc: "Rounded cap over the belt idler and the far-end switch.", dims: "24 × 44 × 40 mm" });
+		add({ id: "carriage", name: "MGN12H block + carriage plate", group: "drive", mat: "alu", cost: 0, pos: [0, TY, 0], slides: true, explode: [0, 0, 40], desc: "The steel block slides on the guide rail inside the track; the shell bolts onto its plate.", dims: "45 × 27 × 13 mm block · 80 × 34 × 6 mm plate" });
+		add({ id: "motor", name: "Stepper motor (NEMA 17)", group: "drive", mat: "motor", cost: 0, pos: [x0 - 32, TY + 2, 24], explode: [-60, -40, 20], desc: "Stands upright in the motor end cap and turns a 20-tooth pulley.", dims: "42 × 42 × 40 mm" });
+		add({ id: "belt", name: "GT2 belt + pulley + idler", group: "drive", mat: "belt", cost: 0, pos: [0, TY + 15, 24], explode: [0, 50, 0], desc: "A flat loop from the motor's pulley to the idler inside the top of the track, clamped to the carriage block.", dims: `6 mm wide · ${(D.belt / 1000).toFixed(2)} m` });
+		add({ id: "switchL", name: "Home switch", many: "switch", group: "drive", mat: "pcb", cost: 0, pos: [x0 + 8, TY - 14, 30], explode: [0, -30, 30], desc: "The block touches it on every start-up and after any fault, so the rail always knows where it is.", dims: "20 × 10 × 6 mm" });
+		add({ id: "switchR", name: "Far-end switch", many: "switch", group: "drive", mat: "pcb", cost: 0, pos: [x1 - 8, TY - 14, 30], explode: [0, -30, 30], desc: "Stops the carriage before the idler end, whatever the software says.", dims: "20 × 10 × 6 mm" });
+		add({ id: "chain", name: "Flat cable chain", group: "drive", mat: "nylon", cost: 0, pos: [0, TY - 16, 18], slides: "half", explode: [0, -60, 0], desc: "Lies flat in the bottom of the track and folds back on itself, carrying power and data to the moving carriage.", dims: "10 × 6 mm links" });
+	} else {
+	for (let i = 0; i < d.sections; i++) add({ id: "rail" + i, name: `Rail section ${i + 1}`, many: "rail", group: "rail", mat: "alu", cost: 0, pos: [x0 + SEC * (i + .5), RAIL_Y, RAIL_Z], explode: [0, 0, -40], desc: "2040 V-slot aluminium extrusion, 1 m. Sections join end to end.", dims: "1000 × 40 × 20 mm" });
+	for (let i = 0; i < d.sections - 1; i++) add({ id: "join" + i, name: `Joining plate ${i + 1}`, many: "join", group: "rail", mat: "steel", cost: 0, pos: [x0 + SEC * (i + 1), RAIL_Y, 18], explode: [0, 0, -80], desc: "Steel plate on the back of the joint keeps the two rails straight across the seam.", dims: "80 × 40 × 3 mm" });
+	for (let i = 0; i < D.brackets; i++) add({ id: "brk" + i, name: `Wall bracket ${i + 1}`, many: "brk", group: "rail", mat: "alu", cost: 0, pos: [x0 + 60 + (D.L - 120) * (i / (D.brackets - 1)), RAIL_Y, 15], explode: [0, 0, -120], desc: "Stand-off bracket: holds the rail 30 mm off the wall so the belt and cable clear it.", dims: "40 × 70 × 30 mm" });
+	add({ id: "endL", name: "End block, motor end", group: "rail", mat: "alu", cost: 0, pos: [x0 - 4, RAIL_Y + 8, RAIL_Z], explode: [-60, 0, 0], desc: "Closes the left end: carries the motor, its pulley and the home switch.", dims: "8 × 96 × 80 mm" });
+	add({ id: "endR", name: "End block, idler end", group: "rail", mat: "alu", cost: 0, pos: [x1 + 4, RAIL_Y + 8, RAIL_Z], explode: [60, 0, 0], desc: "Closes the right end: carries the belt idler and the far-end switch.", dims: "8 × 96 × 80 mm" });
+
+	add({ id: "carriage", name: "Carriage plate + 4 V-wheels", group: "drive", mat: "alu", cost: 0, pos: [0, RAIL_Y, RAIL_Z], slides: true, explode: [0, 0, 60], desc: "Gantry plate with four V-wheels riding the rail's grooves; the shell bolts onto its front.", dims: "110 × 96 × 6 mm plate · ⌀24 wheels" });
+	add({ id: "motor", name: "Stepper motor (NEMA 17)", group: "drive", mat: "motor", cost: 0, pos: [x0 - 40, RAIL_Y + 40, 76], explode: [-40, 40, 40], desc: "Turns the 20-tooth pulley; the belt pulls the carriage.", dims: "42 × 42 × 40 mm" });
+	add({ id: "belt", name: "GT2 belt + pulley + idler", group: "drive", mat: "belt", cost: 0, pos: [0, RAIL_Y + 40, RAIL_Z], explode: [0, 50, 0], desc: "A loop from the motor's pulley to the idler and back, both ends clamped to the carriage.", dims: `6 mm wide · ${(D.belt / 1000).toFixed(2)} m` });
+	add({ id: "switchL", name: "Home switch", many: "switch", group: "drive", mat: "pcb", cost: 0, pos: [x0 + 10, RAIL_Y + 28, RAIL_Z + 14], explode: [0, 30, 30], desc: "The carriage touches it on every start-up and after any fault, so the rail always knows where it is.", dims: "20 × 10 × 6 mm" });
+	add({ id: "switchR", name: "Far-end switch", many: "switch", group: "drive", mat: "pcb", cost: 0, pos: [x1 - 10, RAIL_Y + 28, RAIL_Z + 14], explode: [0, 30, 30], desc: "Stops the carriage before it can hit the idler end, whatever the software says.", dims: "20 × 10 × 6 mm" });
+	add({ id: "chain", name: "Cable drag chain", group: "drive", mat: "nylon", cost: 0, pos: [0, RAIL_Y + 62, RAIL_Z], slides: "half", explode: [0, 70, 0], desc: "Carries the power and data cable from the fixed end to the moving carriage.", dims: "15 × 20 mm links" });
+	}
+	add({ id: "board", name: "Motor board", group: "drive", mat: "pcbBlue", cost: 0, pos: [x0 - 240, RAIL_Y - 30, 16], explode: [-30, 0, 30], desc: "Turns the computer's commands into motor steps; notices a stall, so a jammed carriage raises an alert.", dims: "85 × 56 mm" });
+
+	add({ local: true, id: "shell", name: "Shell", group: "shell", mat: "shell", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, -30, 120], desc: "A flat back and a front domed both ways, like a smooth pebble. Two stand-offs hold it off the carriage plate.", dims: "242 × 102 × 42.4 mm" });
+	add({ local: true, id: "standoffs", name: "Stand-offs × 2", group: "shell", mat: "alu", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, -STANDOFF / 2], slides: true, explode: [0, -30, 60], desc: "Two 12 mm aluminium spacers bolt the shell's flat back to the carriage plate.", dims: "Ø10 × 12 mm" });
+	add({ local: true, id: "face", name: "Front face + lens openings", group: "shell", mat: "gloss", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, -30, 170], desc: "The domed front glass with its lens openings.", dims: "224 × 87 mm, 42 mm deep at the centre" });
+	add({ local: true, id: "windows", name: "Camera windows + IR lights + foam rings", group: "shell", mat: "lens", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, -30, 200], desc: "Each side camera looks through its own window with a foam ring; its 850 nm night lights sit in separate windows beside it.", dims: "⌀18 windows · 4 × 850 nm LEDs" });
+	add({ local: true, id: "status", name: "Status ring + lights", group: "shell", mat: "led", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, -30, 185], desc: "The blue ring is on while it watches and pulses while it tracks; amber corner lights show a fault; all off in privacy mode.", dims: "⌀12 ring · 2 amber LEDs" });
+
+	for (const s of [-1, 1]) {
+		const c = camSpot(s, d.camAngle);
+		add({ local: true, id: s < 0 ? "camL" : "camR", name: s < 0 ? "Camera, left" : "Camera, right", many: "cam", group: "vision", mat: "pcb", cost: 0, pos: [c.x, SHELL.top - SHELL.h / 2 + 2, c.z], yaw: c.yaw, slides: true, explode: [s * 60, -30, 120], desc: `${CAMERAS[d.fov] || d.fov + "°"}, aimed ${d.camAngle}° ${s < 0 ? "left" : "right"} of straight out.`, dims: "25 × 24 × 12.4 mm" });
+	}
+	if (d.cams !== "pilot") {
+	add({ local: true, id: "camC", name: "Centre zoom camera (tilts)", group: "vision", mat: "pcb", cost: 0, pos: [0, SHELL.top - SHELL.h / 2 - 22.5, frontZ(0, -22.5) - 5], slides: true, explode: [0, -60, 150], desc: "Narrower lens behind the blue ring for the detail view. It tilts up and down.", dims: "25 × 24 × 11.5 mm" });
+	add({ local: true, id: "camD", name: "Down camera", group: "vision", mat: "pcb", cost: 0, pos: [0, SHELL.top - SHELL.h / 2 - 46, 12.5], slides: true, explode: [0, -110, 40], desc: "Looks straight down, so the strip of floor under the rail is covered too.", dims: "25 × 24 × 12.4 mm" });
+	add({ local: true, id: "camarray", name: d.cams === "full" ? "Multi-camera boards × 2" : "Multi-camera board", group: "vision", mat: "pcbBlue", cost: 0, pos: [ARR_AT[0], SHELL.top - SHELL.h / 2 + ARR_AT[1], ARR_AT[2]], slides: true, explode: [-40, 20, 20], desc: "Runs several cameras at the same time on one camera port.", dims: "65 × 55 mm" });
+	add({ local: true, id: "tilt", name: "Tilt motor", group: "drive", mat: "motor", cost: 0, pos: [-27, SHELL.top - SHELL.h / 2 - 22.5, 18.5], slides: true, explode: [-50, -60, 120], desc: "A small geared stepper that tilts the centre camera smoothly and holds it there.", dims: "⌀28 × 19 mm" });
+	add({ local: true, id: "uln", name: "Tilt motor driver", group: "drive", mat: "pcb", cost: 0, pos: [ULN_AT[0], SHELL.top - SHELL.h / 2 + ULN_AT[1], ULN_AT[2]], slides: true, explode: [-40, 40, 30], desc: "Drives the tilt motor from the computer.", dims: "35 × 32 mm" });
+	add({ local: true, id: "shutter", name: "Privacy shutter", group: "drive", mat: "steel", cost: 0, pos: [0, SHELL.top - SHELL.h / 2 - 8, 33], slides: true, explode: [0, 50, 140], desc: "Slides a black cover over the centre camera when watching is switched off, so people can see it is physically blocked.", dims: "~60 × 12 mm, 35 mm travel" });
+		if (d.cams === "full") {
+			for (const [x, y, a] of MID_CAMS) add({ local: true, id: x < 0 ? "camML" : "camMR", name: x < 0 ? "Camera, mid-left" : "Camera, mid-right", many: "camM", group: "vision", mat: "pcb", cost: 0, pos: [x, SHELL.top - SHELL.h / 2 + y, frontZ(x, y) - 3], yaw: a * Math.PI / 180, slides: true, explode: [x * .8, -70, 150], desc: "Fills the gap between the side and centre views.", dims: "25 × 24 × 11.5 mm" });
+			add({ local: true, id: "camT", name: "Camera, top", group: "vision", mat: "pcb", cost: 0, pos: [TOP_CAM[0], SHELL.top - SHELL.h / 2 + TOP_CAM[1], frontZ(...TOP_CAM) - 3], slides: true, explode: [0, 70, 150], desc: "Looks straight out and slightly up: top shelves, the far end of the aisle, mezzanines.", dims: "25 × 24 × 11.5 mm" });
+			add({ local: true, id: "camarray2", name: "Second multi-camera board", group: "vision", mat: "pcbBlue", cost: 0, pos: [ARR2_AT[0], SHELL.top - SHELL.h / 2 + ARR2_AT[1], ARR2_AT[2]], slides: true, explode: [-40, 40, 50], desc: "Stacked on the first; takes the second camera port.", dims: "65 × 55 mm" });
+		}
+	}
+	add({ local: true, id: "bosses", name: "Screw posts + brass inserts", group: "shell", mat: "shell", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, -30, 100], desc: "Posts printed into the front half with heat-set brass inserts.", dims: "⌀7 posts · M3 / M4 inserts" });
+	add({ local: true, id: "speaker", name: "Speaker, 15 mm", group: "vision", mat: "nylon", cost: 0, pos: [-74.5, SHELL.top - SHELL.h / 2 - 44, 7.5], slides: true, explode: [-40, -90, 20], desc: "Behind the bottom grille: plays talk-down warnings. Records nothing.", dims: "⌀15 × 4 mm" });
+	add({ local: true, id: "cabling", name: "Ribbons, wires and power", group: "power", mat: "nylon", cost: 0, pos: [0, SHELL.top - SHELL.h / 2, 0], slides: true, explode: [0, 0, 60], desc: "Camera ribbon cables, power in, and the tilt motor's lead.", dims: "—" });
+	add({ local: true, id: "clamp", name: "Cable clamp", group: "power", mat: "nylon", cost: 0, pos: [-5, SHELL.top - SHELL.h / 2 - 22, 3], slides: true, explode: [0, -40, -30], desc: "Holds the cable just inside the back grommet.", dims: "12 × 8 mm" });
+	add({ local: true, id: "pi", name: "Raspberry Pi 5", group: "vision", mat: "pcb", cost: 0, pos: [PI_AT[0], SHELL.top - SHELL.h / 2 + PI_AT[1], PI_AT[2]], slides: true, explode: [40, -30, 40], desc: "The computer: reads the cameras and runs the rail.", dims: "85 × 56 mm" });
+	add({ local: true, id: "hat", name: "AI accelerator (13 TOPS)", group: "vision", mat: "pcbBlue", cost: 0, pos: [HAT_AT[0], SHELL.top - SHELL.h / 2 + HAT_AT[1], HAT_AT[2]], slides: true, explode: [40, -30, 70], desc: "Runs detection on all the cameras at once, on the device. No video has to leave the building.", dims: "65 × 56 mm" });
+	add({ local: true, id: "cooler", name: "Active cooler", group: "vision", mat: "steel", cost: 0, pos: [PI_AT[0], SHELL.top - SHELL.h / 2 + PI_AT[1], PI_AT[2]], slides: true, explode: [40, -30, 10], desc: "Fan and heatsink on the computer.", dims: "60 × 40 × 10 mm" });
+	add({ local: true, id: "sd", name: "Storage card", group: "vision", mat: "steel", cost: 0, pos: [20, SHELL.top - SHELL.h / 2 - 46, 5], slides: true, explode: [0, -80, 20], desc: "The system and the event clips, behind a small cover on the bottom.", dims: "15 × 11 mm" });
+
+	add({ id: "psu", name: "24 V power supply", group: "power", mat: "psu", cost: 0, pos: [x0 - 240, RAIL_Y - 130, 15], explode: [-30, -30, 30], desc: "Mounts on the wall at the motor end; one mains cord in, everything else runs from it.", dims: "129 × 97 × 30 mm" });
+	add({ local: true, id: "buck", name: "24 V → 5 V converter", group: "power", mat: "pcbBlue", cost: 0, pos: [BUCK_AT[0], SHELL.top - SHELL.h / 2 + BUCK_AT[1], BUCK_AT[2]], slides: true, explode: [-30, -40, 40], desc: "Steps the 24 V from the rail down to 5 V inside the shell.", dims: "45 × 25 × 12 mm" });
+	add({ id: "wiring", name: "Wire, connectors, fuse, cord", group: "power", mat: "nylon", cost: 0, pos: [0, RAIL_Y, 10], explode: [0, 0, 0], desc: "High-flex wire, a fuse on the 24 V line, the mains cord.", dims: "—", hidden: true });
+	const MTL = { pi: "FR-4 board · steel ports", hat: "FR-4 · AI chip", cooler: "Aluminium fins · blower fan", cam: "FR-4 · glass lens · ribbon", camM: "FR-4 · glass lens", camT: "FR-4 · glass lens", camC: "FR-4 · glass lens · nylon bracket", camD: "FR-4 · glass lens", camarray: "FR-4 board · FPC sockets", camarray2: "FR-4 board", buck: "FR-4 · ferrite inductor · caps", uln: "FR-4 · driver chip", tilt: "Steel motor · plastic gears", shutter: "Steel rods · brass screw", clamp: "Nylon", sd: "Flash card", speaker: "Paper cone · neodymium magnet", cabling: "Copper · PVC · polyimide ribbon", bosses: "PETG · brass inserts", windows: "Acrylic · foam · 850 nm LEDs" };
+	for (const p of L) p.mtl = p.mtl || MTL[p.id] || MTL[p.many];
+	for (const p of L) if (p.local) p.pos = [p.pos[0], p.pos[1], p.pos[2] + SHELL_Z];
+	return L;
+}
+
+function computeDesign(d) {
+	const D = derive(d), parts = partList(d);
+	const cost = parts.reduce((s, p) => s + p.cost, 0);
+	const power = { pi: 8, hat: 2.5, cams: 1, motor: 10, board: 1 };   // W, typical working figures (estimates)
+	const watts = Object.values(power).reduce((a, b) => a + b, 0);
+	return { D, parts, cost, power, watts, psuW: 108 };
+}
+
+/* ---------- geometry ---------- */
+function roundedRect(w, l, r) {
+	const s = new THREE.Shape(), x = -w / 2, y = -l / 2;
+	s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + l - r); s.quadraticCurveTo(x + w, y + l, x + w - r, y + l);
+	s.lineTo(x + r, y + l); s.quadraticCurveTo(x, y + l, x, y + l - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+	return s;
+}
+function material(key) {
+	const m = MATS[key];
+	const o = { color: m.color, roughness: m.rough, metalness: m.metal, emissive: m.emissive || 0x000000, emissiveIntensity: m.emissive ? .9 : 0, envMapIntensity: m.env ?? 1 };
+	return m.clearcoat ? new THREE.MeshPhysicalMaterial({ ...o, clearcoat: m.clearcoat, clearcoatRoughness: .06 }) : new THREE.MeshStandardMaterial(o);
+}
+const box = (w, h, d, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.castShadow = o.receiveShadow = true; return o; };
+const cyl = (r, h, m, seg = 24) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.castShadow = o.receiveShadow = true; return o; };
+// the shell's outline seen from above: rounded ends, a flat back, a front that bulges SHELL.sag mm in the middle
+function shellShape(inset = 0) {
+	const w = SHELL.w / 2 - inset, d = SHELL.d - inset, r = SHELL.r - inset, b = inset, rb = 10, sag = SHELL.sag;
+	const s = new THREE.Shape();
+	// shape y = -z (the extrude is turned to stand up), so the back (z = b) is at y = -b and the front is at y = -d
+	s.moveTo(-w + rb, -b); s.lineTo(w - rb, -b); s.quadraticCurveTo(w, -b, w, -b - rb);
+	const al = VIS.alpha, H = Math.PI / 2;
+	s.lineTo(w, -(d - r)); s.absarc(w - r, -(d - r), r, 0, -H + al, true);
+	s.absarc(0, -VIS.zc, VIS.R - inset, -H + al, -H - al, true);
+	s.absarc(-(w - r), -(d - r), r, -H - al, -Math.PI, true);
+	s.lineTo(-w, -b - rb); s.quadraticCurveTo(-w, -b, -w + rb, -b);
+	return s;
+}
+function shellGeometry(h, inset = 0, bt = 3, bs = 3) {
+	const g = new THREE.ExtrudeGeometry(shellShape(inset), { depth: h, bevelEnabled: true, bevelThickness: bt, bevelSize: bs, bevelSegments: bt > 5 ? 14 : 5, curveSegments: 40 });
+	g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0);
+	return g;
+}
+// the body from the render: a soft pebble. Big rounded edges top and bottom (BT tall, BS deep), rounded ends in plan
+const BT = 18, BS = 13, FLAT_Y = SHELL.h / 2 - BT;
+const bodyGeometry = () => shellGeometry(SHELL.h - 2 * BT, BS, BT, BS);
+// how far the front surface falls back at height y, where the top and bottom edges round over
+const recede = (y) => Math.abs(y) <= FLAT_Y ? 0 : BS * (1 - Math.sqrt(Math.max(0, 1 - ((Math.abs(y) - FLAT_Y) / BT) ** 2)));
+// openings as drawn in the final render (mm from the face's centre: x along, y up, radius)
+const OPENINGS = [
+	[-60, 27, 3.6], [0, 27, 3.6], [60, 27, 3.6],
+	[-98, 7, 3.2], [-22, 3.5, 3], [0, 3.8, 2], [22, 3.5, 3], [98, 7, 3.2],
+	[-51, -23, 3.2], [51, -23, 3.2],
+	[-65.5, -27.3, 1], [65.5, -27.3, 1]
+];
+// the glass wraps from the middle round each end to this angle, so the side cameras sit under it too
+const GLASS_YAW = 66 * Math.PI / 180, GLASS_S = sAtYaw(GLASS_YAW), GLASS_H = 92;
+let _faceAlpha = null;
+function faceAlpha() {
+	if (_faceAlpha) return _faceAlpha;
+	const c = document.createElement("canvas"); c.width = 1024; c.height = 400; const x = c.getContext("2d");
+	x.fillStyle = "#000"; x.fillRect(0, 0, 1024, 400); x.fillStyle = "#fff"; x.beginPath();
+	const r = 120; x.moveTo(r, 0); x.arcTo(1024, 0, 1024, 400, r); x.arcTo(1024, 400, 0, 400, r); x.arcTo(0, 400, 0, 0, r); x.arcTo(0, 0, 1024, 0, r); x.fill();
+	return (_faceAlpha = new THREE.CanvasTexture(c));
+}
+function lensDot(r, glassCol = 0x050506) {
+	const h = new THREE.Group();
+	const rim = new THREE.Mesh(new THREE.TorusGeometry(r, Math.max(.3, r * .12), 8, 32), new THREE.MeshStandardMaterial({ color: 0x3c3c42, roughness: .3, metalness: .7 })); h.add(rim);
+	const gl = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 28), new THREE.MeshPhysicalMaterial({ color: glassCol, roughness: .05, metalness: .2, clearcoat: 1 })); gl.position.z = -.1; h.add(gl);
+	if (r >= 2) { const c = new THREE.Mesh(new THREE.CircleGeometry(r * .28, 16), new THREE.MeshStandardMaterial({ color: 0x45464b, roughness: .2, metalness: .6 })); c.position.z = .05; h.add(c); }
+	return h;
+}
+// a real-looking lens in the glass: chamfered metal bezel, a dark recess, a domed front element you can see into,
+// a coloured anti-reflection coating on the inner element, and the iris behind it.
+// kind: "cam" (a camera sits behind it), "zoom" (the centre tilt camera), "sensor" (a window with no camera yet)
+const _lensMats = {};
+function lensMats(kind) {
+	if (_lensMats[kind]) return _lensMats[kind];
+	const coat = { cam: 0x2a2170, zoom: 0x1d5a44, sensor: 0x16171c }[kind];
+	return (_lensMats[kind] = {
+		bezel: new THREE.MeshStandardMaterial({ color: 0x2b2c31, roughness: .26, metalness: .88 }),
+		edge: new THREE.MeshStandardMaterial({ color: 0x8d9098, roughness: .2, metalness: 1 }),
+		well: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .9, side: THREE.DoubleSide }),
+		front: kind === "sensor" ? new THREE.MeshPhysicalMaterial({ color: 0x020203, roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: .7 })
+			: new THREE.MeshPhysicalMaterial({ color: 0x03040a, roughness: .02, metalness: 0, clearcoat: 1, clearcoatRoughness: .01, transparent: true, opacity: .42, depthWrite: false, envMapIntensity: 1.3 }),
+		sheen: new THREE.MeshStandardMaterial({ color: coat, emissive: coat, emissiveIntensity: .12, roughness: .1, metalness: 1, envMapIntensity: 2.2, transparent: true, opacity: .7, side: THREE.DoubleSide }),
+		coat: new THREE.MeshStandardMaterial({ color: new THREE.Color(coat).multiplyScalar(.45), roughness: .12, metalness: 1, envMapIntensity: 1.6 }),
+		iris: new THREE.MeshStandardMaterial({ color: 0x020203, roughness: .6 }),
+		blade: new THREE.MeshStandardMaterial({ color: 0x101114, roughness: .5, metalness: .5 })
+	});
+}
+function capGeo(a, sag, seg = 32) { const R = (a * a + sag * sag) / (2 * sag), th = Math.asin(Math.min(1, a / R)); const gm = new THREE.SphereGeometry(R, seg, 12, 0, Math.PI * 2, 0, th); gm.rotateX(Math.PI / 2); gm.translate(0, 0, -R + sag); return gm; }
+function lensAssembly(r, kind = "cam") {
+	// everything sits between the glass surface (z 0) and a thin bezel 1.3 mm proud of it, so the opaque glass never hides the inside
+	const m = lensMats(kind), g = new THREE.Group(), a = r * .82, D = 1.15;
+	const prof = [[r * .84, .02], [r * .84, D + .05], [r * .9, D + .2], [r * 1.0, D + .28], [r * 1.12, D + .22], [r * 1.22, .5], [r * 1.3, .02]].map(([x, y]) => new THREE.Vector2(x, y));
+	const bez = new THREE.Mesh(new THREE.LatheGeometry(prof, 56), m.bezel); bez.rotation.x = Math.PI / 2; g.add(bez);
+	const lip = new THREE.Mesh(new THREE.TorusGeometry(r * .87, Math.max(.07, r * .025), 6, 56), m.edge); lip.position.z = D + .14; g.add(lip);
+	const back = new THREE.Mesh(new THREE.CircleGeometry(r * .85, 40), m.iris); back.position.z = .04; g.add(back);
+	if (kind !== "sensor") {
+		const inner = new THREE.Mesh(capGeo(a * .78, a * .14), m.coat); inner.position.z = .08; g.add(inner);
+		const glint = new THREE.Mesh(new THREE.RingGeometry(a * .7, a * .86, 48, 1, .5, 1.3), m.sheen); glint.position.z = .12 + a * .14; g.add(glint);
+		const glint2 = new THREE.Mesh(new THREE.RingGeometry(a * .72, a * .82, 48, 1, 3.8, .8), m.sheen); glint2.position.z = .12 + a * .14; g.add(glint2);
+		const iris = new THREE.Mesh(new THREE.CircleGeometry(a * .5, 6), m.blade); iris.position.z = .14 + a * .14; iris.rotation.z = .3; g.add(iris);
+		const pupil = new THREE.Mesh(new THREE.CircleGeometry(a * .3, 28), m.iris); pupil.position.z = .16 + a * .14; g.add(pupil);
+	}
+	const front = new THREE.Mesh(capGeo(a * 1.02, a * (kind === "sensor" ? .08 : .16)), m.front); front.position.z = D - .1; g.add(front);
+	return g;
+}
+// which openings in the glass have a real camera behind them in this version
+function openingKind(x, y, d) {
+	if (d.cams === "full" && ((Math.abs(x) === 51 && y === -23) || (x === 0 && y === 27))) return "cam";
+	return "sensor";
+}
+const _Z = new THREE.Vector3(0, 0, 1);
+// put something on the domed front at (x, y), facing out along the surface, lift mm off it
+const onFace = (obj, x, y, lift = .6) => { const n = faceNormal(x, y); obj.position.set(x + n.x * lift, y + n.y * lift, frontZ(x, y) + n.z * lift); obj.quaternion.setFromUnitVectors(_Z, n); return obj; };
+// things that move: the ring's scanning light and the blinking lights
+const ANIM = [];
+
+// one part's meshes, in its own frame (origin at part.pos)
+function partGeometry(p, d) {
+	const g = new THREE.Group(), M = material(p.mat), D = derive(d);
+	const id = p.many || p.id.replace(/\d+$/, "");
+	const slim = d.track === "slim";
+	if (slim && id === "cover") {
+		// rounded profile (44 tall, 40 deep, from z 6 to 46), extruded along the rail; shape x = -z
+		const sh = new THREE.Shape(), r = 12, z0 = 6, z1 = 46, y0 = -22, y1 = 22;
+		sh.moveTo(-z1 + r, y0); sh.lineTo(-z0 - r, y0); sh.quadraticCurveTo(-z0, y0, -z0, y0 + r); sh.lineTo(-z0, y1 - r); sh.quadraticCurveTo(-z0, y1, -z0 - r, y1); sh.lineTo(-z1 + r, y1); sh.quadraticCurveTo(-z1, y1, -z1, y1 - r); sh.lineTo(-z1, y0 + r); sh.quadraticCurveTo(-z1, y0, -z1 + r, y0);
+		const geo = new THREE.ExtrudeGeometry(sh, { depth: SEC - .8, bevelEnabled: false, curveSegments: 10 }); geo.rotateY(Math.PI / 2); geo.translate(-(SEC - .8) / 2, 0, 0);
+		const m = new THREE.Mesh(geo, M); m.castShadow = m.receiveShadow = true; g.add(m);
+		const slot = box(SEC - .8, 12, 1, new THREE.MeshStandardMaterial({ color: 0x050506, roughness: .9 })); slot.position.z = 46.2; g.add(slot);
+		const hl = box(SEC - .8, .8, .6, new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: .3, metalness: .5 })); hl.position.set(0, 15, 46.3); g.add(hl);
+	} else if (slim && id === "lin") {
+		g.add(box(SEC - .6, 12, 8, M));
+	} else if (slim && id === "spine") {
+		g.add(box(SEC - .6, 20, 20, M));
+	} else if (slim && (id === "endL" || id === "endR")) {
+		const big = id === "endL", w = big ? 64 : 24, h = big ? 80 : 44, dz = big ? 50 : 40, r = big ? 16 : 10;
+		const geo = new THREE.ExtrudeGeometry(roundedRect(w, h, r), { depth: dz - 4, bevelEnabled: true, bevelThickness: 2, bevelSize: 2, bevelSegments: 4, curveSegments: 12 });
+		const m = new THREE.Mesh(geo, M); m.castShadow = true; m.position.z = 2; g.add(m);
+		const dot = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), material("dot")); dot.position.set(0, big ? 10 : 0, dz + 1); g.add(dot);
+	} else if (slim && id === "carriage") {
+		const blk = box(45, 27, 13, material("steel")); blk.position.z = 37.5; g.add(blk);
+		const pl = box(80, 34, 6, M); pl.position.z = 49; g.add(pl);
+		const clamp = box(20, 8, 10, material("nylon")); clamp.position.set(0, 17, 30); g.add(clamp);
+	} else if (slim && id === "motor") {
+		const b = box(42, 40, 42, M); b.position.y = -22; g.add(b);
+		const sh = cyl(2.5, 16, material("steel"), 12); sh.position.y = 6; g.add(sh);
+		const pu = cyl(6.4, 8, material("steel")); pu.position.y = 13; g.add(pu);
+	} else if (slim && id === "belt") {
+		const x0 = -D.L / 2 - 32, x1 = D.L / 2 + 12;
+		for (const z of [-6.4, 6.4]) { const st = box(x1 - x0, 6, 1.6, M); st.position.set((x0 + x1) / 2, 0, z); g.add(st); }
+	} else if (slim && id === "brk") {
+		g.add(box(40, 40, 8, M));
+	} else if (slim && id === "join") {
+		g.add(box(80, 20, 3, M));
+	} else if (id === "rail") {
+		g.add(box(SEC - .6, 40, 20, M));
+		const slotM = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .8 });
+		for (const y of [-10, 10]) { const s = box(SEC - .6, 6.2, 1, slotM); s.position.set(0, y, 10.2); g.add(s); }
+		for (const y of [-20.3, 20.3]) { const v = box(SEC - .6, .8, 9, slotM); v.position.y = y; g.add(v); }
+	} else if (id === "join") {
+		g.add(box(80, 40, 3, M));
+	} else if (id === "brk") {
+		const a = box(40, 70, 6, M); a.position.z = -12; g.add(a);
+		const b = box(40, 8, 24, M); b.position.set(0, -24, 0); g.add(b);
+		const c = box(40, 8, 24, M); c.position.set(0, 24, 0); g.add(c);
+	} else if (id === "endL" || id === "endR") {
+		const pl = box(8, 96, 80, material("nylon")); g.add(pl);
+		if (id === "endR") { const idl = cyl(7, 8, material("steel")); idl.rotation.x = Math.PI / 2; idl.position.set(-14 * 0 - 12, 32, 0); g.add(idl); }
+	} else if (id === "carriage") {
+		const pl = box(110, 96, 6, M); pl.position.z = 23; g.add(pl);
+		const wm = material("wheel"), sm = material("steel");
+		for (const sx of [-38, 38]) for (const sy of [-1, 1]) {
+			const w = cyl(12, 10, wm); w.rotation.x = Math.PI / 2; w.position.set(sx, sy * 32, 0); g.add(w);
+			const ax = cyl(2.5, 26, sm, 10); ax.rotation.x = Math.PI / 2; ax.position.set(sx, sy * 32, 12); g.add(ax);
+		}
+		const clamp = box(30, 10, 14, material("nylon")); clamp.position.set(0, 40, 0); g.add(clamp);
+	} else if (id === "motor") {
+		const b = box(42, 42, 40, M); g.add(b);
+		const cap = box(42.4, 42.4, 6, material("steel")); cap.position.z = 22; g.add(cap);
+		const sh = cyl(2.5, 40, material("steel"), 12); sh.rotation.x = Math.PI / 2; sh.position.z = -38; g.add(sh);
+		const pu = cyl(6.4, 8, material("steel")); pu.rotation.x = Math.PI / 2; pu.position.set(0, 0, -36); g.add(pu);
+	} else if (id === "belt") {
+		const x0 = -D.L / 2 - 40, x1 = D.L / 2 + 12;
+		for (const y of [-6.4, 6.4]) { const s = box(x1 - x0, 1.6, 6, M); s.position.set((x0 + x1) / 2, y, 0); g.add(s); }
+	} else if (id === "switch") {
+		g.add(box(20, 10, 6, M));
+	} else if (id === "chain") {
+		// drawn each frame from the fixed end to the carriage (see updateChain)
+	} else if (id === "board") {
+		const bx = box(96, 66, 22, material("nylon")); g.add(bx);
+		const pcb = box(85, 56, 1.6, M); pcb.position.z = 11.5; g.add(pcb);
+	} else if (id === "shell") {
+		const G = r1Geometry();
+		for (const geo of [G.body, G.back]) { const o = new THREE.Mesh(geo, M); o.castShadow = o.receiveShadow = true; g.add(o); }
+		g.add(new THREE.Mesh(G.groove, new THREE.MeshStandardMaterial({ color: 0x020202, roughness: .8 })));
+		g.add(new THREE.Mesh(G.seam, new THREE.MeshStandardMaterial({ color: 0x020202, roughness: .9 })));
+		shellDetails(g, d);
+	} else if (id === "face") {
+		// the glass: the domed front inside the parting line, straight from the V7 model
+		const G = r1Geometry(), gm = M.clone(); gm.color.setHex(0xffffff); gm.vertexColors = true;
+		const glass = new THREE.Mesh(G.glass, gm); glass.castShadow = true; g.add(glass);
+		g.add(new THREE.Mesh(G.skirt, M));
+		for (const [x, y, r] of OPENINGS) { if (Math.abs(x) === 98) continue; g.add(onFace(r >= 2 ? lensAssembly(r, openingKind(x, y, d)) : lensDot(r), x, y, r >= 2 ? .6 : .55)); }
+	} else if (id === "windows") {
+		for (const s of [-1, 1]) {
+			const cx = camSpot(s, d.camAngle).x;
+			g.add(onFace(lensAssembly(4.6, "cam"), cx, 7, .6));
+			// foam ring behind the glass, pressed around the lens
+			g.add(onFace(new THREE.Mesh(new THREE.TorusGeometry(7.2, 1.1, 8, 32), new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 1 })), cx, 7, -2.4));
+			// two 850 nm night lights in their own windows beside it
+			{ const k = KM(); g.add(onFace(bx(10, 25, 1.2, material("pcb")), cx - s * 15, 7, -4.2)); for (const y of [15, -1]) g.add(onFace(cz(1.9, 2.4, k.ledR), cx - s * 15, y, -2.6)); }
+			for (const y of [15, -1]) { const ir = new THREE.Mesh(new THREE.CircleGeometry(2.3, 20), new THREE.MeshStandardMaterial({ color: 0x2a0a0a, emissive: 0x5a0d0d, emissiveIntensity: .35, roughness: .3 })); g.add(onFace(ir, cx - s * 15, y, .25)); g.add(onFace(new THREE.Mesh(new THREE.TorusGeometry(2.8, .35, 6, 20), new THREE.MeshStandardMaterial({ color: 0x3c3c42, metalness: .7, roughness: .3 })), cx - s * 15, y, .3)); }
+		}
+		{
+			const k = KM();
+			const rb = new THREE.Mesh(new THREE.RingGeometry(6.4, 10.5, 32), new THREE.MeshStandardMaterial({ color: 0x2d5a36, roughness: .5, side: THREE.DoubleSide })); g.add(onFace(rb, 0, -22.5, -2.4));
+			for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.add(onFace(bx(1.6, 1.6, .9, k.white), Math.cos(a) * 8.4, -22.5 + Math.sin(a) * 8.4, -1.9)); }
+			g.add(onFace(bx(5, 5, 1.2, k.chip), 0, 3.8, -2.2));
+			if (d.cams === "full") for (const [x, y] of [[MID_CAMS[0][0], MID_CAMS[0][1]], [MID_CAMS[1][0], MID_CAMS[1][1]], TOP_CAM]) g.add(onFace(new THREE.Mesh(new THREE.TorusGeometry(6.2, 1, 8, 28), k.foam), x, y, -2.4));
+		}
+	} else if (id === "status") {
+		const ring = new THREE.Mesh(new THREE.TorusGeometry(5.4, 1.15, 12, 48), new THREE.MeshStandardMaterial({ color: 0x1e8fe8, emissive: 0x1e8fe8, emissiveIntensity: .75, roughness: .3 }));
+		g.add(onFace(ring, 0, -22.5, .8)); ring.userData.anim = "breathe"; ANIM.push(ring);
+		// a bright arc that sweeps round the ring while it watches
+		const sweep = new THREE.Mesh(new THREE.TorusGeometry(5.4, 1.35, 10, 24, Math.PI / 2.5), new THREE.MeshBasicMaterial({ color: 0xbfe6ff }));
+		const sg = onFace(new THREE.Group(), 0, -22.5, 1.1); sg.add(sweep); g.add(sg); sweep.userData.anim = "spin"; ANIM.push(sweep);
+		g.add(onFace(lensAssembly(3.7, d.cams === "pilot" ? "sensor" : "zoom"), 0, -22.5, .6));
+		// small wordmark printed in the glass's dark border
+		{ const c = document.createElement("canvas"); c.width = 512; c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#6a6e76"; x.font = "500 40px 'IBM Plex Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("O R B S U R V", 256, 34);
+		  const wm = new THREE.Mesh(new THREE.PlaneGeometry(34, 4.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); g.add(onFace(wm, 0, -(OUTL.hh - GL_IN) + 2.6, .12)); }
+		[-77.5, 77.5].forEach((x, i) => { const led = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe8952e, emissive: 0xe8952e, emissiveIntensity: .8, roughness: .3 })); g.add(onFace(led, x, -33.4, .3)); led.userData.anim = "blink"; led.userData.k = i; ANIM.push(led); });
+	} else if (id === "cam") {
+		g.add(camModule(M, -9));
+	} else if (id === "camC") {
+		// the camera rides a small bracket that nods up and down on the tilt motor's shaft
+		const tg = new THREE.Group(); g.add(tg);
+		tg.add(camModule(M, -7.5, 4.5));
+		const br = box(4, 12, 8, material("nylon")); br.position.set(-14.5, 0, -7); tg.add(br);
+		tg.userData.anim = "tilt"; ANIM.push(tg);
+	} else if (id === "camD") {
+		const t = new THREE.Group(); t.rotation.x = Math.PI / 2; g.add(t);
+		t.add(camModule(M, -9));
+	} else if (id === "camM" || id === "camT") {
+		const t = new THREE.Group(); if (id === "camT") t.rotation.x = -.2; t.add(camModule(M, -7, 4.4)); g.add(t);
+	} else if (id === "camarray" || id === "camarray2") {
+		const k = KM();
+		g.add(box(65, 55, 1.6, M));
+		for (let i = 0; i < 4; i++) { g.add(bx(13, 3.5, 2, k.white, -24 + i * 16, -25, 1.8)); g.add(bx(11, 1.2, 2.4, k.black, -24 + i * 16, -23.8, 1.8)); }
+		g.add(bx(11, 11, 1.4, k.chip, 0, 4, 1.5)); g.add(bx(6, 6, 1, k.chip, 16, 8, 1.3)); g.add(bx(18, 3.5, 2, k.white, 22, 25, 1.8));
+		for (const [x, y] of [[-29, -24], [29, -24], [-29, 24], [29, 24]]) g.add(cz(1.4, 1.7, k.gold, x, y, 0));
+		if (id === "camarray") for (const [x, y] of [[-29, -24], [29, -24], [-29, 24], [29, 24]]) g.add(cz(1.6, 4.9, k.brass, x, y, 3.25));
+	} else if (id === "tilt") {
+		const body = cyl(14, 19, M, 32); body.rotation.z = Math.PI / 2; g.add(body);
+		const cap = box(12, 10, 8, new THREE.MeshStandardMaterial({ color: 0x2f5fb0, roughness: .6 })); cap.position.set(0, 0, -15); g.add(cap);
+		const ear = box(3, 30, 5, material("steel")); ear.position.set(-9, 0, -8); g.add(ear);
+		const shaft = cyl(2.5, 14, material("steel"), 16); shaft.rotation.z = Math.PI / 2; shaft.position.x = 15; g.add(shaft);
+	} else if (id === "uln") {
+		const k = KM();
+		g.add(box(35, 32, 1.6, M));
+		g.add(bx(20, 7, 4, k.chip, 0, 2, 2.8));
+		for (let i = 0; i < 4; i++) g.add(cz(1.5, 2.4, k.ledR, -9 + i * 6, 9, 2));
+		g.add(bx(13, 5.5, 6, k.white, 0, -13, 3.8)); g.add(bx(4, 15, 8, k.black, -15, -2, 4.8));
+		for (let i = 0; i < 6; i++) g.add(bx(.6, .6, 1.5, k.gold, -15, -8 + i * 2.5, 9.5));
+	} else if (id === "shutter") {
+		for (const y of [-3, 3]) { const r = cyl(1, 62, material("steel"), 10); r.rotation.z = Math.PI / 2; r.position.y = y; g.add(r); }
+		const scr = cyl(1.6, 44, new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: .7, roughness: .35 }), 12); scr.rotation.z = Math.PI / 2; scr.position.set(6, 0, -3); g.add(scr);
+		const mot = cyl(6, 10, material("motor"), 20); mot.rotation.z = Math.PI / 2; mot.position.set(33, 0, -3); g.add(mot);
+		// the cover sits open, to the left of the centre camera; it slides right to block it
+		const car = box(10, 9, 4, material("nylon")); car.position.set(-13, 0, 0); g.add(car);
+		const arm = box(3, 10, 1.2, material("nylon")); arm.position.set(-13, -7, 1.6); g.add(arm);
+		const cover = box(10, 10, .6, new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .8 })); cover.position.set(-13, -14.5, 1.2); g.add(cover);
+	} else if (id === "clamp") {
+		g.add(box(12, 8, 5, M));
+	} else if (id === "pi") {
+		const k = KM(), t = .8;
+		g.add(box(85, 56, 1.6, M));
+		g.add(bx(15, 15, 1.4, k.silver, -13, -3, t + .7));                       // SoC under its metal lid
+		g.add(bx(14, 10, 1, k.chip, -11, 10, t + .5)); g.add(bx(12, 13, 1.6, k.silver, -32, 13, t + .8));   // RAM, wireless can
+		g.add(bx(8, 8, 1, k.chip, 5, 9, t + .5)); g.add(bx(5.5, 3, 5.5, k.white, 13.5, 23, t + 2.75));   // I/O chip, fan header
+		g.add(bx(51, 5, 8.5, k.black, -6, 24.5, t + 4.25));                     // 40-pin header
+		for (let i = 0; i < 20; i++) for (const yy of [23.2, 25.8]) g.add(bx(.64, .64, 3, k.gold, -30 + i * 2.54, yy, t + 9.8));
+		g.add(bx(17, 16, 13.5, k.silver, 33.5, -18, t + 6.75));                 // Ethernet
+		g.add(bx(17, 13.5, 15.6, k.silver, 33.5, -1.5, t + 7.8));               // USB 3 stack
+		g.add(bx(17, 13.5, 15.6, k.silver, 33.5, 15, t + 7.8));                 // USB 2 stack
+		g.add(bx(9, 7.4, 3.2, k.silver, -31, -24.5, t + 1.6));                  // USB-C power
+		for (const x of [-17, -4]) g.add(bx(7, 6, 3, k.silver, x, -24.5, t + 1.5));   // micro HDMI ×2
+		for (const x of [9, 14.5]) { g.add(bx(3.5, 17, 2.4, k.white, x, -12, t + 1.2)); g.add(bx(3.5, 17, .6, k.black, x, -12, t + 2.6)); }   // camera ports
+		g.add(bx(3.5, 13, 2.2, k.white, -40, -8, t + 1.1));                     // PCIe ribbon socket
+		g.add(bx(12, 11, 1.4, k.silver, -37, 0, -1.5));                         // card socket (underneath)
+		for (const [x, y] of [[-39, -24.5], [19, -24.5], [-39, 24.5], [19, 24.5]]) g.add(cz(2.6, 4, k.brass, x, y, -2));
+		for (const [x, y] of [[-39, -24.5], [19, -24.5], [-39, 24.5], [19, 24.5]]) g.add(cz(2.9, .3, k.gold, x, y, t + .1));
+	} else if (id === "hat") {
+		const k = KM();
+		g.add(box(65, 56, 1.6, M));
+		g.add(bx(14, 14, 1.6, k.chip, 4, 0, 1.6)); g.add(bx(10, 10, .3, k.silver, 4, 0, 2.5));   // AI chip
+		for (let i = 0; i < 6; i++) g.add(bx(2, 1.2, .8, k.cap, -14 + i * 3, -14, 1.2));
+		g.add(bx(51, 5, 16, k.black, 0, 24.5, -8));                         // stacking header down to the Pi
+		for (const [x, y] of [[-29, -24.5], [29, -24.5], [-29, 24.5], [29, 24.5]]) g.add(cz(2.6, 16, k.brass, x, y, -8));
+		g.add(ribbon([[-32, 0, 0], [-36, 0, -7], [-32, 0, -16]], 13, k.amber));   // PCIe ribbon to the Pi
+	} else if (id === "bosses") {
+		const k = KM();
+		for (const [x, y] of [[-104, -34], [104, -34], [-104, 34], [104, 34]]) { const h = Math.max(6, frontZ(x, y) - 3); g.add(cz(3.6, h, M, x, y, h / 2)); g.add(cz(2.1, 4, k.brass, x, y, 2.2)); }
+		for (const x of [-45, 45]) { g.add(cz(5, 3, M, x, 0, 1.5)); g.add(cz(2.8, 3.2, k.brass, x, 0, 1.6)); }
+	} else if (id === "speaker") {
+		const k = KM(), sp = new THREE.Group();
+		sp.add(cyl(7, 3.2, k.black, 24)); const cone = cyl(5.6, .4, k.white, 24); cone.position.y = -1.7; sp.add(cone); const mag = cyl(3.5, 2.5, k.silver, 16); mag.position.y = 2.6; sp.add(mag);
+		g.add(sp);
+	} else if (id === "cabling") {
+		const k = KM(), full = d.cams === "full", next = d.cams !== "pilot";
+		const L = camSpot(-1, d.camAngle), Rr = camSpot(1, d.camAngle), lz = L.z - 9, rz = Rr.z - 9;
+		if (!next) {
+			// pilot: the two side cameras straight to the Pi's two camera ports
+			g.add(ribbon([[L.x + 4, -5, lz - 1], [-70, -8, 16], [0, -6, 16], [40, -14, 15], [piPt(9, -12, 3)[0], -14, 7.5]], 8, k.ffc));
+			g.add(ribbon([[Rr.x - 4, -5, rz - 1], [92, -31, 9], [70, -31, 8], [piPt(14.5, -12, 3)[0], -28, 7], [piPt(14.5, -12, 3)[0], -16, 7.5]], 8, k.ffc));
+		} else {
+			// four or seven cameras into the camera board(s), and the camera board into the Pi
+			const ax = (i) => ARR_AT[0] - 24 + i * 16, ay = ARR_AT[1] - 25;
+			g.add(ribbon([[L.x + 4, -5, lz - 1], [-90, -9, 8], [ax(0), ay - 4, 5], [ax(0), ay + .5, 5.2]], 8, k.ffc));
+			g.add(ribbon([[0, -35, frontZ(0, -22.5) - 14], [-6, -38, 12], [-12, -30, 3.2], [ax(3), ay - 6, 3.4], [ax(3), ay + .5, 5]], 8, k.ffc));
+			g.add(ribbon([[0, -37, 12.5], [-8, -36, 3.2], [ax(2), -20, 3.2], [ax(2), ay + .5, 5]], 8, k.ffc));
+			g.add(ribbon([[Rr.x - 4, -5, rz - 1], [92, -33, 8], [10, -40, 4.5], [-14, -40, 3.4], [ax(1), -30, 3.4], [ax(1), ay + .5, 5]], 8, k.ffc));
+			if (full) {
+				const az = ARR2_AT[2] + 2;
+				g.add(ribbon([[MID_CAMS[0][0], -12, frontZ(-51, -23) - 10], [-50, -6, 14], [ax(1), ay - 2, az], [ax(1), ay + .5, az]], 8, k.ffc));
+				g.add(ribbon([[MID_CAMS[1][0], -12, frontZ(51, -23) - 10], [30, -2, 24], [-6, 4, 24], [ax(3) + 2, ay - 2, az + 2], [ax(3), ay + .5, az]], 8, k.ffc));
+				g.add(ribbon([[0, 15, frontZ(0, 27) - 11], [-6, 8, 20], [ax(2), ay - 2, az + 1], [ax(2), ay + .5, az]], 8, k.ffc));
+			}
+			g.add(ribbon([[ARR_AT[0] + 22, ARR_AT[1] + 25, 5], [0, 32, 16], [30, 10, 16], [piPt(9, -12, 3)[0], -12, 9], [piPt(9, -12, 3)[0], -14, 7.5]], 8, k.ffc));
+			if (full) g.add(ribbon([[ARR_AT[0] + 22, ARR_AT[1] + 25, 11.5], [4, 36, 16.5], [34, 12, 16.5], [piPt(14.5, -12, 3)[0], -12, 9], [piPt(14.5, -12, 3)[0], -14, 7.5]], 8, k.ffc));
+			// tilt motor lead to its driver, driver to the Pi's header
+			g.add(wire([[-27, -22.5, 4], [-40, -5, 3.5], [ULN_AT[0] - 10, ULN_AT[1] - 22, 8], [ULN_AT[0], ULN_AT[1] - 15, ULN_AT[2] + 3]], .8, k.red));
+			g.add(wire([[ULN_AT[0] - 15, ULN_AT[1] + 4, ULN_AT[2] + 9], [-40, 40, 20], [0, 34, 18], [piPt(-20, 24.5, 9)[0], 26, 14]], .6, k.wireBlk));
+		}
+		// 24 V in: grommet to the converter; 5 V out: converter to the Pi's USB-C
+		g.add(wire([[-5, -22, 1], [-30, -42, 3], [BUCK_AT[0] - 19, BUCK_AT[1], 13]], .9, k.red));
+		g.add(wire([[-3, -22, 1], [-28, -44, 3], [BUCK_AT[0] - 19, BUCK_AT[1] + 2.4, 13]], .9, k.wireBlk));
+		g.add(wire([[BUCK_AT[0] + 19, BUCK_AT[1] - 2, 13], [-40, -40, 3], [0, -44, 3], [piPt(-31, -24.5, 2)[0], -32, 4], [piPt(-31, -24.5, 2)[0], -26, 5.5]], .9, k.red));
+		g.add(wire([[BUCK_AT[0] + 19, BUCK_AT[1] + 2.4, 13], [-40, -38, 2.6], [0, -42, 2.6], [piPt(-31, -24.5, 2)[0] + 2, -32, 4], [piPt(-31, -24.5, 2)[0] + 2, -26, 5.5]], .9, k.wireBlk));
+	} else if (id === "standoffs") {
+		for (const x of [-45, 45]) { const c = cyl(5, STANDOFF, M); c.rotation.x = Math.PI / 2; c.position.x = x; g.add(c); }
+	} else if (id === "cooler") {
+		// active cooler: 63.5 × 42.5 footprint, 13.7 mm tall above the board (Pi-local coords, board top at z .8)
+		const k = KM(), cx = -10, cy = 1, b0 = .8;
+		g.add(bx(63.5, 42.5, 2, k.fin, cx, cy, b0 + 4));
+		for (let i = 0; i < 14; i++) g.add(bx(.9, 42.5, 8.7, k.fin, cx - 31 + i * 2.35, cy, b0 + 5 + 4.35));
+		g.add(bx(30, 30, 8.6, k.fan, cx + 14, cy, b0 + 5 + 4.3)); g.add(cz(11.5, 8.8, k.black, cx + 14, cy, b0 + 5 + 4.3, 28)); g.add(cz(4.5, 9, k.fan, cx + 14, cy, b0 + 5 + 4.3));
+		for (let i = 0; i < 11; i++) { const bl = bx(.6, 6.5, 8.6, k.fin, 0, 0, 0), a = i / 11 * Math.PI * 2; bl.position.set(cx + 14 + Math.cos(a) * 7.8, cy + Math.sin(a) * 7.8, b0 + 9.3); bl.rotation.z = a + .5; g.add(bl); }
+		for (const [x, y] of [[-35.5, -19], [15.5, 19]]) g.add(cz(1.8, 14, k.white, x, y, b0 + 6.6));   // push pins
+	} else if (id === "buck") {
+		const k = KM();
+		g.add(box(45, 25, 1.6, M));
+		g.add(bx(12, 12, 7, k.ferrite, 3, 2, 4.3));
+		for (const [x, y] of [[-10, 6], [14, -6]]) { g.add(cz(4, 8, k.cap, x, y, 4.8, 18)); g.add(cz(4, .3, k.capTop, x, y, 8.9, 18)); }
+		g.add(bx(5, 5, 1.4, k.chip, -9, -6, 1.5));
+		for (const x of [-19, 19]) { g.add(bx(6, 10, 9, k.term, x, 0, 5.3)); g.add(cz(1.2, 1.4, k.silver, x, -2, 10.3)); g.add(cz(1.2, 1.4, k.silver, x, 2.4, 10.3)); }
+	} else if (id === "sd" || id === "wiring") {
+		g.add(box(4, 4, 4, M));
+	}
+	if (p.yaw) g.rotation.y = p.yaw;
+	return g;
+}
+
+function buildUnit(d) {
+	const root = new THREE.Group(), parts = partList(d), byId = new Map();
+	for (const p of parts) {
+		const g = partGeometry(p, d);
+		g.position.set(...p.pos);
+		g.userData.part = p;
+		g.userData.home = g.position.clone();
+		if (p.hidden) g.visible = false;
+		root.add(g);
+		byId.set(p.id, g);
+	}
+	return { root, parts, byId };
+}
+
+/* ================= CAD page ================= */
+const $ = (id) => document.getElementById(id);
+const CAD = { sel: null, xray: false, dims: false, fov: false, slide: true, explode: 0, built: null, calc: null, x: 0, dir: 1, wait: 0 };
+const cadCanvas = $("cadgl");
+const cadR = new THREE.WebGLRenderer({ canvas: cadCanvas, antialias: true, alpha: true });
+cadR.setPixelRatio(Math.min(2, devicePixelRatio));
+cadR.shadowMap.enabled = true; cadR.shadowMap.type = THREE.PCFSoftShadowMap;
+const cadScene = new THREE.Scene();
+const cadCam = new THREE.PerspectiveCamera(32, 1, 1, 20000);
+const cadOrbit = new THREE.OrbitControls(cadCam, cadCanvas);
+cadOrbit.enableDamping = true; cadOrbit.dampingFactor = .08;
+cadOrbit.addEventListener("start", () => { cadOrbit.autoRotate = false; });
+{
+	if (THREE.RoomEnvironment) { const pm = new THREE.PMREMGenerator(cadR); cadScene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; }
+	cadScene.add(new THREE.HemisphereLight(0xffffff, 0xb9b8b4, .5));
+	const sun = new THREE.DirectionalLight(0xffffff, .9); sun.position.set(500, 900, 900); sun.castShadow = true;
+	sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1800, right: 1800, top: 900, bottom: -300, near: 10, far: 3000 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .6;
+	cadScene.add(sun);
+	const fill = new THREE.DirectionalLight(0xffffff, .35); fill.position.set(-400, 200, 600); cadScene.add(fill);
+	const floor = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), new THREE.ShadowMaterial({ opacity: .14 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; cadScene.add(floor);
+}
+// a piece of wall behind the rail
+const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xd8d7d3, roughness: .95 }));
+wallMesh.receiveShadow = true; cadScene.add(wallMesh);
+// view cones of the two cameras (fans on a plane at the shell's height)
+const fovGroup = new THREE.Group(); cadScene.add(fovGroup);
+function fan(a0, a1, r, color, op) {
+	const s = new THREE.Shape(); s.moveTo(0, 0);
+	for (let i = 0; i <= 24; i++) { const a = a0 + (a1 - a0) * i / 24; s.lineTo(Math.sin(a) * r, Math.cos(a) * r); }
+	s.lineTo(0, 0);
+	const g = new THREE.ShapeGeometry(s); g.rotateX(Math.PI / 2);   // shape y → +z (out from the wall)
+	return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
+}
+function buildFov() {
+	fovGroup.clear(); fovOp = -1;
+	if (!CAD.fov) return;
+	const R = 900, f = design.fov * Math.PI / 180, a = design.camAngle * Math.PI / 180;
+	for (const s of [-1, 1]) {
+		const c = camSpot(s, design.camAngle);
+		const m = fan(s * a - f / 2, s * a + f / 2, R, 0x3ea6e6, .13); m.position.set(c.x, 0, c.z + SHELL_Z); m.userData.cam = s; fovGroup.add(m);
+		const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.sin(s * a) * R, 0, Math.cos(s * a) * R)]), new THREE.LineDashedMaterial({ color: 0x3ea6e6, dashSize: 14, gapSize: 10 }));
+		edge.computeLineDistances(); edge.position.copy(m.position); fovGroup.add(edge);
+	}
+	if (design.fov - 2 * design.camAngle < 0) {   // the blind wedge straight ahead
+		const gap = fan(-(a - f / 2), a - f / 2, 900, 0xb8402f, .16); gap.position.set(0, 0, SHELL.d + SHELL_Z); fovGroup.add(gap);
+	}
+}
+const cadViews = () => {
+	const L = derive(design).L, far = Math.max(1500, L * 1.1);
+	return { iso: [far * .55, far * .45, far * .85], front: [0, RAIL_Y - 40, far * 1.05], top: [0, far * 1.2, 300.01], side: [far, RAIL_Y, 300], close: [260, 160, 520], cam: [300, 120, 480] };
+};
+let cadViewName = "iso";
+// Camera: the unit on its own, off the track, turning slowly so the front, edges and back all come round
+function applySolo() {
+	if (!CAD.built) return;
+	CAD.built.root.traverse((o) => { const p = o.userData && o.userData.part; if (p) o.visible = !CAD.solo || !!p.local; });
+	wallMesh.visible = !CAD.solo; fovGroup.visible = !CAD.solo; dimGroup.visible = !CAD.solo;
+	dimLabels.forEach((l) => { if (l.el) l.el.style.display = CAD.solo ? "none" : ""; });
+}
+function setCadView(v) {
+	const solo = v === "cam";
+	if (solo !== !!CAD.solo) {
+		CAD.solo = solo; cadOrbit.autoRotate = solo; cadOrbit.autoRotateSpeed = 1.6;
+		if (solo) { CAD.x = 0; applyExplode(); }
+		applySolo();
+	}
+	cadViewName = v;
+	const p = cadViews()[v], k = Math.max(1, 1.05 / (cadCam.aspect || 1));
+	const tgt = v === "cam" ? [0, SHELL.top - SHELL.h / 2, SHELL_Z + 20] : v === "close" ? [CAD.x, SHELL.top - SHELL.h / 2, SHELL_Z + 30] : [0, v === "top" ? 0 : RAIL_Y - 50, v === "top" ? 300 : 40];
+	cadCam.position.set(tgt[0] + (p[0] - tgt[0]) * k, tgt[1] + (p[1] - tgt[1]) * k, tgt[2] + (p[2] - tgt[2]) * k);
+	if (v === "cam") cadOrbit.target.set(...tgt); else if (v === "close") cadOrbit.target.set(CAD.x, SHELL.top - SHELL.h / 2, SHELL_Z + 30); else cadOrbit.target.set(0, v === "top" ? 0 : RAIL_Y - 50, v === "top" ? 300 : 40);
+	cadOrbit.update();
+	document.querySelectorAll("#viewseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+}
+
+const dimGroup = new THREE.Group(); cadScene.add(dimGroup);
+const dimLabels = [];
+function buildCad() {
+	if (CAD.built) { cadScene.remove(CAD.built.root); CAD.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+	CAD.built = buildUnit(design);
+	cadScene.add(CAD.built.root);
+	if (CAD.solo) setTimeout(applySolo, 0);
+	setTimeout(buildXLabels, 0);
+	CAD.calc = computeDesign(design);
+	const L = CAD.calc.D.L;
+	wallMesh.scale.set(L + 900, 520, 6); wallMesh.position.set(-200, 260, -3);
+	CAD.x = Math.max(-CAD.calc.D.travel / 2, Math.min(CAD.calc.D.travel / 2, CAD.x));
+	applyExplode(); applyXray(); highlight(); buildDims(); buildFov();
+	if (typeof camUI === "function" && $("aimr")) camUI();
+}
+// the carriage, the shell and what rides with them move together
+function applyExplode() {
+	const k = CAD.explode;
+	for (const g of CAD.built.byId.values()) {
+		const p = g.userData.part, e = p.explode;
+		const dx = p.slides === true ? CAD.x : 0, kk = STORY && !p.local ? 0 : k;
+		g.position.copy(g.userData.home).add(new THREE.Vector3(e[0] * kk + dx, e[1] * kk, e[2] * kk));
+	}
+	fovGroup.position.set(CAD.x, SHELL.top - SHELL.h / 2, 0);
+	updateChain();
+}
+// the drag chain: links from the fixed point at the motor end to the carriage, folding back in a U
+function updateChain() {
+	const g = CAD.built && CAD.built.byId.get("chain"); if (!g) return;
+	g.traverse((o) => { if (o !== g && o.geometry) o.geometry.dispose(); }); g.clear();
+	const D = CAD.calc.D, k = CAD.explode, M = material("nylon");
+	if (design.track === "slim") {
+		const fixX = -D.L / 2 + 40, carX = CAD.x, mid = (fixX + carX) / 2;
+		for (let x = fixX; x <= mid; x += 11) { const l = box(10, 6, 10, M); l.position.set(x, 0, -6); g.add(l); }
+		for (let x = carX; x >= mid; x -= 11) { const l = box(10, 6, 10, M); l.position.set(x, 0, 6); g.add(l); }
+		const bend = new THREE.Mesh(new THREE.TorusGeometry(6, 3, 6, 12, Math.PI), M); bend.position.set(mid, 0, 0); bend.rotation.x = Math.PI / 2; bend.rotation.z = carX > fixX ? -Math.PI / 2 : Math.PI / 2; g.add(bend);
+		g.position.set(0, RAIL_Y - 16 - 60 * k, 18);
+		return;
+	}
+	const fixX = -D.L / 2 + 60, carX = CAD.x, topY = 0, low = -14;
+	const lower = [], upper = [];
+	const mid = (fixX + carX) / 2;
+	for (let x = fixX; x <= mid; x += 16) lower.push(x);
+	for (let x = carX; x >= mid; x -= 16) upper.push(x);
+	for (const x of lower) { const l = box(15, 12, 20, M); l.position.set(x, low, 0); g.add(l); }
+	for (const x of upper) { const l = box(15, 12, 20, M); l.position.set(x, topY + 14, 0); g.add(l); }
+	const bend = new THREE.Mesh(new THREE.TorusGeometry(14, 6, 8, 14, Math.PI), M); bend.position.set(mid, 0, 0); bend.rotation.z = Math.PI / 2 * (carX > fixX ? -1 : 1); g.add(bend);
+	g.position.set(0, RAIL_Y + 62 + 70 * k, RAIL_Z);
+}
+function applyXray() {
+	for (const g of CAD.built.byId.values()) {
+		const outer = ["shell", "face", "status"].includes(g.userData.part.id);
+		const a = outer ? (STORY ? CAD.xrayAmt || 0 : CAD.xray ? 1 : 0) : 0;
+		g.traverse((o) => { if (o.isMesh) { const m = o.material; if (m.userData.t0 == null) m.userData.t0 = { t: m.transparent, dw: m.depthWrite, o: m.opacity }; const t0 = m.userData.t0, x = a > .001; m.transparent = x || t0.t; m.opacity = t0.o + (Math.min(.14, t0.o) - t0.o) * a; m.depthWrite = x ? false : t0.dw; o.castShadow = a < .5 && !t0.t; } });
+	}
+}
+// X-ray labels: each part inside, with what it's made of; labels that would overlap are skipped
+const xLabels = [];
+function buildXLabels() {
+	for (const l of xLabels) l.el.remove(); xLabels.length = 0;
+	if (!CAD.xray || !CAD.built) return;
+	const order = ["pi", "hat", "cooler", "camL", "camR", "camC", "camD", "camML", "camMR", "camT", "camarray", "buck", "tilt", "uln", "shutter", "speaker", "sd", "bosses", "cabling", "clamp"];
+	const list = [...CAD.built.byId.values()].filter((g) => order.includes(g.userData.part.id) && g.visible).sort((a, b) => order.indexOf(a.userData.part.id) - order.indexOf(b.userData.part.id));
+	for (const g of list) { const p = g.userData.part, el = document.createElement("div"); el.className = "xlbl"; el.innerHTML = `<b>${p.name}</b><span>${p.mtl || MATS[p.mat].label}</span>`; $("dimlayer").appendChild(el); xLabels.push({ el, g }); }
+}
+function placeXLabels(r) {
+	const taken = [], v = new THREE.Vector3();
+	for (const l of xLabels) {
+		l.g.getWorldPosition(v); v.project(cadCam);
+		const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height;
+		const hide = v.z > 1 || CAD.page !== "cad" || taken.some(([a, b]) => Math.abs(a - x) < 150 && Math.abs(b - y) < 30);
+		l.el.hidden = hide; if (hide) continue;
+		taken.push([x, y]); l.el.style.left = `${x}px`; l.el.style.top = `${y}px`;
+	}
+}
+function highlight() {
+	for (const g of CAD.built.byId.values()) {
+		const p = g.userData.part, on = CAD.sel && (p.id === CAD.sel || (CAD.sel.endsWith("*") && p.many === CAD.sel.slice(0, -1)));
+		g.traverse((o) => { if (o.isMesh && o.material.emissive) { if (o.userData.e0 == null) { o.userData.e0 = o.material.emissive.getHex(); o.userData.ei0 = o.material.emissiveIntensity; } o.material.emissive.setHex(on ? 0xd9822b : o.userData.e0); o.material.emissiveIntensity = on ? .55 : o.userData.ei0; } });
+	}
+}
+function buildDims() {
+	dimGroup.clear();
+	for (const l of dimLabels) l.el.remove();
+	dimLabels.length = 0;
+	if (!CAD.dims) return;
+	const D = CAD.calc.D, mat = new THREE.LineBasicMaterial({ color: 0x161616 });
+	const line = (a, b, text, at, moving) => {
+		const grp = new THREE.Group();
+		grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]), mat));
+		for (const p of [a, b]) { const t = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: 0x161616 })); t.position.set(...p); grp.add(t); }
+		grp.userData.moving = moving; dimGroup.add(grp);
+		const el = document.createElement("div"); el.className = "dimlbl"; el.textContent = text; $("dimlayer").appendChild(el);
+		dimLabels.push({ el, p: new THREE.Vector3(...(at || a.map((v, i) => (v + b[i]) / 2))), moving });
+	};
+	const y0 = RAIL_Y + 120;
+	line([-D.L / 2, y0, RAIL_Z], [D.L / 2, y0, RAIL_Z], `rail ${D.L} mm`);
+	line([-D.travel / 2, y0 - 26, RAIL_Z + 60], [D.travel / 2, y0 - 26, RAIL_Z + 60], `travel ${D.travel.toFixed(0)} mm`);
+	const sy = SHELL.top - SHELL.h - 22;
+	line([-SHELL.w / 2, sy, SHELL.d + SHELL_Z], [SHELL.w / 2, sy, SHELL.d + SHELL_Z], "242 mm", null, true);
+	line([SHELL.w / 2 + 22, SHELL.top - SHELL.h, SHELL.d / 2 + SHELL_Z], [SHELL.w / 2 + 22, SHELL.top, SHELL.d / 2 + SHELL_Z], "102 mm", null, true);
+	line([-D.L / 2 - 60, 0, 0], [-D.L / 2 - 60, RAIL_Y, 0], `${RAIL_Y} mm here · ${design.height} m on site`, [-D.L / 2 - 60, RAIL_Y / 2, 0]);
+}
+function placeDims() {
+	const r = cadCanvas.getBoundingClientRect();
+	for (const g of dimGroup.children) g.position.x = g.userData.moving ? CAD.x : 0;
+	placeXLabels(r);
+	for (const l of dimLabels) { const v = l.p.clone(); if (l.moving) v.x += CAD.x; v.project(cadCam); l.el.hidden = v.z > 1 || CAD.page !== "cad"; l.el.style.left = `${r.left + (v.x + 1) / 2 * r.width}px`; l.el.style.top = `${r.top + (1 - v.y) / 2 * r.height}px`; }
+}
+// click a part on the model to highlight it
+{
+	const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+	let down = null;
+	cadCanvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+	cadCanvas.addEventListener("pointerup", (e) => {
+		if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+		const r = cadCanvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+		ray.setFromCamera(ndc, cadCam);
+		const hits = ray.intersectObject(CAD.built.root, true).filter((h) => !(CAD.xray && h.object.material.transparent));
+		let o = hits[0] && hits[0].object;
+		while (o && !o.userData.part) o = o.parent;
+		if (!o) CAD.sel = null; else { const p = o.userData.part; CAD.sel = p.many ? p.many + "*" : p.id; }
+		highlight();
+	});
+}
+document.querySelectorAll("#viewseg button").forEach((b) => b.addEventListener("click", () => setCadView(b.dataset.v)));
+// Pilot (2 cameras), Next version (4 cameras, tilt, privacy shutter) or Full (7 cameras)
+function setCams(v) {
+	design.cams = v; saveDesign(); buildCad(); siteDesignChanged(true); setCadView(cadViewName);
+	document.querySelectorAll("#verseg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cv === v)));
+}
+document.querySelectorAll("#verseg button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.cv === design.cams)); b.addEventListener("click", () => { if (design.cams !== b.dataset.cv) setCams(b.dataset.cv); }); });
+$("xray").addEventListener("click", (e) => { CAD.xray = !CAD.xray; e.currentTarget.setAttribute("aria-pressed", String(CAD.xray)); applyXray(); buildXLabels(); });
+$("dims").addEventListener("click", (e) => { CAD.dims = !CAD.dims; e.currentTarget.setAttribute("aria-pressed", String(CAD.dims)); buildDims(); });
+$("fov").addEventListener("click", (e) => { CAD.fov = !CAD.fov; e.currentTarget.setAttribute("aria-pressed", String(CAD.fov)); buildFov(); applyExplode(); });
+$("explode").addEventListener("input", (e) => { CAD.explode = +e.target.value / 100 * 1.4; applyExplode(); });
+function cadFrame(dt) {
+	const w = cadCanvas.clientWidth, h = cadCanvas.clientHeight;
+	if (cadCanvas.width !== Math.round(w * cadR.getPixelRatio()) || cadCanvas.height !== Math.round(h * cadR.getPixelRatio())) { cadR.setSize(w, h, false); cadCam.aspect = w / h; cadCam.updateProjectionMatrix(); if (!STORY) setCadView(cadViewName); }
+	if (CAD.slide && CAD.built && CAD.explode === 0 && !CAD.solo && (!STORY || CAD.storySlide)) {
+		const half = CAD.calc.D.travel / 2;
+		if (CAD.wait > 0) CAD.wait -= dt;
+		else { CAD.x += CAD.dir * design.speed * dt; if (Math.abs(CAD.x) >= half) { CAD.x = Math.sign(CAD.x) * half; CAD.dir *= -1; CAD.wait = design.dwell; } }
+		applyExplode();
+		if (cadViewName === "close") { cadOrbit.target.x = CAD.x; }
+	}
+	cadOrbit.update();
+	cadR.render(cadScene, cadCam);
+	placeDims();
+}
+
+/* ================= Site page: a warehouse wall, racks out from it, and the rail patrolling ================= */
+// metres; wall along x at z = 0, the floor runs out to +z
+const RACKS = [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x) => ({ x0: x - .45, x1: x + .45, z0: 1.7, z1: 9.4 }));
+const AISLES = [-8.75, -6.25, -3.75, -1.25, 1.25, 3.75, 6.25, 8.75].map((x, i) => ({ name: "Aisle " + "ABCDEFGH"[i], x }));
+const FLOOR = { x0: -11, x1: 11, z0: 0, z1: 10, cell: .25 };
+const NX = Math.round((FLOOR.x1 - FLOOR.x0) / FLOOR.cell), NZ = Math.round((FLOOR.z1 - FLOOR.z0) / FLOOR.cell);
+const RANGE = 11;   // metres a person is still picked out at (assumption for a 12 MP wide camera)
+const inRack = (x, z) => RACKS.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+// does the straight line from a to b pass through a rack?
+function blocked(ax, az, bx, bz) {
+	for (const r of RACKS) {
+		let t0 = 0, t1 = 1;
+		const dx = bx - ax, dz = bz - az;
+		const clip = (p, q) => { if (p === 0) return q >= 0; const t = q / p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } return true; };
+		if (clip(-dx, ax - r.x0) && clip(dx, r.x1 - ax) && clip(-dz, az - r.z0) && clip(dz, r.z1 - az) && t1 - t0 > 1e-3) return true;
+	}
+	return false;
+}
+// can a camera at (ux, 0) on the wall see the floor point (x, z)?
+function sees(ux, x, z, d = design) {
+	const dx = x - ux, dz = z - .05;
+	if (dz <= 0 || Math.hypot(dx, dz) > RANGE) return 0;
+	const th = Math.atan2(dx, dz) * 180 / Math.PI, a = d.camAngle, f = d.fov / 2;
+	const inL = th >= -a - f && th <= -a + f, inR = th >= a - f && th <= a + f;
+	if (!inL && !inR) return 0;
+	return blocked(ux, .05, x, z) ? 0 : 1;
+}
+
+function seesSide(ux, x, z, side, d = design) {
+	const dx = x - ux, dz = z - .05;
+	if (dz <= 0 || Math.hypot(dx, dz) > RANGE) return false;
+	const th = Math.atan2(dx, dz) * 180 / Math.PI, c = side * d.camAngle, f = d.fov / 2;
+	return th >= c - f && th <= c + f && !blocked(ux, .05, x, z);
+}
+const SITE = { built: false, t: 0, speed: 1, run: true, mode: "patrol", handoff: true, len: 3, cam: "over", log: [], drill: 0,
+	shift: "day", watch: { people: true, forklift: true, exit: true, cage: true, ppe: true }, followDay: true, blur: true };
+// the side exit (keep-clear zone in front of the door) and the high-value cage at the far end of aisle E
+const EXIT = { dx: -10.55, x0: -11, x1: -10.1, z0: .05, z1: 1.4, px: -10.55, pz: .72 };
+const CAGE = { x0: .5, x1: 2.0, z0: 6.6, z1: 9.4 };
+const inCage = (x, z) => x > CAGE.x0 && x < CAGE.x1 && z > CAGE.z0 && z < CAGE.z1;
+const wrapA = (v) => Math.atan2(Math.sin(v), Math.cos(v)), clampV = (v, a, b) => Math.max(a, Math.min(b, v));
+const MODE_NAME = { patrol: "sweep", hold: "park", track: "follow" };
+const WATCH_OF = { nearmiss: "forklift", exit: "exit", intrusion: "people", cage: "cage", ppe: "ppe" };
+const EV_NAME = { nearmiss: "Near miss", exit: "Exit blocked", intrusion: "Intruder", cage: "Cage entry", ppe: "No vest" };
+function placeOf(x, z) {
+	if (inCage(x, z)) return "cage";
+	if (x < -10 && z < 1.6) return "side exit";
+	if (z < 1.7) return "front aisle";
+	if (z > 9.4) return "back aisle";
+	return "aisle " + AISLES.reduce((b, a) => Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b).name.slice(-1);
+}
+function newSim() {
+	const L = SITE.len, half = Math.max(0, L / 2 - .2);
+	return {
+		x: -half, dir: 1, wait: 0, tracking: false, lostAt: -1, fromPatrol: false,
+		seen: new Float32Array(NX * NZ).fill(-999), seenFix: new Float32Array(NX * NZ).fill(-999),
+		person: { x: -3, z: .9, path: [], speed: 1.2, idle: 0, present: true, role: "worker", vest: true }, personSeen: 0, personTime: 0, offline: 0, homing: false, half,
+		fork: { x: 8.5, z: 1.0, heading: -Math.PI / 2, v: 0, path: [], wait: 2 }, pal: { on: false, t: 10 },
+		inc: [], open: {}, lastClose: {}, caught: 0, nightNext: 5, sweeps: 0, goto: null, lookT: 0, follow: ""
+	};
+}
+let S = null;
+function logEv(text, cls = "") { SITE.log.unshift({ t: SITE.t, text, cls }); SITE.log.length = Math.min(SITE.log.length, 40); renderLog(); }
+function renderLog() { $("log").innerHTML = SITE.log.map((e) => `<div><time>${clock(e.t)}</time><span class="${e.cls}">${e.text}</span></div>`).join(""); }
+const clock = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function alertMsg(text, kind = "a") { SITE.alertUntil = SITE.t + 6; $("alerttext").textContent = text; $("alert").dataset.k = kind; $("alert").hidden = SITE.page !== "site"; }
+
+// a person walks: along the cross-aisle by the wall, then down an aisle, pauses, and comes back
+function planWalk(p) {
+	const targets = AISLES.map((a) => a.x);
+	const tx = targets[Math.floor(Math.random() * targets.length)] + (Math.random() - .5) * .8;
+	const tz = 2.5 + Math.random() * 6.3;
+	p.path = [[p.x, .9], [tx, .9], [tx, tz]];
+	if (Math.abs(p.z - .9) < .2) p.path.shift();
+	p.idle = 1 + Math.random() * 4;
+}
+function simStep(dt) {
+	SITE.t += dt;
+	if (S.person.present) movePerson(S.person, dt);
+	stepWorld(dt);
+	railStep(dt);
+	covStep();
+}
+function movePerson(p, dt) {
+	// the person: speeds up and slows down, eases round corners, stops at a shelf to pick, looks around between jobs
+	const WALK = 1.3, wrap = wrapA;
+	p.heading = p.heading ?? 0; p.v = p.v ?? 0; p.phase = p.phase ?? 0; p.pickW = p.pickW ?? 0; p.pace = p.pace ?? 1;
+	let face = null;
+	if (p.task) {
+		face = p.task.face; p.task.t -= dt; p.v = Math.max(0, p.v - 3 * dt);
+		if (p.task.t <= 0) { p.task = null; p.idle = .6 + Math.random(); }
+	} else if (p.path.length) {
+		const [tx, tz] = p.path[0], dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz);
+		face = Math.atan2(dx, dz);
+		const turn = Math.abs(wrap(face - p.heading)), last = p.path.length === 1;
+		let nextTurn = 0;
+		if (!last) { const [nx, nz] = p.path[1]; nextTurn = Math.abs(wrap(Math.atan2(nx - tx, nz - tz) - face)); }
+		const corner = dist < 1.1 ? 1 - .55 * Math.min(1, nextTurn / (Math.PI / 2)) * (1 - dist / 1.1) : 1;
+		const target = WALK * p.pace * Math.max(.2, Math.cos(Math.min(Math.PI / 2, turn))) * corner * (last ? Math.max(.25, Math.min(1, dist / 1.3)) : 1);
+		p.v += Math.max(-2.4 * dt, Math.min(1.1 * dt, target - p.v));
+		const st = Math.min(dist, p.v * dt);
+		if (dist > 1e-4) { p.x += dx / dist * st; p.z += dz / dist * st; }
+		p.phase += st / 1.45 * Math.PI * 2;
+		if (dist < .06) {
+			p.path.shift();
+			if (!p.path.length && p.z > 2) {   // reached a spot in an aisle: turn to the nearer rack and pick
+				const r = RACKS.reduce((b, q) => Math.abs((q.x0 + q.x1) / 2 - p.x) < Math.abs((b.x0 + b.x1) / 2 - p.x) ? q : b);
+				p.task = { t: 2.4 + Math.random() * 2.5, face: (r.x0 + r.x1) / 2 > p.x ? Math.PI / 2 : -Math.PI / 2 };
+			}
+		}
+	} else {
+		p.v = Math.max(0, p.v - 3 * dt);
+		if ((p.idle -= dt) <= 0) nextLeg(p);
+	}
+	if (face != null) p.heading += Math.max(-3.4 * dt, Math.min(3.4 * dt, wrap(face - p.heading)));
+	if (p.v < .05 && !p.task) p.phase += (Math.round(p.phase / Math.PI) * Math.PI - p.phase) * Math.min(1, 6 * dt);   // settle feet together when stopping
+	p.pickW += Math.max(-2 * dt, Math.min(2 * dt, (p.task ? 1 : 0) - p.pickW));
+}
+function nextLeg(p) {
+	if (p.role === "intruder") {
+		if (p.leaving) { p.present = false; S.nightNext = 30 + Math.random() * 25; logEv("Intruder left by the side door"); return; }
+		p.leaving = true; p.path = [[p.x, .9], [EXIT.dx, .9], [EXIT.dx, .25]]; if (p.z <= 1.2) p.path.shift(); return;
+	}
+	p.pace = .85 + Math.random() * .25;
+	if (p.z > 1.2) p.path = [[p.x, .9]]; else { planWalk(p); p.vest = Math.random() > .3; }
+}
+function spawnIntruder() {
+	Object.assign(S.person, { present: true, role: "intruder", vest: false, x: EXIT.dx, z: .25, path: [[EXIT.dx, .9], [1.25, .9], [1.25, 7.8]], task: null, leaving: false, v: 0, idle: 0, pace: .9, heading: 0, pickW: 0 });
+	logEv("Door sensor: side door opened. Going to look", "a"); alertMsg("Side door opened at night: going to look");
+	S.goto = EXIT.dx; S.lookT = 5;
+}
+function planFork(f) {
+	const opts = AISLES.filter((a) => Math.abs(a.x - f.x) > 1 && a.name !== "Aisle E");
+	const a = opts[Math.floor(Math.random() * opts.length)], deep = 3 + Math.random() * 4.5;
+	f.path = [{ x: f.x, z: 1.0 }, { x: a.x, z: 1.0 }, { x: a.x, z: deep, wait: 3 }, { x: a.x, z: 1.0, rev: true }];
+}
+// the forklift, the pallet left at the exit, the night intruder, and what counts as an incident
+function stepWorld(dt) {
+	const f = S.fork, p = S.person, pl = S.pal, day = SITE.shift === "day";
+	if (day) {
+		if (f.wait > 0) { f.wait -= dt; f.v = Math.max(0, f.v - 3 * dt); }
+		else if (!f.path.length) planFork(f);
+		else {
+			const w = f.path[0], dx = w.x - f.x, dz = w.z - f.z, dist = Math.hypot(dx, dz);
+			if (dist > .02) {
+				const want = w.rev ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz), err = wrapA(want - f.heading);
+				f.heading += clampV(err, -1.8 * dt, 1.8 * dt);
+				const target = Math.abs(err) > .3 ? .2 : Math.min(w.rev ? .9 : 1.7, dist * 1.1 + .25);
+				f.v += clampV(target - f.v, -2.6 * dt, 1.1 * dt);
+				const st = Math.min(dist, Math.max(0, f.v) * dt); f.x += dx / dist * st; f.z += dz / dist * st;
+			}
+			if (dist < .05) { f.path.shift(); if (w.wait) f.wait = w.wait; }
+		}
+		pl.t -= dt;
+		if (!pl.on && pl.t <= 0) { pl.on = true; pl.t = 28 + Math.random() * 14; }
+		else if (pl.on && pl.t <= 0) { pl.on = false; pl.t = 40 + Math.random() * 40; }
+	} else {
+		f.v = 0; pl.on = false;
+		if (!p.present && (S.nightNext -= dt) <= 0) spawnIntruder();
+	}
+	const near = day && p.present && f.v > .4 && Math.hypot(f.x - p.x, f.z - p.z) < 1.7;
+	const cond = {
+		nearmiss: near ? [(f.x + p.x) / 2, (f.z + p.z) / 2] : null,
+		exit: pl.on ? [EXIT.px, EXIT.pz] : null,
+		intrusion: p.present && p.role === "intruder" ? [p.x, p.z] : null,
+		cage: p.present && inCage(p.x, p.z) ? [p.x, p.z] : null,
+		ppe: day && p.present && p.role === "worker" && !p.vest && p.z > 1.6 ? [p.x, p.z] : null,
+	};
+	for (const k in cond) {
+		if (!SITE.watch[WATCH_OF[k]]) { delete S.open[k]; continue; }
+		const c = cond[k]; let inc = S.open[k];
+		if (c && !inc) {
+			if (SITE.t - (S.lastClose[k] ?? -99) < 8) continue;
+			inc = S.open[k] = { type: k, t: SITE.t, x: c[0], z: c[1], O: false, F: false, place: placeOf(c[0], c[1]), who: p.role };
+			S.inc.push(inc);
+		}
+		if (!inc) continue;
+		if (!c) { inc.gone = (inc.gone || 0) + dt; if (inc.gone > 1.5) { delete S.open[k]; S.lastClose[k] = SITE.t; } continue; }
+		inc.gone = 0; inc.x = c[0]; inc.z = c[1];
+		if (!inc.F && sees(0, c[0], c[1])) inc.F = true;
+		if (!inc.O && S.offline <= 0 && sees(S.x, c[0], c[1])) {
+			inc.O = true; inc.tO = SITE.t; inc.place = placeOf(c[0], c[1]); S.caught++;
+			const msg = k === "nearmiss" ? `Near miss: forklift and person, ${inc.place}` : k === "exit" ? "Exit blocked: pallet in front of the side exit" : k === "intrusion" ? `Intruder: ${inc.place}` : k === "cage" ? `Cage entry: ${p.role === "intruder" ? "intruder" : "worker"}` : `No vest: ${inc.place}`;
+			logEv(msg, "a"); alertMsg(msg, k === "ppe" || k === "exit" ? "w" : "a");
+			if (k !== "intrusion" && !S.tracking) { S.goto = c[0]; S.lookT = 4; }
+		}
+	}
+}
+function railStep(dt) {
+	const d = design, p = S.person, f = S.fork, v = d.speed / 1000;
+	const pVis = p.present && S.offline <= 0 && sees(S.x, p.x, p.z), fVis = S.offline <= 0 && sees(S.x, f.x, f.z);
+	if (p.present) { S.personTime += dt; if (pVis) S.personSeen += dt; }
+	if (S.offline > 0) {
+		S.offline -= dt;
+		if (S.offline <= 0) { S.homing = true; logEv("Link back: re-homing to the home switch"); }
+		return;
+	}
+	if (S.homing) {
+		S.x -= v * 1.5 * dt;
+		if (S.x <= -S.half) { S.x = -S.half; S.homing = false; S.dir = 1; logEv(`Homed: back to ${MODE_NAME[SITE.mode]}`, "g"); alertMsg("Recovered: re-homed and resumed", "g"); }
+		return;
+	}
+	// who to follow: intruders always; in follow mode, people (if the site allows it by day) or else the forklift
+	let tgt = null, what = "";
+	if (pVis && p.role === "intruder") { tgt = p; what = "intruder"; }
+	else if (SITE.mode === "track") {
+		if (pVis && (SITE.followDay || SITE.shift === "night")) { tgt = p; what = "person"; }
+		else if (fVis && SITE.shift === "day") { tgt = f; what = "forklift"; }
+	}
+	if (tgt) {
+		if (S.follow !== what) { S.follow = what; logEv(`Following the ${what}`, what === "intruder" ? "a" : ""); }
+		S.tracking = true; S.lastSeen = SITE.t; S.fx = tgt.x; S.goto = null;
+	} else if (S.tracking && SITE.t - (S.lastSeen || 0) > 3) {
+		logEv(`Lost the ${S.follow} for 3 s: back to ${MODE_NAME[SITE.mode]}`); S.tracking = false; S.follow = "";
+	}
+	if (S.tracking) {
+		const e = clampV(S.fx, -S.half, S.half) - S.x; S.x += Math.sign(e) * Math.min(Math.abs(e), v * dt);
+	} else if (S.goto != null) {
+		const e = clampV(S.goto, -S.half, S.half) - S.x; S.x += Math.sign(e) * Math.min(Math.abs(e), v * 1.3 * dt);
+		if (Math.abs(e) < .01 && (S.lookT -= dt) <= 0) S.goto = null;
+	} else if (SITE.mode === "patrol") {
+		if (S.wait > 0) S.wait -= dt;
+		else { S.x += S.dir * v * dt; if (Math.abs(S.x) >= S.half) { S.x = Math.sign(S.x) * S.half; if (S.dir > 0) S.sweeps++; S.dir *= -1; S.wait = d.dwell; } }
+	}
+}
+function covStep() {
+	// what was looked at, by the moving camera and by a fixed one in the middle of the rail (ten times a second)
+	if (SITE.t - (S.covT || -1) < .1) return;
+	S.covT = SITE.t;
+	if (S.offline <= 0) {
+		for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+			const x = FLOOR.x0 + (i + .5) * FLOOR.cell, z = FLOOR.z0 + (j + .5) * FLOOR.cell, k = j * NX + i;
+			if (inRack(x, z)) continue;
+			if (sees(S.x, x, z)) S.seen[k] = SITE.t;
+			if (sees(0, x, z)) S.seenFix[k] = SITE.t;
+		}
+	} else {
+		for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = FLOOR.x0 + (i + .5) * FLOOR.cell, z = FLOOR.z0 + (j + .5) * FLOOR.cell; if (!inRack(x, z) && sees(0, x, z)) S.seenFix[j * NX + i] = SITE.t; }
+	}
+}
+function stats(arr) {
+	let n = 0, fresh = 0, worst = 0, never = 0;
+	for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+		const x = FLOOR.x0 + (i + .5) * FLOOR.cell, z = FLOOR.z0 + (j + .5) * FLOOR.cell;
+		if (inRack(x, z)) continue;
+		n++; const v = arr[j * NX + i];
+		if (v < -100) { never++; continue; }
+		const age = SITE.t - v;
+		if (age <= 20) fresh++; worst = Math.max(worst, age);
+	}
+	return { pct: fresh / n * 100, worst, never: never / n * 100 };
+}
+function aisleAge(arr, ax) {
+	let worst = 0;
+	for (let j = 0; j < NZ; j++) { const z = FLOOR.z0 + (j + .5) * FLOOR.cell; if (z < 2) continue; for (let i = 0; i < NX; i++) { const x = FLOOR.x0 + (i + .5) * FLOOR.cell; if (Math.abs(x - ax) > .8 || inRack(x, z)) continue; worst = Math.max(worst, Math.min(SITE.t - arr[j * NX + i], SITE.t)); } }
+	return worst;
+}
+
+// drawing
+const siteCanvas = $("sitegl");
+let siteR, siteScene, siteCam, siteOrbit, floorTex, floorCtx, unitG, railM, fovM = [], personG, ringM, covMesh, forkG, palletG, exitSign;
+// the side exit door with its keep-clear zone, the high-value cage, and the pallet that gets left in the way
+function buildProps() {
+	const hatch = tex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = "rgba(232,189,44,.85)"; for (let i = -h; i < w; i += 32) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + 16, h); x.lineTo(i + 16 + h, 0); x.lineTo(i + h, 0); x.fill(); } }, [3, 4]);
+	const zone = new THREE.Mesh(new THREE.PlaneGeometry(EXIT.x1 - EXIT.x0, EXIT.z1 - EXIT.z0), new THREE.MeshBasicMaterial({ map: hatch, transparent: true, depthWrite: false, opacity: .8 }));
+	zone.rotation.x = -Math.PI / 2; zone.position.set((EXIT.x0 + EXIT.x1) / 2, .009, (EXIT.z0 + EXIT.z1) / 2); siteScene.add(zone);
+	const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, .06), new THREE.MeshStandardMaterial({ color: 0x5d6b66, roughness: .5, metalness: .4 })); door.position.set(EXIT.dx, 1.05, .03); door.receiveShadow = true; siteScene.add(door);
+	const bar = new THREE.Mesh(new THREE.BoxGeometry(.8, .05, .05), new THREE.MeshStandardMaterial({ color: 0xb9bcbf, metalness: .7, roughness: .3 })); bar.position.set(EXIT.dx, 1.0, .08); siteScene.add(bar);
+	const sc = document.createElement("canvas"); sc.width = 256; sc.height = 96; const sx = sc.getContext("2d"); sx.fillStyle = "#1f9d55"; sx.fillRect(0, 0, 256, 96); sx.fillStyle = "#fff"; sx.font = "700 62px Inter, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText("EXIT", 128, 52);
+	exitSign = new THREE.Mesh(new THREE.PlaneGeometry(.55, .2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc) })); exitSign.position.set(EXIT.dx, 2.35, .03); siteScene.add(exitSign);
+	// the cage: a mesh gate across the far end of aisle E, red line on the floor
+	const wire = tex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = "rgba(60,64,70,.95)"; x.lineWidth = 2.2; for (let i = -w; i < w * 2; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); } }, [6, 9]);
+	const gate = new THREE.Mesh(new THREE.PlaneGeometry(CAGE.x1 - CAGE.x0, 2.6), new THREE.MeshStandardMaterial({ map: wire, transparent: true, alphaTest: .3, side: THREE.DoubleSide, metalness: .5, roughness: .5 }));
+	gate.position.set((CAGE.x0 + CAGE.x1) / 2, 1.3, CAGE.z0); siteScene.add(gate);
+	const post = new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: .5, roughness: .45 });
+	for (const x of [CAGE.x0, CAGE.x1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.6, .05), post); o.position.set(x, 1.3, CAGE.z0); siteScene.add(o); }
+	const top = new THREE.Mesh(new THREE.BoxGeometry(CAGE.x1 - CAGE.x0, .05, .05), post); top.position.set((CAGE.x0 + CAGE.x1) / 2, 2.6, CAGE.z0); siteScene.add(top);
+	const red = new THREE.MeshBasicMaterial({ color: 0xb8402f });
+	const ln = (x, z, w, d) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, d), red); l.rotation.x = -Math.PI / 2; l.position.set(x, .011, z); siteScene.add(l); };
+	ln((CAGE.x0 + CAGE.x1) / 2, CAGE.z0, CAGE.x1 - CAGE.x0, .07);
+	for (const x of [CAGE.x0 + .04, CAGE.x1 - .04]) ln(x, (CAGE.z0 + CAGE.z1) / 2, .07, CAGE.z1 - CAGE.z0);
+	const lc = document.createElement("canvas"); lc.width = 256; lc.height = 96; const lx = lc.getContext("2d"); lx.fillStyle = "rgba(184,64,47,.9)"; lx.font = "700 64px 'IBM Plex Mono', monospace"; lx.textAlign = "center"; lx.textBaseline = "middle"; lx.fillText("CAGE", 128, 52);
+	const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .41), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lc), transparent: true, depthWrite: false })); lab.rotation.x = -Math.PI / 2; lab.position.set((CAGE.x0 + CAGE.x1) / 2, .012, CAGE.z0 - .4); siteScene.add(lab);
+	// high-value stock inside the cage: dark cases
+	const caseM = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: .5, metalness: .3 });
+	for (const [z, y] of [[8.6, .25], [8.6, .75], [9.05, .25], [7.9, .25]]) { const c = new THREE.Mesh(new THREE.BoxGeometry(.6, .45, .4), caseM); c.position.set(CAGE.x0 + .35 + (z === 7.9 ? .8 : 0), y, z); c.castShadow = true; siteScene.add(c); }
+	// the pallet that turns up in the exit zone
+	palletG = new THREE.Group();
+	const pm = new THREE.Mesh(new THREE.BoxGeometry(.8, .14, .62), new THREE.MeshStandardMaterial({ map: TEX.wood, roughness: .85 })); pm.position.y = .07; palletG.add(pm);
+	for (let a = 0; a < 2; a++) for (let h = 0; h < 2; h++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.36, .36, .28), new THREE.MeshStandardMaterial({ map: TEX.box[(a + h) % 3], roughness: .9 })); b.position.set((a - .5) * .38, .14 + .18 + h * .37, 0); b.castShadow = true; palletG.add(b); }
+	palletG.position.set(EXIT.px, 0, EXIT.pz); palletG.rotation.y = .25; palletG.visible = false; siteScene.add(palletG);
+}
+function setShift(sh) {
+	SITE.shift = sh;
+	document.querySelectorAll("#shiftseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sh === sh)));
+	$("site").classList.toggle("night", sh === "night"); $("feeds").classList.toggle("ir", sh === "night");
+	document.body.classList.toggle("night", sh === "night" && SITE.page === "site");
+	if (SITE.lights) { const n = sh === "night"; SITE.lights.hemi.intensity = n ? .16 : .7; SITE.lights.sun.intensity = n ? .1 : .75; SITE.lights.fill.intensity = n ? .12 : .25; SITE.lights.fill.color.setHex(n ? 0x8fb4ff : 0xdfe8ff); }
+	if (!S) return;
+	const p = S.person;
+	if (sh === "night") { p.present = false; S.nightNext = 4; S.fork.path = []; S.tracking = false; S.follow = ""; logEv("Night shift: building empty, watching for intruders"); }
+	else { Object.assign(p, { present: true, role: "worker", vest: true, leaving: false, x: -3, z: .9, path: [], task: null, idle: .5 }); S.tracking = false; S.follow = ""; logEv("Day shift: workers and forklift on the floor"); }
+}
+/* ---------- textures, drawn in code ---------- */
+function tex(w, h, draw, rep) {
+	const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); draw(x, w, h);
+	const t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t;
+}
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+function speckle(x, w, h, n, cols, r0 = .5, r1 = 1.6) { for (let i = 0; i < n; i++) { x.fillStyle = cols[Math.floor(rnd() * cols.length)]; x.beginPath(); x.arc(rnd() * w, rnd() * h, r0 + rnd() * (r1 - r0), 0, 7); x.fill(); } }
+const TEX = {};
+function makeTextures() {
+	// polished concrete: speckle and soft stains, no joint lines (the texture is 4 m square)
+	TEX.concrete = tex(1024, 1024, (x, w, h) => {
+		x.fillStyle = "#9b9b98"; x.fillRect(0, 0, w, h);
+		const wrapDraw = (f) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) f(ox, oy); };
+		for (let i = 0; i < 40; i++) { const cx = rnd() * w, cy = rnd() * h, r = 80 + rnd() * 220, col = `rgba(${rnd() < .5 ? "80,80,78" : "200,200,196"},${.04 + rnd() * .05})`; wrapDraw((ox, oy) => { const g = x.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }); }
+		speckle(x, w, h, 9000, ["rgba(70,66,60,.25)", "rgba(240,238,232,.3)", "rgba(120,116,108,.3)"], .3, 1.3);
+		for (let i = 0; i < 6; i++) { const ex = rnd() * w, ey = rnd() * h, rx = 20 + rnd() * 60, ry = 8 + rnd() * 20, ra = rnd() * 3; x.fillStyle = "rgba(40,38,34,.05)"; wrapDraw((ox, oy) => { x.beginPath(); x.ellipse(ex + ox, ey + oy, rx, ry, ra, 0, 7); x.fill(); }); }
+	}, [7, 4]);
+	// corrugated steel wall panels
+	TEX.wall = tex(256, 512, (x, w, h) => {
+		const g = x.createLinearGradient(0, 0, w, 0);
+		for (let i = 0; i <= 8; i++) { g.addColorStop(i / 8, i % 2 ? "#c9cdd0" : "#e4e6e7"); }
+		x.fillStyle = g; x.fillRect(0, 0, w, h);
+		speckle(x, w, h, 900, ["rgba(90,96,100,.12)", "rgba(255,255,255,.2)"], .3, 1);
+		x.fillStyle = "rgba(70,76,80,.35)"; x.fillRect(0, h - 2, w, 2);
+		for (let y = 40; y < h; y += 120) for (let xx = 16; xx < w; xx += 64) { x.fillStyle = "rgba(60,64,68,.5)"; x.beginPath(); x.arc(xx, y, 2, 0, 7); x.fill(); }
+	}, [14, 1.4]);
+	// kraft cardboard with a tape seam and a shipping label
+	TEX.box = [0, 1, 2].map((v) => tex(256, 256, (x, w, h) => {
+		const base = ["#b88a56", "#a97c4b", "#c49a66"][v];
+		x.fillStyle = base; x.fillRect(0, 0, w, h);
+		for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(${rnd() < .5 ? "80,55,25" : "230,200,150"},.12)`; x.lineWidth = .6; x.beginPath(); const yy = rnd() * h; x.moveTo(0, yy); x.lineTo(w, yy + rnd() * 6 - 3); x.stroke(); }
+		x.fillStyle = "rgba(210,170,110,.65)"; x.fillRect(w * .42, 0, w * .16, h);
+		x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(w * .44, 0, 3, h);
+		if (v !== 1) { x.fillStyle = "#f4f1ea"; x.fillRect(w * .62, h * .55, w * .3, h * .3); x.fillStyle = "#2a2a2a"; for (let i = 0; i < 26; i++) { const bw = rnd() < .5 ? 1 : 2.5; x.fillRect(w * .64 + i * 2.6, h * .68, bw, h * .12); } x.fillRect(w * .64, h * .58, w * .2, 3); x.fillRect(w * .64, h * .62, w * .14, 3); }
+		x.strokeStyle = "rgba(60,40,20,.35)"; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, h - 3);
+	}));
+	// wooden pallet deck boards
+	TEX.wood = tex(256, 128, (x, w, h) => {
+		x.fillStyle = "#9a7a52"; x.fillRect(0, 0, w, h);
+		for (let i = 0; i < 5; i++) { const y0 = i * h / 5; x.fillStyle = ["#a6855a", "#8f6f48", "#b08f63", "#97774e", "#a07f55"][i]; x.fillRect(0, y0 + 2, w, h / 5 - 4); for (let k = 0; k < 18; k++) { x.strokeStyle = "rgba(60,40,20,.25)"; x.lineWidth = .7; x.beginPath(); const yy = y0 + 3 + rnd() * (h / 5 - 6); x.moveTo(0, yy); x.bezierCurveTo(w * .3, yy + rnd() * 3, w * .6, yy - rnd() * 3, w, yy); x.stroke(); } x.fillStyle = "#3a2e20"; x.fillRect(w * .1, y0 + h / 10 - 2, 3, 3); x.fillRect(w * .9, y0 + h / 10 - 2, 3, 3); }
+	});
+	// shrink-wrap: milky film with streaks
+	TEX.wrap = tex(256, 256, (x, w, h) => {
+		x.fillStyle = "rgba(235,238,240,1)"; x.fillRect(0, 0, w, h);
+		for (let i = 0; i < 60; i++) { x.strokeStyle = `rgba(${rnd() < .5 ? "255,255,255" : "170,180,190"},${.2 + rnd() * .3})`; x.lineWidth = 1 + rnd() * 4; x.beginPath(); const yy = rnd() * h; x.moveTo(0, yy); x.bezierCurveTo(w * .3, yy + rnd() * 20 - 10, w * .7, yy + rnd() * 20 - 10, w, yy + rnd() * 10 - 5); x.stroke(); }
+	});
+	// rack upright: blue steel with punched slots
+	TEX.upright = tex(32, 256, (x, w, h) => {
+		x.fillStyle = "#28578a"; x.fillRect(0, 0, w, h);
+		x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(0, 0, 4, h);
+		for (let y = 6; y < h; y += 12) { x.fillStyle = "#0e1c2b"; x.fillRect(w / 2 - 3, y, 6, 7); }
+	}, [1, 6]);
+	// hi-vis vest with silver stripes
+	TEX.vest = tex(256, 256, (x, w, h) => {
+		x.fillStyle = "#d8e13a"; x.fillRect(0, 0, w, h);
+		speckle(x, w, h, 1400, ["rgba(120,130,20,.18)", "rgba(255,255,200,.25)"], .3, .9);
+		for (const y of [.52, .7]) { x.fillStyle = "#c9ccd0"; x.fillRect(0, h * y, w, h * .07); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(0, h * y + 2, w, 2); }
+		x.fillStyle = "rgba(60,60,20,.35)"; x.fillRect(w * .495, 0, 3, h);
+	});
+	TEX.denim = tex(128, 128, (x, w, h) => { x.fillStyle = "#2c3a52"; x.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { x.strokeStyle = `rgba(${rnd() < .5 ? "20,28,45" : "90,110,140"},.35)`; x.lineWidth = .6; x.beginPath(); const a = rnd() * w, b = rnd() * h; x.moveTo(a, b); x.lineTo(a + 3, b + 3); x.stroke(); } }, [2, 4]);
+}
+
+/* ---------- a warehouse worker: jointed, walks with a real gait ---------- */
+function makeWorker() {
+	const skin = new THREE.MeshStandardMaterial({ color: 0x7a4b30, roughness: .65 });
+	const shirt = new THREE.MeshStandardMaterial({ color: 0x5b6470, roughness: .85 });
+	const pants = new THREE.MeshStandardMaterial({ map: TEX.denim, roughness: .9 });
+	const vest = new THREE.MeshStandardMaterial({ map: TEX.vest, roughness: .6, emissive: 0x2a2c05, emissiveIntensity: .4 });
+	const boot = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: .7 });
+	const hat = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: .35 });
+	const glove = new THREE.MeshStandardMaterial({ color: 0x8a8f3a, roughness: .9 });
+	const G = new THREE.Group(), J = {};
+	const limb = (r0, r1, len, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 14), m); o.position.y = -len / 2; o.castShadow = true; return o; };
+	const ball = (r, m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); o.castShadow = true; return o; };
+	const body = new THREE.Group(); G.add(body); J.body = body;
+	// pelvis and torso: a lathe from the hips to the shoulders, the vest over the shirt
+	const prof = [[.0, 1.0], [.158, 1.0], [.164, 1.06], [.17, 1.16], [.182, 1.3], [.188, 1.4], [.158, 1.47], [.06, 1.51], [0, 1.51]].map(([r, y]) => new THREE.Vector2(r, y));
+	const torso = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), vest); torso.scale.z = .72; torso.castShadow = true; body.add(torso);
+	const hips = new THREE.Mesh(new THREE.CylinderGeometry(.156, .15, .16, 18), pants); hips.position.y = .93; hips.scale.z = .75; body.add(hips);
+	const belt = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .035, 18), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .5 })); belt.position.y = 1.0; belt.scale.z = .76; body.add(belt);
+	const neck = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .1, 10), skin); neck.position.y = 1.54; body.add(neck);
+	const hd = new THREE.Group(); hd.position.y = 1.58; body.add(hd); J.head = hd;
+	const head = ball(.105, skin); head.scale.set(.9, 1.08, 1); head.position.y = .08; hd.add(head);
+	const nose = ball(.022, skin); nose.position.set(0, .07, .095); hd.add(nose);
+	const shell = new THREE.Mesh(new THREE.SphereGeometry(.118, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat); shell.position.y = .12; shell.castShadow = true; hd.add(shell);
+	const brim = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .012, 24), hat); brim.position.set(0, .12, .02); brim.scale.z = 1.12; hd.add(brim);
+	for (const s of [-1, 1]) {
+		// legs: hip → knee → ankle
+		const hip = new THREE.Group(); hip.position.set(s * .085, .92, 0); G.add(hip);
+		hip.add(limb(.082, .066, .44, pants));
+		const knee = new THREE.Group(); knee.position.y = -.44; hip.add(knee);
+		knee.add(limb(.064, .052, .43, pants));
+		const ank = new THREE.Group(); ank.position.y = -.43; knee.add(ank);
+		const foot = new THREE.Mesh(new THREE.BoxGeometry(.1, .08, .26), boot); foot.position.set(0, -.03, .05); foot.castShadow = true; ank.add(foot);
+		J[s < 0 ? "ankL" : "ankR"] = ank;
+		// arms: shoulder → elbow → hand
+		const sh = new THREE.Group(); sh.position.set(s * .2, 1.44, 0); body.add(sh);
+		sh.add(ball(.052, shirt)); sh.add(limb(.048, .042, .29, shirt));
+		const el = new THREE.Group(); el.position.y = -.29; sh.add(el);
+		el.add(limb(.042, .036, .26, skin));
+		const hand = ball(.042, glove); hand.position.y = -.29; el.add(hand);
+		J[s < 0 ? "hipL" : "hipR"] = hip; J[s < 0 ? "kneeL" : "kneeR"] = knee; J[s < 0 ? "shL" : "shR"] = sh; J[s < 0 ? "elL" : "elR"] = el;
+	}
+	G.userData.j = J;
+	G.userData.outfit = { torso, hat: [shell, brim], vest, shirt: new THREE.MeshStandardMaterial({ color: 0x6b7380, roughness: .85 }), hood: new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: .95 }), pants, darkPants: new THREE.MeshStandardMaterial({ color: 0x202226, roughness: .95 }), legs: [hips] };
+	return G;
+}
+function setOutfit(G, look) {
+	const o = G.userData.outfit; if (G.userData.look === look) return; G.userData.look = look;
+	o.torso.material = look === "intruder" ? o.hood : look === "novest" ? o.shirt : o.vest;
+	o.hat.forEach((m) => { m.visible = look !== "intruder"; });
+	G.traverse((m) => { if (m.isMesh && (m.material === o.pants || m.material === o.darkPants)) m.material = look === "intruder" ? o.darkPants : o.pants; });
+}
+// st: phase (one stride cycle = 2π), gait 0..1 (speed / walking speed), pick 0..1 (reaching to a shelf), t (seconds)
+function poseWorker(G, st) {
+	const J = G.userData.j, a = Math.min(1, st.gait), pk = st.pick || 0, ph = st.phase, s = Math.sin(ph), c = Math.cos(ph), t = st.t, idle = (1 - a) * (1 - pk);
+	// legs: the swing leg bends at the knee as it comes forward; the stance leg stays nearly straight
+	const hipA = .46 * a;
+	J.hipL.rotation.x = -hipA * s; J.hipR.rotation.x = hipA * s;
+	J.kneeL.rotation.x = .98 * a * Math.pow(Math.max(0, c), 1.3) + .05 * a; J.kneeR.rotation.x = .98 * a * Math.pow(Math.max(0, -c), 1.3) + .05 * a;
+	// feet stay level through stance and lift the toe at push-off
+	J.ankL.rotation.x = -(J.hipL.rotation.x + J.kneeL.rotation.x) * .85 - .25 * a * Math.max(0, -s) * Math.max(0, c < 0 ? 1 : 0);
+	J.ankR.rotation.x = -(J.hipR.rotation.x + J.kneeR.rotation.x) * .85 - .25 * a * Math.max(0, s) * Math.max(0, c > 0 ? 1 : 0);
+	// arms swing against the legs, elbows a little bent; when picking, both reach up to the shelf
+	const armA = .4 * a;
+	J.shL.rotation.x = (armA * s) * (1 - pk) + pk * (-1.75 + .1 * Math.sin(t * 2.6));
+	J.shR.rotation.x = (-armA * s) * (1 - pk) + pk * (-1.15 + .12 * Math.sin(t * 2.6 + 1.2));
+	J.elL.rotation.x = -(.12 + .3 * a + .25 * a * Math.max(0, -s)) * (1 - pk) - pk * .35;
+	J.elR.rotation.x = -(.12 + .3 * a + .25 * a * Math.max(0, s)) * (1 - pk) - pk * .8;
+	J.shL.rotation.z = -.07 - .02 * idle * Math.sin(t * .9); J.shR.rotation.z = .07 + .02 * idle * Math.sin(t * .9);
+	// body: bob twice a stride, sway over the stance foot, a slight lean into the walk, shoulders turning against the hips
+	J.body.position.y = a * (.032 * Math.abs(c) - .016) + idle * .004 * Math.sin(t * 2.1);
+	J.body.rotation.x = .06 * a - .06 * pk;
+	J.body.rotation.z = .028 * s * a + idle * .018 * Math.sin(t * .55);
+	J.body.rotation.y = -.09 * s * a;
+	J.hipL.position.y = J.hipR.position.y = .92 + J.body.position.y;
+	J.hipL.position.x = -.085 - idle * .01 * Math.sin(t * .55); J.hipR.position.x = .085 - idle * .01 * Math.sin(t * .55);
+	// head: steady while walking, looks around when standing, looks up at the shelf when picking
+	J.head.rotation.y = .09 * s * a + idle * .7 * Math.sin(t * .31) * Math.sin(t * .13);
+	J.head.rotation.x = -.35 * pk + idle * .08 * Math.sin(t * .4);
+}
+
+/* ---------- a forklift ---------- */
+function makeForklift() {
+	const g = new THREE.Group();
+	const y = new THREE.MeshStandardMaterial({ color: 0xe0a21a, roughness: .45, metalness: .2 }), k = new THREE.MeshStandardMaterial({ color: 0x222325, roughness: .6, metalness: .3 }), t = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .9 });
+	const add = (geo, m, x, yy, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, yy, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+	add(new THREE.BoxGeometry(1.0, .7, 1.7), y, 0, .55, 0);
+	add(new THREE.BoxGeometry(.9, .5, .5), k, 0, .75, -.75);
+	for (const x of [-.45, .45]) for (const z of [-.55, .6]) { const w = add(new THREE.CylinderGeometry(.24, .24, .2, 20), t, x, .24, z); w.rotation.z = Math.PI / 2; }
+	for (const x of [-.45, .45]) { add(new THREE.BoxGeometry(.05, 1.25, .05), k, x, 1.5, -.25); add(new THREE.BoxGeometry(.05, 1.25, .05), k, x, 1.5, .55); }
+	add(new THREE.BoxGeometry(1.0, .05, .9), k, 0, 2.12, .15);
+	add(new THREE.BoxGeometry(.4, .08, .4), k, 0, 1.0, .05);
+	for (const x of [-.3, .3]) add(new THREE.BoxGeometry(.08, 2.2, .1), k, x, 1.2, 1.0);
+	for (const x of [-.3, .3]) add(new THREE.BoxGeometry(.1, .04, 1.0), k, x, .12, 1.55);
+	return g;
+}
+
+function buildSite() {
+	makeTextures();
+	siteR = new THREE.WebGLRenderer({ canvas: siteCanvas, antialias: true, alpha: true });
+	siteR.setPixelRatio(Math.min(2, devicePixelRatio)); siteR.shadowMap.enabled = true; siteR.shadowMap.type = THREE.PCFSoftShadowMap;
+	siteScene = new THREE.Scene();
+	siteCam = new THREE.PerspectiveCamera(40, 1, .05, 300);
+	siteOrbit = new THREE.OrbitControls(siteCam, siteCanvas); siteOrbit.enableDamping = true; siteOrbit.dampingFactor = .08; siteOrbit.maxPolarAngle = Math.PI * .49;
+	const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8a88, .7); siteScene.add(hemi);
+	const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(8, 18, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+	Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -6, near: 1, far: 60 }); sun.shadow.bias = -.0005; siteScene.add(sun);
+	const fill = new THREE.DirectionalLight(0xdfe8ff, .25); fill.position.set(-10, 8, 14); siteScene.add(fill);
+	SITE.lights = { hemi, sun, fill };
+	const fw = FLOOR.x1 - FLOOR.x0, fd = FLOOR.z1 - FLOOR.z0, W = fw + 6, D = fd + 5;
+	// concrete floor
+	TEX.concrete.repeat.set((W + 30) / 4, (D + 30) / 4);
+	const base = new THREE.Mesh(new THREE.PlaneGeometry(W + 30, D + 30), new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness: .78, metalness: .02 }));
+	base.rotation.x = -Math.PI / 2; base.position.set(0, -.002, D / 2 - .5 + 15); base.receiveShadow = true; siteScene.add(base);
+	// the coverage painted on the floor
+	const c = document.createElement("canvas"); c.width = NX; c.height = NZ; floorCtx = c.getContext("2d");
+	floorTex = new THREE.CanvasTexture(c); floorTex.magFilter = THREE.LinearFilter; floorTex.minFilter = THREE.LinearFilter;
+	const cov = covMesh = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+	cov.rotation.x = -Math.PI / 2; cov.position.set((FLOOR.x0 + FLOOR.x1) / 2, .005, (FLOOR.z0 + FLOOR.z1) / 2); siteScene.add(cov);
+	// safety lines
+	const lm = new THREE.MeshStandardMaterial({ color: 0xe8bd2c, roughness: .5 });
+	const lineAt = (x, z, w, d) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lm); l.rotation.x = -Math.PI / 2; l.position.set(x, .008, z); l.receiveShadow = true; siteScene.add(l); };
+	lineAt(0, 1.45, fw, .08);
+	for (const r of RACKS) for (const x of [r.x0 - .1, r.x1 + .1]) lineAt(x, (r.z0 + r.z1) / 2 + .05, .06, r.z1 - r.z0 + .1);
+	// the wall: corrugated panels on a concrete kick-plate
+	TEX.wall.repeat.set(W / 1.3, 1);
+	const wall = new THREE.Mesh(new THREE.BoxGeometry(W, 7, .2), new THREE.MeshStandardMaterial({ map: TEX.wall, roughness: .55, metalness: .35 }));
+	wall.position.set(0, 3.5, -.1); wall.receiveShadow = true; siteScene.add(wall);
+	const kick = new THREE.Mesh(new THREE.BoxGeometry(W, .7, .26), new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness: .9, color: 0xc9c6bf })); kick.position.set(0, .35, -.07); kick.receiveShadow = true; siteScene.add(kick);
+	const guard = new THREE.MeshStandardMaterial({ color: 0xe8bd2c, roughness: .4, metalness: .3 });
+	for (let x = FLOOR.x0 + 1; x < FLOOR.x1; x += 3.2) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .9, 14), guard); p.position.set(x, .45, .25); p.castShadow = true; siteScene.add(p); }
+	// racks: punched uprights, braced frames, orange beams, loads on pallets
+	const upM = new THREE.MeshStandardMaterial({ map: TEX.upright, roughness: .45, metalness: .45 });
+	const beamM = new THREE.MeshStandardMaterial({ color: 0xe0711f, roughness: .45, metalness: .35 });
+	const braceM = new THREE.MeshStandardMaterial({ color: 0x28578a, roughness: .5, metalness: .4 });
+	const LV = [0, 1.45, 2.9], H = 4.2;
+	const inst = { pallet: [], wrap: [], box0: [], box1: [], box2: [] }, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3();
+	const put = (k, x, y, z, sx, sy, sz, ry = 0) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry); inst[k].push(new THREE.Matrix4().compose(V.set(x, y, z).clone(), Q.clone(), Sc.set(sx, sy, sz).clone())); };
+	for (const r of RACKS) {
+		const g = new THREE.Group(), cx = (r.x0 + r.x1) / 2, frames = 5;
+		for (let i = 0; i <= frames; i++) {
+			const z = r.z0 + (r.z1 - r.z0) * i / frames;
+			for (const x of [r.x0 + .04, r.x1 - .04]) { const u = new THREE.Mesh(new THREE.BoxGeometry(.08, H, .08), upM); u.position.set(x, H / 2, z); u.castShadow = true; g.add(u); }
+			// frame bracing across the rack's depth
+			for (let k = 0; k < 4; k++) { const y0 = .3 + k * 1, y1 = y0 + 1, len = Math.hypot(r.x1 - r.x0 - .08, 1); const b = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, len, 6), braceM); b.position.set(cx, (y0 + y1) / 2, z); b.rotation.z = (k % 2 ? 1 : -1) * Math.atan2(r.x1 - r.x0 - .08, 1); g.add(b); }
+			const foot = new THREE.Mesh(new THREE.BoxGeometry(r.x1 - r.x0 + .1, .03, .14), braceM); foot.position.set(cx, .015, z); g.add(foot);
+		}
+		for (const y of LV.slice(1).concat([H - .15])) for (const x of [r.x0 + .04, r.x1 - .04]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.06, .12, r.z1 - r.z0), beamM); b.position.set(x, y, (r.z0 + r.z1) / 2); b.castShadow = true; g.add(b); }
+		siteScene.add(g);
+		const bay = (r.z1 - r.z0) / frames;
+		for (const y of LV) for (let i = 0; i < frames; i++) for (const off of [-.25, .25]) {
+			const z = r.z0 + bay * (i + .5) + off * bay * 1.1, kind = rnd();
+			if (kind < .14) continue;
+			const py = y + (y ? .07 : 0);
+			put("pallet", cx, py + .07, z, .78, .14, .62);
+			if (kind < .42) { put("wrap", cx, py + .14 + .55, z, .76, 1.1, .6); }
+			else { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let h = 0; h < (kind > .8 ? 3 : 2); h++) put("box" + Math.floor(rnd() * 3), cx + (a - .5) * .38, py + .14 + .19 + h * .38, z + (b - .5) * .3, .36, .36, .28, rnd() < .5 ? 0 : Math.PI); }
+		}
+	}
+	const instMesh = (k, mat) => { const list = inst[k]; if (!list.length) return; const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, list.length); list.forEach((mx, i) => m.setMatrixAt(i, mx)); m.castShadow = m.receiveShadow = true; siteScene.add(m); };
+	instMesh("pallet", new THREE.MeshStandardMaterial({ map: TEX.wood, roughness: .85 }));
+	instMesh("wrap", new THREE.MeshStandardMaterial({ map: TEX.wrap, roughness: .25, metalness: .05, transparent: true, opacity: .92 }));
+	[0, 1, 2].forEach((v) => instMesh("box" + v, new THREE.MeshStandardMaterial({ map: TEX.box[v], roughness: .9 })));
+	// aisle letters on the floor
+	for (const a of AISLES) {
+		const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128; const x = cv.getContext("2d");
+		x.fillStyle = "rgba(232,189,44,.9)"; x.font = "700 92px 'IBM Plex Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(a.name.slice(-1), 64, 70);
+		const m = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+		m.rotation.x = -Math.PI / 2; m.position.set(a.x, .01, 2.1); siteScene.add(m);
+	}
+	forkG = makeForklift(); siteScene.add(forkG);
+	buildProps();
+	// rail and unit (from the CAD model, at real size)
+	railM = new THREE.Group(); siteScene.add(railM);
+	unitG = new THREE.Group(); siteScene.add(unitG);
+	{
+		const sh = partGeometry({ id: "shell", mat: "shell" }, design); sh.scale.setScalar(.001); sh.traverse((o) => { o.castShadow = true; }); unitG.add(sh);
+		const so = partGeometry({ id: "standoffs", mat: "alu" }, design); so.scale.setScalar(.001); so.position.z = -STANDOFF / 2000; unitG.add(so);
+		const f = partGeometry({ id: "face", mat: "gloss" }, design); f.scale.setScalar(.001); unitG.add(f);
+		const st = partGeometry({ id: "status", mat: "led" }, design); st.scale.setScalar(.001); unitG.add(st);
+		const pl = new THREE.Mesh(new THREE.BoxGeometry(.11, .1, .006), material("alu")); pl.position.set(0, 0, -.003 - STANDOFF / 1000); unitG.add(pl);
+		unitG.userData.win = new THREE.Group(); unitG.add(unitG.userData.win);
+		const bc = document.createElement("canvas"); bc.width = bc.height = 128; const bx = bc.getContext("2d"), gr = bx.createRadialGradient(64, 64, 0, 64, 64, 64);
+		gr.addColorStop(0, "rgba(120,200,255,1)"); gr.addColorStop(.25, "rgba(62,166,230,.55)"); gr.addColorStop(1, "rgba(62,166,230,0)"); bx.fillStyle = gr; bx.fillRect(0, 0, 128, 128);
+		const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(bc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+		beacon.scale.set(1.1, 1.1, 1); beacon.position.set(0, 0, .14); unitG.add(beacon); unitG.userData.beacon = beacon;
+	}
+	for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x3ea6e6, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); siteScene.add(m); fovM.push(m); }
+	// the worker
+	personG = makeWorker();
+	ringM = new THREE.Mesh(new THREE.RingGeometry(.38, .46, 40), new THREE.MeshBasicMaterial({ color: 0xb8402f, transparent: true, opacity: .9, side: THREE.DoubleSide }));
+	ringM.rotation.x = -Math.PI / 2; ringM.position.y = .012; personG.add(ringM);
+	siteScene.add(personG);
+	SITE.built = true;
+	siteDesignChanged(true);
+	setSiteCam("over");
+}
+function siteDesignChanged(force) {
+	if (!SITE.built) return;
+	const L = SITE.len;
+	railM.clear(); railM.position.set(0, design.height, 0);
+	const tm = material(design.track === "slim" ? "track" : "alu");
+	if (design.track === "slim") {
+		const t = box(L, .044, .04, tm); t.position.z = .026; railM.add(t);
+		const sl = box(L, .012, .002, new THREE.MeshStandardMaterial({ color: 0x050506 })); sl.position.z = .047; railM.add(sl);
+		const cl = box(.064, .08, .05, tm); cl.position.set(-L / 2 - .032, -.01, .029); railM.add(cl);
+		const cr = box(.024, .044, .04, tm); cr.position.set(L / 2 + .012, 0, .026); railM.add(cr);
+		for (const [x, y, z] of [[-L / 2 - .032, 0, .055], [L / 2 + .012, 0, .047]]) { const dt = new THREE.Mesh(new THREE.SphereGeometry(.0045, 10, 8), material("dot")); dt.position.set(x, y, z); railM.add(dt); }
+	} else { const t = box(L, .04, .02, tm); t.position.z = .04; railM.add(t); }
+	// camera windows on the shell follow the design's angle
+	const w = unitG.userData.win; w.clear();
+	const win = partGeometry({ id: "windows", mat: "lens" }, design); win.scale.setScalar(.001); w.add(win);
+	if (force !== true) { const keep = S; S = newSim(); if (keep) { for (const k of ["person", "fork", "pal", "inc", "open", "lastClose", "caught", "nightNext", "sweeps"]) S[k] = keep[k]; } }
+}
+function resetSite() { SITE.t = 0; SITE.log = []; S = newSim(); planWalk(S.person); renderLog(); logEv(`Started: ${SITE.len} m rail at ${design.height} m`); setShift(SITE.shift); $("report").hidden = true; }
+function fanGeo(ux, s) {
+	const a = design.camAngle * Math.PI / 180, f = design.fov * Math.PI / 180 / 2, pts = [0, .02, 0];
+	const N = 40;
+	for (let i = 0; i <= N; i++) { const th = s * a - f + 2 * f * i / N; pts.push(Math.sin(th) * RANGE, .02, Math.cos(th) * RANGE); }
+	const idx = []; for (let i = 1; i <= N; i++) idx.push(0, i, i + 1);
+	const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.setIndex(idx); return g;
+}
+let fanAt = null;
+function drawSite() {
+	const p = S.person;
+	unitG.position.set(S.x, design.height, SHELL_Z / 1000 + .002);
+	const key = `${design.camAngle}|${design.fov}`;
+	if (fanAt !== key) { fovM.forEach((m, i) => { m.geometry.dispose(); m.geometry = fanGeo(0, i ? 1 : -1); }); fanAt = key; }
+	fovM.forEach((m) => { m.position.set(S.x, 0, .1); m.visible = S.offline <= 0 && !SITE.feedPass; });
+	personG.visible = p.present;
+	setOutfit(personG, p.role === "intruder" ? "intruder" : p.vest ? "vest" : "novest");
+	forkG.position.set(S.fork.x, 0, S.fork.z); forkG.rotation.y = S.fork.heading;
+	palletG.visible = S.pal.on;
+	personG.position.set(p.x, 0, p.z);
+	personG.rotation.y = p.heading || 0;
+	poseWorker(personG, { phase: p.phase || 0, gait: (p.v || 0) / 1.3, pick: p.pickW || 0, t: SITE.t });
+	const bcn = unitG.userData.beacon; if (bcn) { bcn.material.opacity = S.offline > 0 ? .15 : .55 + .35 * Math.sin(performance.now() / 380); }
+	const vis = p.present && S.offline <= 0 && sees(S.x, p.x, p.z);
+	ringM.material.color.setHex((S.tracking && S.follow !== "forklift" || p.role === "intruder") && vis ? 0xb8402f : vis ? 0x2f7d4a : 0x8a8a86); ringM.material.opacity = vis ? .9 : .35;
+	// coverage on the floor
+	const img = floorCtx.createImageData(NX, NZ);
+	for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+		const k = j * NX + i, x = FLOOR.x0 + (i + .5) * FLOOR.cell, z = FLOOR.z0 + (j + .5) * FLOOR.cell;
+		const o = ((NZ - 1 - j) * NX + i) * 4;
+		if (inRack(x, z)) { img.data[o + 3] = 0; continue; }
+		const age = Math.min(SITE.t - S.seen[k], 999);
+		let r, g, b, a;
+		if (age < 10) { const t = age / 10; r = 47 + (217 - 47) * t; g = 125 + (130 - 125) * t; b = 74 + (43 - 74) * t; a = 150 - 40 * t; }
+		else if (age < 20) { const t = (age - 10) / 10; r = 217 + (184 - 217) * t; g = 130 + (64 - 130) * t; b = 43 + (47 - 43) * t; a = 120 + 30 * t; }
+		else { r = 184; g = 64; b = 47; a = 155; }
+		img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = a * .72;
+	}
+	floorCtx.putImageData(img, 0, 0); floorTex.needsUpdate = true;
+}
+function renderStats() {
+	const m = stats(S.seen), f = stats(S.seenFix);
+	$("kMove").textContent = `${m.pct.toFixed(0)}%`;
+	$("kFix").textContent = `${f.pct.toFixed(0)}%`;
+	$("kEv").textContent = String(S.caught);
+	$("kPerson").textContent = S.personTime > 0 ? `${(S.personSeen / S.personTime * 100).toFixed(0)}%` : "—";
+	$("sBlind").textContent = `${m.worst.toFixed(0)} s`;
+	$("sNever").textContent = `${m.never.toFixed(0)} %`;
+	$("sCycle").textContent = `${(2 * ((SITE.len - .4) / (design.speed / 1000) + design.dwell)).toFixed(0)} s`;
+	$("aisles").innerHTML = AISLES.map((a) => { const age = aisleAge(S.seen, a.x), fx = aisleAge(S.seenFix, a.x), never = (v) => v >= SITE.t - .01 && SITE.t > 3; const cls = never(age) || age > 20 ? "err" : age > 10 ? "warn" : "ok"; return `<dt>${a.name.replace("Aisle ", "")}</dt><dd class="${cls}">${never(age) ? "—" : age.toFixed(0) + " s"}<span style="color:var(--ink-soft)"> · fixed ${never(fx) ? "—" : fx.toFixed(0) + " s"}</span></dd>`; }).join("");
+	$("clock").textContent = clock(SITE.t);
+	const st = S.offline > 0 ? ["err", "Offline"] : S.homing ? ["warn", "Homing"] : S.tracking ? ["err", "Following"] : S.goto != null ? ["warn", "Going to look"] : SITE.mode === "hold" ? ["ink", "Park"] : ["ok", "Sweep"];
+	$("sstate").className = `tag ${st[0]}`; $("sstate").innerHTML = `<i></i>${st[1]}`;
+	if (SITE.alertUntil && SITE.t > SITE.alertUntil) { $("alert").hidden = true; SITE.alertUntil = 0; }
+}
+function setSiteCam(c) {
+	SITE.cam = c;
+	const k = Math.max(1, 1.2 / (siteCam.aspect || 1));
+	if (c === "over") { siteOrbit.target.set(0, 2.2, 3.8); siteCam.position.set(6 * k, 2.2 + 11.5 * k, 3.8 + 19 * k); }
+	else if (c === "top") { siteOrbit.target.set(0, 0, 5); siteCam.position.set(0, 30 * k, 5.01); }
+	else { siteCam.position.set(0, design.height + .4, -.02 + .6); siteOrbit.target.set(0, 1, 6); }
+	siteOrbit.update();
+	document.querySelectorAll("#camseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
+}
+// what each camera sees, drawn into the two small windows, with a box on the person when YOLO would find them
+const feedCams = [-1, 1].map(() => new THREE.PerspectiveCamera(60, 16 / 9, .05, 60));
+const feedBg = new THREE.Color(0x56585b);
+function renderFeeds(W, H) {
+	if ($("feeds").hidden) return;
+	const cr = siteCanvas.getBoundingClientRect(), p = S.person, f = S.fork;
+	const objs = [];
+	if (p.present) objs.push({ x: p.x, z: p.z, w: .28, d: .2, h: 1.82, rot: p.heading || 0, label: p.role === "intruder" ? "intruder" : SITE.watch.ppe && !p.vest ? "no vest" : "person", cls: p.role === "intruder" || (S.tracking && S.follow === "person") ? "trk" : SITE.watch.ppe && !p.vest ? "haz" : "" });
+	if (SITE.watch.forklift && SITE.shift === "day") objs.push({ x: f.x + Math.sin(f.heading) * .35, z: f.z + Math.cos(f.heading) * .35, w: .55, d: 1.15, h: 2.2, rot: f.heading, label: "forklift", cls: S.follow === "forklift" ? "trk" : "veh" });
+	if (S.pal.on && SITE.watch.exit) objs.push({ x: EXIT.px, z: EXIT.pz, w: .42, d: .36, h: .9, rot: 0, label: "exit blocked", cls: "haz" });
+	const vf = 2 * Math.atan(Math.tan(design.fov * Math.PI / 360) / (16 / 9)) * 180 / Math.PI;
+	SITE.feedPass = true; covMesh.visible = false; ringM.visible = false; unitG.visible = false; fovM.forEach((m) => { m.visible = false; });
+	const bg = siteScene.background; siteScene.background = feedBg;
+	siteR.setScissorTest(true);
+	[-1, 1].forEach((side, i) => {
+		const el = $(side < 0 ? "feedL" : "feedR"), r = el.getBoundingClientRect();
+		const x = r.left - cr.left, y = cr.bottom - r.bottom;
+		const cam = feedCams[i], yaw = side * design.camAngle * Math.PI / 180, pitch = Math.atan2(design.height - .9, 6.5);
+		cam.fov = vf; cam.aspect = r.width / r.height; cam.updateProjectionMatrix();
+		cam.position.set(S.x + side * .1, design.height - .02, .15);
+		cam.lookAt(cam.position.x + Math.sin(yaw) * Math.cos(pitch), cam.position.y - Math.sin(pitch), cam.position.z + Math.cos(yaw) * Math.cos(pitch));
+		el.classList.toggle("off", S.offline > 0);
+		if (S.offline <= 0) { siteR.setViewport(x, y, r.width, r.height); siteR.setScissor(x, y, r.width, r.height); siteR.render(siteScene, cam); }
+		const boxes = [...el.querySelectorAll(".box")]; let used = 0;
+		for (const o of objs) {
+			if (S.offline > 0 || !seesSide(S.x, o.x, o.z, side)) continue;
+			let x0 = 1, x1 = -1, y0 = 1, y1 = -1, ok = true;
+			const cs = Math.cos(o.rot), sn = Math.sin(o.rot);
+			for (const dx of [-o.w, o.w]) for (const dz of [-o.d, o.d]) for (const dy of [0, o.h]) { const v = new THREE.Vector3(o.x + dx * cs + dz * sn, dy, o.z - dx * sn + dz * cs).project(cam); if (v.z > 1) ok = false; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+			if (!ok || x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) continue;
+			x0 = Math.max(-1, x0); x1 = Math.min(1, x1); y0 = Math.max(-1, y0); y1 = Math.min(1, y1);
+			let bx = boxes[used]; if (!bx) { bx = document.createElement("div"); bx.innerHTML = "<i></i>"; el.appendChild(bx); boxes.push(bx); }
+			used++; bx.hidden = false; bx.className = "box " + o.cls; bx.firstChild.textContent = o.label;
+			Object.assign(bx.style, { left: `${(x0 + 1) / 2 * 100}%`, width: `${(x1 - x0) / 2 * 100}%`, top: `${(1 - y1) / 2 * 100}%`, height: `${(y1 - y0) / 2 * 100}%` });
+		}
+		for (let k = used; k < boxes.length; k++) boxes[k].hidden = true;
+		// faces blurred in the feed (and in any saved clip) when the site turns it on
+		let bl = el.querySelector(".blur");
+		if (SITE.blur && p.present && S.offline <= 0 && seesSide(S.x, p.x, p.z, side)) {
+			const hv = new THREE.Vector3(p.x, 1.66, p.z).project(cam), tv = new THREE.Vector3(p.x, 1.84, p.z).project(cam);
+			if (hv.z < 1 && Math.abs(hv.x) < 1.1 && Math.abs(hv.y) < 1.1) {
+				if (!bl) { bl = document.createElement("div"); bl.className = "blur"; el.appendChild(bl); }
+				const rpx = Math.max(4, Math.abs(tv.y - hv.y) / 2 * r.height * 1.1);
+				Object.assign(bl.style, { left: `${(hv.x + 1) / 2 * r.width - rpx}px`, top: `${(1 - hv.y) / 2 * r.height - rpx}px`, width: `${2 * rpx}px`, height: `${2 * rpx}px` }); bl.hidden = false;
+			} else if (bl) bl.hidden = true;
+		} else if (bl) bl.hidden = true;
+	});
+	siteR.setScissorTest(false); siteR.setViewport(0, 0, W, H);
+	siteScene.background = bg; covMesh.visible = true; ringM.visible = true; unitG.visible = true; SITE.feedPass = false;
+}
+function siteFrame(dt) {
+	if (!SITE.built) return;
+	const w = siteCanvas.clientWidth, h = siteCanvas.clientHeight;
+	if (siteCanvas.width !== Math.round(w * siteR.getPixelRatio()) || siteCanvas.height !== Math.round(h * siteR.getPixelRatio())) { siteR.setSize(w, h, false); siteCam.aspect = w / h; siteCam.updateProjectionMatrix(); setSiteCam(SITE.cam); }
+	if (SITE.run) { const steps = SITE.speed; for (let i = 0; i < steps; i++) simStep(Math.min(dt, .05)); }
+	if (SITE.cam === "cam") { siteCam.position.x = S.x; siteOrbit.target.x = S.x * .6; }
+	drawSite(); siteOrbit.update();
+	siteR.setScissorTest(false); siteR.setViewport(0, 0, w, h); siteR.render(siteScene, siteCam);
+	renderFeeds(w, h);
+	SITE.statT = (SITE.statT || 0) + dt; if (SITE.statT > .25) { SITE.statT = 0; renderStats(); }
+}
+document.querySelectorAll("#modeseg button").forEach((b) => b.addEventListener("click", () => {
+	SITE.mode = b.dataset.m; S.tracking = false;
+	document.querySelectorAll("#modeseg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+	logEv(`Mode: ${b.textContent.toLowerCase()}`);
+}));
+document.querySelectorAll("#shiftseg button").forEach((b) => b.addEventListener("click", () => { if (SITE.shift !== b.dataset.sh) setShift(b.dataset.sh); }));
+document.querySelectorAll("#watchseg button").forEach((b) => b.addEventListener("click", () => {
+	const k = b.dataset.w; SITE.watch[k] = !SITE.watch[k]; b.setAttribute("aria-pressed", String(SITE.watch[k]));
+	logEv(`Watch ${b.textContent.toLowerCase()}: ${SITE.watch[k] ? "on" : "off"}`);
+}));
+document.querySelectorAll("#followseg button").forEach((b) => b.addEventListener("click", () => {
+	SITE.followDay = b.dataset.fp === "all"; document.querySelectorAll("#followseg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+	logEv(SITE.followDay ? "Follow people: always" : "Follow people: at night only");
+}));
+document.querySelectorAll("#blurseg button").forEach((b) => b.addEventListener("click", () => {
+	SITE.blur = b.dataset.b === "1"; document.querySelectorAll("#blurseg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+}));
+// the patrol report: what happened this shift, what Orbsurv caught, and what one fixed camera in the middle would have seen
+function reportData() {
+	const m = stats(S.seen), list = S.inc.filter((i) => SITE.watch[WATCH_OF[i.type]]);
+	return { m, list, caught: list.filter((i) => i.O).length, fixed: list.filter((i) => i.F).length };
+}
+function renderReport() {
+	const r = reportData(), rows = r.list.slice().reverse().map((i) => `<tr><td>${clock(i.t)}</td><td>${EV_NAME[i.type]}</td><td>${i.place}</td><td class="${i.O ? "y" : "n"}">${i.O ? "caught" : "missed"}</td><td class="${i.F ? "y" : "n"}">${i.F ? "seen" : "missed"}</td></tr>`).join("");
+	$("repbody").innerHTML = `<div class="lbl2">${SITE.shift === "night" ? "Night" : "Day"} shift · ${clock(SITE.t)} · ${SITE.len} m rail at ${design.height} m</div>
+	<div class="big"><div><b>${r.list.length}</b><span>Incidents</span></div><div><b>${r.caught}</b><span>Orbsurv caught</span></div><div><b>${r.fixed}</b><span>Fixed cam</span></div></div>
+	<div class="big"><div><b>${S.sweeps}</b><span>Sweeps</span></div><div><b>${r.m.pct.toFixed(0)}%</b><span>Floor seen 20 s</span></div><div><b>${r.m.worst.toFixed(0)} s</b><span>Longest gap</span></div></div>
+	${rows ? `<table><tr><th>Time</th><th>What</th><th>Where</th><th>Orbsurv</th><th>Fixed</th></tr>${rows}</table>` : `<div class="lbl2">All clear: no incidents yet</div>`}
+	<div class="lbl2">Simulated site. Fixed cam = one camera in the middle of the rail.</div>`;
+}
+function reportText() {
+	const r = reportData();
+	return [`Orbsurv patrol report, ${SITE.shift} shift, ${clock(SITE.t)}`, `Incidents ${r.list.length} | Orbsurv caught ${r.caught} | fixed camera ${r.fixed}`, `Sweeps ${S.sweeps} | floor seen in last 20 s ${r.m.pct.toFixed(0)}% | longest gap ${r.m.worst.toFixed(0)} s`, ...r.list.map((i) => `${clock(i.t)}  ${EV_NAME[i.type]}  ${i.place}  ${i.O ? "caught" : "missed"}`), "Simulated site."].join("\n");
+}
+$("reportb").addEventListener("click", () => { renderReport(); $("report").hidden = !$("report").hidden; });
+$("repclose").addEventListener("click", () => { $("report").hidden = true; });
+$("repcopy").addEventListener("click", () => { try { navigator.clipboard.writeText(reportText()); $("repcopy").textContent = "Copied"; setTimeout(() => { $("repcopy").textContent = "Copy"; }, 1400); } catch (_) {} });
+function setLen(l) {
+	SITE.len = l; $("lenr").value = l; $("lenv").textContent = `${l} m`;
+	if (SITE.built) { siteDesignChanged(true); if (S) { S.half = Math.max(0, l / 2 - .2); S.x = Math.max(-S.half, Math.min(S.half, S.x)); } }
+}
+$("lenr").addEventListener("input", (e) => setLen(+e.target.value));
+$("lenr").addEventListener("change", (e) => logEv(`Rail set to ${e.target.value} m`));
+// the cameras: lens and aim, shared with the CAD page
+function camUI() {
+	$("hr").value = design.height; $("hv").textContent = `${design.height} m`;
+	$("aimr").value = design.camAngle; $("aimv").textContent = `±${design.camAngle}°`;
+	document.querySelectorAll("#lensseg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.f === design.fov)));
+}
+function camChanged(rebuildCad) { saveDesign(); camUI(); if (SITE.built) siteDesignChanged(true); if (rebuildCad) buildCad(); }
+$("hr").addEventListener("input", (e) => { design.height = +e.target.value; camChanged(false); });
+$("hr").addEventListener("change", () => camChanged(true));
+$("aimr").addEventListener("input", (e) => { design.camAngle = +e.target.value; camChanged(false); });
+$("aimr").addEventListener("change", () => camChanged(true));
+document.querySelectorAll("#lensseg button").forEach((b) => b.addEventListener("click", () => { design.fov = +b.dataset.f; camChanged(true); }));
+camUI();
+document.querySelectorAll("#speedseg button").forEach((b) => b.addEventListener("click", () => { SITE.speed = +b.dataset.s; document.querySelectorAll("#speedseg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+document.querySelectorAll("#camseg button").forEach((b) => b.addEventListener("click", () => setSiteCam(b.dataset.c)));
+$("run").addEventListener("click", () => { SITE.run = !SITE.run; $("run").textContent = SITE.run ? "Pause" : "Run"; });
+$("drill").addEventListener("click", () => { if (S.offline > 0 || S.homing) return; S.offline = 4; S.tracking = false; S.goto = null; logEv("Fault drill: rail link cut", "a"); alertMsg("Fault drill: rail offline. It will re-home and resume."); });
+$("reset").addEventListener("click", resetSite);
+
+/* ================= pages, drawers, loop ================= */
+// ?embed=1 when shown inside the website; ?page=site / #site opens the warehouse; ?view=cam|iso|front|... picks the unit view
+const QS = new URLSearchParams(location.search);
+const EMBED = QS.get("embed") === "1";
+if (EMBED) document.body.classList.add("embed");
+function go(page) {
+	CAD.page = SITE.page = page;
+	$("cad").hidden = page !== "cad"; $("site").hidden = page !== "site";
+	document.querySelectorAll(".pages button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === page)));
+	if (page === "site" && !SITE.built) { buildSite(); resetSite(); }
+	for (const l of dimLabels) l.el.hidden = page !== "cad";
+	$("alert").hidden = page !== "site" || !SITE.alertUntil;
+	if (page !== "site") $("report").hidden = true;
+	document.body.classList.toggle("night", page === "site" && SITE.shift === "night");
+	narrow();
+	if (!EMBED) { try { history.replaceState(null, "", location.search + "#" + page); } catch (_) {} }
+}
+document.querySelectorAll(".pages button").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+// the site's Details panel stays closed until asked for; the unit page has no panels in the website demo
+const open = { cad: { L: false, R: false }, site: { L: false, R: false } };
+function narrow() {
+	const pg = CAD.page || "cad", o = open[pg];
+	$("statpanel").classList.toggle("closed", !(pg === "site" && o.R));
+	$("drawerL").hidden = true;
+	$("drawerR").hidden = pg !== "site";
+	$("drawerR").setAttribute("aria-pressed", String(o.R));
+	$("feeds").hidden = pg === "site" && o.R && innerWidth <= 1100;
+	$("feeds").style.right = pg === "site" && o.R && innerWidth > 1100 ? "304px" : "";
+}
+function toggle(side) {
+	const o = open[CAD.page || "cad"]; o[side] = !o[side];
+	narrow();
+}
+$("drawerR").addEventListener("click", () => toggle("R"));
+addEventListener("resize", narrow);
+
+/* ---------- story mode: the Product page sends its scroll position (step + fraction); everything follows it continuously ---------- */
+// Each chapter holds its shot for the first part of its card, then blends into the next one as the reader scrolls on.
+// Shots: at/look = camera and target (mm, world); pose/tgt = camera offset from the unit's centre; orbit = turn between two offsets.
+const STORY_STEPS = [
+	{ cones: 1, slide: 1, at: [-60, 820, 2750], look: [-60, RAIL_Y - 150, 450] },     // 01 on the rail
+	{ orbit: [[340, 90, 470], [-340, 90, 470]] },                                    // 02 the unit, turning with the scroll
+	{ pose: [0, 12, 400] },                                                           // 03 the face
+	{ xray: 1, pose: [-250, 150, 360] },                                              // 04 inside
+	{ explode: 1, pose: [470, 250, 700], tgt: [0, -30, 110] },                        // 05 how it goes together
+	{ cams: "full", pose: [-70, -90, 540] },                                          // 06 up to seven cameras
+	{ site: "day" },                                                                  // 07 warehouse, day
+	{ site: "night" }                                                                 // 08 warehouse, night
+];
+const HOLD = .45;                              // share of each card that holds its shot before blending to the next
+const story = { to: 0, at: 0, nightW: 0 };
+const smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const mixN = (a, b, t) => a + (b - a) * t;
+const mixV = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+function shotOf(s, f) {
+	if (s.site) return shotOf(STORY_STEPS[5], 1);    // the warehouse chapters hold the last unit shot while the picture cross-fades
+	const k = Math.max(1, 1.05 / (cadCam.aspect || 1));
+	if (s.at) return { p: mixV(s.look, s.at, k), q: s.look };
+	const c = [0, SHELL.top - SHELL.h / 2, SHELL_Z + 20], q = s.tgt ? mixV(c, c.map((v, j) => v + s.tgt[j]), 1) : c;
+	let off = s.pose;
+	if (s.orbit) {
+		const [o0, o1] = s.orbit, y0 = Math.atan2(o0[0], o0[2]), y1 = Math.atan2(o1[0], o1[2]), r = Math.hypot(o0[0], o0[2]), y = mixN(y0, y1, smooth01(f));
+		off = [Math.sin(y) * r, o0[1], Math.cos(y) * r];
+	}
+	return { p: q.map((v, j) => v + off[j] * k), q };
+}
+const explodeOf = (s, f) => s.explode ? smooth01(f / HOLD) * 1.4 : 0;
+const fadeEl = document.createElement("div"); fadeEl.id = "storyfade"; document.body.appendChild(fadeEl);
+let fovOp = -1;
+function storyTick(dt) {
+	// follow the page smoothly, so mouse-wheel steps and trackpad bursts glide instead of jumping
+	story.at = REDUCE_MOTION ? story.to : story.at + (story.to - story.at) * (1 - Math.exp(-dt * 5.5));
+	if (Math.abs(story.to - story.at) < 1e-4) story.at = story.to;
+	const n = STORY_STEPS.length, i = Math.min(n - 1, Math.floor(story.at)), f = story.at - i;
+	const A = STORY_STEPS[i], B = STORY_STEPS[Math.min(n - 1, i + 1)], b = i < n - 1 ? smooth01((f - HOLD) / (1 - HOLD)) : 0;
+	const cur = b < .5 ? A : B;
+	// unit <-> warehouse: a short cross-fade through the background, the page switches at its darkest point
+	fadeEl.style.opacity = !!A.site !== !!B.site ? (1 - Math.abs(2 * b - 1)).toFixed(3) : "0";
+	story.nightW = mixN(A.site === "night" ? 1 : 0, B.site === "night" ? 1 : 0, b);
+	if (cur.site) {
+		if (CAD.page !== "site") go("site");
+		const sh = story.nightW > .5 ? "night" : "day"; if (SITE.shift !== sh) setShift(sh);
+		if (SITE.cam !== "over") setSiteCam("over");
+		return;
+	}
+	if (CAD.page !== "cad") go("cad");
+	const cams = cur.cams || "pilot";
+	if (design.cams !== cams) { design.cams = cams; buildCad(); siteDesignChanged(true); }
+	// camera
+	const sa = shotOf(A, f), sb = shotOf(B, 0);
+	cadCam.position.set(...mixV(sa.p, sb.p, b)); cadOrbit.target.set(...mixV(sa.q, sb.q, b)); cadCam.lookAt(cadOrbit.target);
+	// x-ray fades; labels show once it is mostly see-through
+	const xa = mixN(A.xray || 0, B.xray || 0, b);
+	if (Math.abs(xa - (CAD.xrayAmt || 0)) > .002 || (xa === 0) !== !CAD.xrayAmt) { CAD.xrayAmt = xa < .002 ? 0 : xa; applyXray(); }
+	if (CAD.xray !== xa > .6) { CAD.xray = xa > .6; buildXLabels(); }
+	// explode follows the scroll
+	const ex = mixN(explodeOf(A, f), explodeOf(B, 0), b);
+	if (Math.abs(ex - CAD.explode) > .001) { CAD.explode = ex < .001 ? 0 : ex; applyExplode(); }
+	// view cones fade
+	const co = mixN(A.cones || 0, B.cones || 0, b);
+	if (Math.abs(co - fovOp) > .002) { fovOp = co; fovGroup.visible = co > .01; fovGroup.traverse((o) => { if (o.material) { o.material.transparent = true; if (o.material.userData.op0 == null) o.material.userData.op0 = o.material.opacity; o.material.opacity = o.material.userData.op0 * co; } }); }
+	// the carriage patrols in the rail shot, and parks in the middle for the close-ups
+	CAD.storySlide = mixN(A.slide || 0, B.slide || 0, b) > .5;
+	if (!CAD.storySlide && Math.abs(CAD.x) > .1) { CAD.x *= Math.exp(-dt * 3.5); applyExplode(); }
+}
+// day to night as a gradual change of light, not a switch
+function storyLights() {
+	if (!SITE.lights) return;
+	const w = story.nightW, L = SITE.lights;
+	L.hemi.intensity = mixN(.7, .16, w); L.sun.intensity = mixN(.75, .1, w); L.fill.intensity = mixN(.25, .12, w);
+	L.fill.color.setHex(0xdfe8ff).lerp(new THREE.Color(0x8fb4ff), w);
+}
+if (STORY) {
+	document.body.classList.add("story");
+	cadOrbit.enabled = false; cadOrbit.enableDamping = false;
+	addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.orbsurv !== "story") return; const v = (+e.data.step || 0) + Math.max(0, Math.min(1, +e.data.t || 0)); story.to = Math.max(0, Math.min(STORY_STEPS.length - 1, v)); });
+}
+
+buildCad();
+setCadView(["iso", "front", "top", "side", "close", "cam"].includes(QS.get("view")) ? QS.get("view") : "cam");
+setLen(3);
+let last = performance.now();
+function animateFace(now) {
+	const t = now / 1000;
+	for (let i = ANIM.length - 1; i >= 0; i--) {
+		const o = ANIM[i]; let r = o; while (r.parent) r = r.parent;
+		if (!r.isScene) { if (!o.userData.seen) continue; ANIM.splice(i, 1); continue; }
+		o.userData.seen = true;
+		const a = o.userData.anim;
+		if (a === "spin") o.rotation.z = -t * 2.4;
+		else if (a === "tilt") o.rotation.x = Math.sin(t * .5) * .14;
+		else if (a === "breathe") o.material.emissiveIntensity = .55 + .35 * Math.sin(t * 2.2);
+		else if (a === "blink") { const on = ((t * 1.2 + o.userData.k * .5) % 1) < .35; o.material.emissiveIntensity = on ? 1.6 : .08; o.material.color.setHex(on ? 0xe8952e : 0x3a2a18); }
+	}
+}
+// only draw while the page is on screen (the website embeds it lower down the Product page)
+let visible = true;
+if ("IntersectionObserver" in window && EMBED) { try { new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); }).observe(document.body); } catch (_) {} }
+function loop(now) {
+	const dt = Math.min(.1, (now - last) / 1000); last = now;
+	if (visible && !document.hidden) {
+		animateFace(now);
+		if (STORY) storyTick(dt);
+		if (CAD.page === "cad") cadFrame(dt); else { siteFrame(dt); if (STORY) storyLights(); }
+	}
+	requestAnimationFrame(loop);
+}
+go(QS.get("page") === "site" || location.hash === "#site" ? "site" : "cad");
+if (STORY) { CAD.solo = false; cadOrbit.autoRotate = false; applySolo(); CAD.fov = true; buildFov(); applyExplode(); storyTick(1); try { parent.postMessage({ orbsurv: "ready" }, location.origin); } catch (_) {} }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
