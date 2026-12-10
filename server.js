@@ -709,10 +709,11 @@ app.get('/api/health', async (req, res) => {
 
 // Clean page URLs (/product, /technology, ...). The build writes one HTML file per page with its own
 // title and description; in development the single index.html serves them all.
-const PAGE_ROUTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'js', 'routes.json'), 'utf8'));
+const PAGE_ROUTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'js', 'routes.js'), 'utf8').replace(/^[\s\S]*?export default/, '').replace(/;\s*$/, ''));
 Object.values(PAGE_ROUTES).forEach(({ path: pagePath }) => {
     if (pagePath === '/') return;
-    app.get([pagePath, `${pagePath}/`], (req, res) => {
+    app.get(pagePath, (req, res) => {
+        if (req.path.endsWith('/')) return res.redirect(301, pagePath);
         const pageFile = path.join(PUBLIC_DIR, `${pagePath.slice(1)}.html`);
         res.sendFile(fs.existsSync(pageFile) ? pageFile : path.join(PUBLIC_DIR, 'index.html'));
     });

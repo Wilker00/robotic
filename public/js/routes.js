@@ -1,4 +1,5 @@
-{
+// Page URLs, titles and descriptions. Read by app.js, server.js and scripts/build-pages.js.
+export default {
   "home": {
     "path": "/",
     "title": "Orbsurv - Autonomous Rail Camera for Large Spaces",
@@ -40,4 +41,4 @@
     "title": "Terms of Use - Orbsurv",
     "description": "Terms of use for the Orbsurv website."
   }
-}
+};

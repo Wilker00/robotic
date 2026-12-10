@@ -2,7 +2,7 @@ import { projectData, researchData } from './data.js';
 import { APP_CONFIG, Logger } from './constants.js';
 import OrbsurvSimulation from './orbsurv-simulation.js';
 import { mountOrbIcons } from './orbsurv-visuals.js';
-import ROUTES from './routes.json';
+import ROUTES from './routes.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

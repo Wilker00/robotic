@@ -6,7 +6,7 @@ const path = require('path');
 
 const rootDir = path.join(__dirname, '..');
 const outDir = path.join(rootDir, 'dist');
-const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'public', 'js', 'routes.json'), 'utf8'));
+const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'public', 'js', 'routes.js'), 'utf8').replace(/^[\s\S]*?export default/, '').replace(/;\s*$/, ''));
 const SITE = 'https://orbsurv.com';
 const indexHtml = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
 
